@@ -1,4 +1,4 @@
-UI Rework - Wearable Slots 0.2.0 by Expand
+UI Rework - Wearable Slots 0.2.1 by Expand
 
 Adds a row of slots for the Wearable Devices mod to the UI Rework inventory: bracer, forearm, wrist, side, accessory.
 Drag a device to its slot or double-click it to put it on. Drag it to the backpack or double-click it to take it off.

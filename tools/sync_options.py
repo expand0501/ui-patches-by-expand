@@ -7,7 +7,6 @@ MODS = Path(__file__).resolve().parents[2]
 SRC = MODS / "ui-rework-wearable-slots" / "src"
 COPIES = {
     "ui-rework-grenade-names-patch/src/gamedata/scripts/zzz_xp_no_grenade_names.script": "01 No Grenade Names",
-    "ui-rework-camo-icon-patch/src/gamedata/scripts/zzz_xp_camo_icon_pos.script": "03 Camo Icon Position",
 }
 
 for source, option in COPIES.items():

@@ -1,6 +1,6 @@
 {
   "name": "UI Rework - Wearable Slots",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "zip": "UI_Rework_Wearable_Slots_by_Expand_{version}",
   "versionFiles": [
     "src/README_EN.txt",
@@ -9,6 +9,7 @@
     "src/gamedata/configs/text/eng/ui_st_wearable_slots.xml",
     "src/gamedata/configs/text/rus/ui_st_wearable_slots.xml",
     "src/fomod/info.xml",
-    "src/fomod/ModuleConfig.xml"
+    "src/fomod/ModuleConfig.xml",
+    "src/03 Camo Icon Position/gamedata/scripts/zzz_xp_camo_icon_pos.script"
   ]
 }

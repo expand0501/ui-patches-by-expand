@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+Not tested in game yet.
+- The camo dot fix is now maintained as part of this pack (no separate mod). No change in behaviour.
+
 ## 0.2.0
 
 Not tested in game yet. Includes the 0.1.2 changes.

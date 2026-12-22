@@ -1,4 +1,4 @@
--- UI Rework - Wearable Slots 0.2.0 by Expand
+-- UI Rework - Wearable Slots 0.2.1 by Expand
 -- A row of cells in the UI Rework inventory that shows and controls what the Wearable Devices mod says is worn.
 -- The cells are UI only: no engine slots, nothing is saved. Worn items stay in the backpack and are hidden from its grid.
 

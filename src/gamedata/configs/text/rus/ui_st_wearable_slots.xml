@@ -7,7 +7,7 @@
 		<text>UI Rework: слоты носимых устройств</text>
 	</string>
 	<string id="ui_mcm_wearable_slots_credits">
-		<text>Версия 0.2.0, автор Expand. Добавляет в инвентарь UI Rework слоты для мода Wearable Devices. Этой версии нужны горизонтальные слоты оружия и третий стиль инвентаря UI Rework.</text>
+		<text>Версия 0.2.1, автор Expand. Добавляет в инвентарь UI Rework слоты для мода Wearable Devices. Этой версии нужны горизонтальные слоты оружия и третий стиль инвентаря UI Rework.</text>
 	</string>
 	<string id="ui_mcm_wearable_slots_enabled">
 		<text>Показывать слоты устройств</text>

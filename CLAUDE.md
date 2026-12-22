@@ -20,8 +20,15 @@ Goal: show and control what Wearable Devices says is worn, in a row of slots in 
 ## Installer (FOMOD, Expand 2026-12-22)
 
 - Four options, all optional: wearable slots (`src/gamedata`), `01 No Grenade Names`, `02 SVUI HD Stat Icons`,
-  `03 Camo Icon Position`. 01 and 03 are copies of the standalone mods' scripts: run `tools/sync_options.py` before a
-  build. The stat icons' source is this folder (93 icons upscaled from UI Rework's, 56x56).
+  `03 Camo Icon Position`. 01 is a copy of the standalone mod's script: run `tools/sync_options.py` before a build.
+  03's source is this folder (the standalone camo mod was retired, Expand, 2026-12-22). The stat icons' source is this folder (93 icons upscaled from UI Rework's, 56x56).
+
+## Camo icon position (option 03)
+
+- 3DSS draws `cell.camo_icon` over the gun name (`cell.wpn_name`, `z_item_icon_info.Add_Weapon_Name`). The dot goes
+  left of the name (Expand, 2026-12-22), above its start when there is no room; equipped weapon slots are left alone
+  (**fixed**, script). Wraps `utils_ui.UICellItem.Add_Counter` at `actor_on_first_update`, outside 3DSS's wrapper.
+- Does nothing without 3DSS (5.06 or base GAMMA's) and `z_item_icon_info.script`. Test: `tests/unit/place_test.lua`.
 
 ## How it works
 
