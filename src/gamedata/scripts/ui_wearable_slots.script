@@ -1,4 +1,4 @@
--- UI Rework - Wearable Slots 0.1.1 by Expand
+-- UI Rework - Wearable Slots 0.2.0 by Expand
 -- A row of cells in the UI Rework inventory that shows and controls what the Wearable Devices mod says is worn.
 -- The cells are UI only: no engine slots, nothing is saved. Worn items stay in the backpack and are hidden from its grid.
 
@@ -198,6 +198,25 @@ local function place_weapon(ci, height, second_y, on)
 	end
 end
 
+-- UI Rework places a weapon bar once, under the original cell height; it follows our shorter cell
+-- returns true when a bar moved: the part dots and condition text were placed from its old position
+local function place_weapon_bars(row)
+	local moved = false
+	for i = 2, 3 do
+		local bar = row.equ.cell[i].bar
+		if bar then
+			local pos = bar:GetWndPos()
+			row.bar_y[i] = row.bar_y[i] or pos.y
+			local y = row.bar_y[i] + (row.on and WEAPON_H or 0)
+			if pos.y ~= y then
+				bar:SetWndPos(vector2():set(pos.x, y))
+				moved = true
+			end
+		end
+	end
+	return moved
+end
+
 local function apply_layout(gui)
 	local row = gui.wearable_row
 	local texture = background()
@@ -216,10 +235,12 @@ local function apply_layout(gui)
 		end
 		row.cc:SetGridSpecs(row.equ.grid_size, row.equ.grid_line)
 	end
-	if row.on == on then
+	local moved = row.on ~= on
+	row.on = on
+	place_weapon_bars(row)
+	if not moved then
 		return
 	end
-	row.on = on
 	for i = 1, #row.changes do
 		local c = row.changes[i]
 		c.win:SetWndPos(vector2():set(c.x, on and c.y + c.dy or c.y))
@@ -244,7 +265,7 @@ local function create_row(gui)
 	cc:Scroll_Reinit(true)
 	gui.xml = owner_xml
 
-	local row = { cc = cc, equ = equ, lock = {}, label = {}, mark = {}, seen = {}, on = false }
+	local row = { cc = cc, equ = equ, lock = {}, label = {}, mark = {}, seen = {}, bar_y = {}, on = false }
 	for i = 1, #SLOTS do
 		row.lock[i] = xml:InitStatic("cont_wear:lock_" .. i, cc.prof)
 		row.lock[i]:Show(false)
@@ -398,17 +419,6 @@ local function drag_drop(gui, bag_from, idx_from)
 	return false
 end
 
-local function has_own_double_click(gui, obj, bag)
-	local i = 1
-	while gui.properties["custom_" .. i] do
-		if gui:DB_Custom(obj, bag, nil, i) then
-			return true
-		end
-		i = i + 1
-	end
-	return false
-end
-
 local function double_click(gui, bag, idx)
 	if bag == BAG then
 		if can_change(gui) and gui.CC[BAG]:GetObj(idx) then
@@ -422,8 +432,8 @@ local function double_click(gui, bag, idx)
 	local obj = gui.CC[bag]:GetObj(idx)
 	local section = obj and obj:section()
 	local slot_id = section and slot_of(section)
-	-- items with a game slot (glowstick: detector slot) or their own double-click action keep it
-	if not slot_id or SYS_GetParam(2, section, "slot") or has_own_double_click(gui, obj, bag) then
+	-- also the glowstick: its game slot (detector) is still reached by drag
+	if not slot_id then
 		return false
 	end
 	put_on(slot_id, obj)
@@ -490,6 +500,10 @@ local function patch_inventory()
 	local UpdateSlots = class.UpdateSlots
 	class.UpdateSlots = function(self)
 		UpdateSlots(self)
+		-- the bar is created with the first weapon in the slot: fill the slots again so the dots follow it
+		if self.wearable_row and place_weapon_bars(self.wearable_row) then
+			UpdateSlots(self)
+		end
 		if is_row_on(self) then
 			update_row(self)
 		end

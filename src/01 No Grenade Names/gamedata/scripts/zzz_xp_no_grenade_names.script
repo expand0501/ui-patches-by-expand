@@ -1,0 +1,35 @@
+-- UI Rework - No Grenade Names 0.1.0 by Expand
+-- Removes the item name drawn by z_item_icon_info (UI Rework / Item UI Improvements) on grenades, IEDs and mines.
+-- Launchers keep their name. Other labels on the same icons are not touched.
+
+local TAG = "[xp_no_grenade_names]"
+local patched = false
+
+-- explosive items that are not weapons (launchers have WP_* classes)
+local function is_thrown_explosive(sec)
+	if SYS_GetParam(0, sec, "kind") ~= "w_explosive" then return false end
+	local class = SYS_GetParam(0, sec, "class")
+	return not (class and class:sub(1, 3) == "WP_")
+end
+
+function on_game_start()
+	if patched then return end
+
+	local base = z_item_icon_info and z_item_icon_info.Add_Weapon_Name
+	if not base then
+		printf("%s z_item_icon_info.Add_Weapon_Name not found, patch not applied", TAG)
+		return
+	end
+
+	z_item_icon_info.Add_Weapon_Name = function(self, xml, obj, sec, ...)
+		if is_thrown_explosive(sec) then
+			-- cells are reused: hide a name left over from the previous item
+			if self.wpn_name then
+				self.wpn_name:Show(false)
+			end
+			return
+		end
+		return base(self, xml, obj, sec, ...)
+	end
+	patched = true
+end

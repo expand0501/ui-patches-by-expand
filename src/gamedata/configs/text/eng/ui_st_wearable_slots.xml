@@ -7,7 +7,7 @@
 		<text>UI Rework: Wearable Slots</text>
 	</string>
 	<string id="ui_mcm_wearable_slots_credits">
-		<text>Version 0.1.1, by Expand. Adds slots for the Wearable Devices mod to the UI Rework inventory. This version needs the horizontal weapon layout and the third inventory style of UI Rework.</text>
+		<text>Version 0.2.0, by Expand. Adds slots for the Wearable Devices mod to the UI Rework inventory. This version needs the horizontal weapon layout and the third inventory style of UI Rework.</text>
 	</string>
 	<string id="ui_mcm_wearable_slots_enabled">
 		<text>Show wearable slots</text>

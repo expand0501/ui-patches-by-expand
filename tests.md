@@ -8,7 +8,8 @@ Setup: UI Rework, WearableDevices and this mod enabled; UI Rework inventory styl
 4. Put on and take off each device by drag and by double-click; it leaves and returns to the grid; the arm shows it.
 5. Right-click on worn devices: WD's own actions (detach, customize, battery, remove module).
 6. Promin: markers, tooltip, install a module by drag, remove it by right-click.
-7. Glowstick: detector slot by double-click, side slot by drag, and from one to the other.
+7. Glowstick: side slot by double-click, detector slot by drag, and from one to the other.
+12. Weapon condition bars sit under their cells: both weapons, after equip and swap, MCM switch off and on.
 8. Loot a box with "put all": worn devices stay. Trade: worn devices are not in the list.
 9. Drop a worn device on the ground. Save and load with devices worn.
 10. MCM switch off and on, reopen the inventory each time. Switch UI Rework to another style and to vertical: original layout.

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.0
+
+Not tested in game yet. Includes the 0.1.2 changes.
+- The zip is now an installer (FOMOD) with four optional parts: wearable slots, no grenade names, SVUI HD stat icons,
+  3DSS camo dot position.
+
+## 0.1.2
+
+Not tested in game yet.
+- Weapon condition bars sit under their weapon cells again.
+- Double-click puts on every wearable device, the glowstick included (drag it to the detector slot as before).
+
 ## 0.1.1
 
 First delivered test version, not tested in game.

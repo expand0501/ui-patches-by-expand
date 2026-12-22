@@ -1,4 +1,4 @@
-UI Rework - Wearable Slots 0.1.1 by Expand
+UI Rework - Wearable Slots 0.2.0 by Expand
 
 Adds a row of slots for the Wearable Devices mod to the UI Rework inventory: bracer, forearm, wrist, side, accessory.
 Drag a device to its slot or double-click it to put it on. Drag it to the backpack or double-click it to take it off.
@@ -8,7 +8,10 @@ Requires: UI Rework G.A.M.M.A. Style, WearableDevices 0.10.2.
 This version works with the horizontal weapon layout and the third inventory style of UI Rework.
 With other styles the inventory stays as it was.
 
-Install: MO2, below both required mods.
+The installer also offers, each optional: no names on grenade and mine icons, HD SVUI stat icons in tooltips
+(with rest and hydration), and the 3DSS camo dot moved left of the gun name.
+
+Install: MO2, below the mods each chosen option needs.
 Settings: MCM > UI Rework: Wearable Slots.
 Mid-playthrough: safe to add and remove, nothing is saved.
 

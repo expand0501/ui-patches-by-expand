@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
+  <moduleName>UI Rework - Wearable Slots 0.2.0</moduleName>
+  <requiredInstallFiles>
+    <file source="README_EN.txt" destination="README_EN.txt" priority="0" />
+    <file source="README_RU.txt" destination="README_RU.txt" priority="0" />
+  </requiredInstallFiles>
+  <installSteps order="Explicit">
+    <installStep name="UI Rework additions">
+      <optionalFileGroups order="Explicit">
+        <group name="Choose what to install" type="SelectAny">
+          <plugins order="Explicit">
+            <plugin name="Wearable Slots">
+              <description>Slots for Wearable Devices (bracer, Promin, watches, glowstick, patches) in the inventory. Requires WearableDevices 0.10.2 and UI Rework G.A.M.M.A. Style.
+
+Слоты для Wearable Devices (наруч, Promin, часы, химсвет, нашивки) в инвентаре. Требуется WearableDevices 0.10.2 и UI Rework G.A.M.M.A. Style.</description>
+              <files>
+                <folder source="gamedata" destination="gamedata" priority="0" />
+              </files>
+              <typeDescriptor>
+                <type name="Optional" />
+              </typeDescriptor>
+            </plugin>
+            <plugin name="No Grenade Names">
+              <description>Removes the item name written over grenade, IED and mine icons. Requires UI Rework G.A.M.M.A. Style (or Item UI Improvements by Utjan).
+
+Убирает названия поверх иконок гранат, самодельных взрывных устройств и мин. Требуется UI Rework G.A.M.M.A. Style (или Item UI Improvements от Utjan).</description>
+              <files>
+                <folder source="01 No Grenade Names\gamedata" destination="gamedata" priority="0" />
+              </files>
+              <typeDescriptor>
+                <type name="Optional" />
+              </typeDescriptor>
+            </plugin>
+            <plugin name="SVUI HD Stat Icons">
+              <description>Sharper SVUI stat icons in item tooltips, with the missing rest and hydration icons. Requires UI Rework G.A.M.M.A. Style.
+
+Чёткие значки характеристик SVUI в подсказках предметов, включая недостающие значки отдыха и жажды. Требуется UI Rework G.A.M.M.A. Style.</description>
+              <files>
+                <folder source="02 SVUI HD Stat Icons\gamedata" destination="gamedata" priority="0" />
+              </files>
+              <typeDescriptor>
+                <type name="Optional" />
+              </typeDescriptor>
+            </plugin>
+            <plugin name="Camo Icon Position">
+              <description>Moves the 3DSS camo dot left of the gun name so it no longer covers it. Requires 3D Shader Scopes (3DSS).
+
+Переносит значок камуфляжа 3DSS левее названия оружия, чтобы он его не закрывал. Требуется 3D Shader Scopes (3DSS).</description>
+              <files>
+                <folder source="03 Camo Icon Position\gamedata" destination="gamedata" priority="0" />
+              </files>
+              <typeDescriptor>
+                <type name="Optional" />
+              </typeDescriptor>
+            </plugin>
+          </plugins>
+        </group>
+      </optionalFileGroups>
+    </installStep>
+  </installSteps>
+</config>

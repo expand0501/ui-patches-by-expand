@@ -13,9 +13,15 @@ Goal: show and control what Wearable Devices says is worn, in a row of slots in 
   the grid. On: worn items leave the grid in inventory, loot and trade; the repair window keeps them (**fixed**).
 - Forearm, side and accessory show UI Rework's lock while no bracer is worn (**fixed**).
 - Slot labels follow UI Rework's own label option (`use_inv_labels`).
-- Glowstick: double-click still goes to the detector slot; drag to the side slot wears it (**fixed**).
+- Double-click wears every wearable device, the glowstick too; drag to the detector slot still works (Expand, 2026-12-22; **fixed**).
 - Worn state is compared every 200 ms while the inventory is open (**fixed**, `POLL_MS`).
 - First version covers style 3 (`_alt_bg`), horizontal. The other five backgrounds wait for Expand's yes on the look.
+
+## Installer (FOMOD, Expand 2026-12-22)
+
+- Four options, all optional: wearable slots (`src/gamedata`), `01 No Grenade Names`, `02 SVUI HD Stat Icons`,
+  `03 Camo Icon Position`. 01 and 03 are copies of the standalone mods' scripts: run `tools/sync_options.py` before a
+  build. The stat icons' source is this folder (93 icons upscaled from UI Rework's, 56x56).
 
 ## How it works
 
@@ -28,7 +34,7 @@ Goal: show and control what Wearable Devices says is worn, in a row of slots in 
 ## Dependencies and conflicts
 
 - Requires UI Rework G.A.M.M.A. Style (1.6.3 beta) and WearableDevices 0.10.2.
-- The background is derived from UI Rework's texture: ask its author or credit them before publishing.
+- The background is derived from UI Rework's texture: ask its author or credit them before publishing. The same for the stat icons.
 
 ## Related installed mods
 

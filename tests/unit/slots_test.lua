@@ -248,7 +248,7 @@ T.test("a delayed change does nothing when the item is gone", function()
 	T.eq(w.worn.wrist, nil)
 end)
 
-T.test("double click: puts on and takes off; the glowstick keeps its detector slot", function()
+T.test("double click: puts on and takes off; the glowstick too", function()
 	local w = setup()
 	local bag = w.gui.CC.actor_bag
 	bag.objs[1] = w.add(5, "wd_vektor")
@@ -259,12 +259,14 @@ T.test("double click: puts on and takes off; the glowstick keeps its detector sl
 	T.eq(w.worn.wrist, nil)
 	T.eq(w.base.On_CC_Mouse1_DB, nil)
 	bag.objs[1] = w.add(6, "glowstick")
+	w.worn.bracer = w.add(1, "wd_bracer")
 	w.gui:On_CC_Mouse1_DB("actor_bag", 1)
-	T.eq(w.base.On_CC_Mouse1_DB, 1)
+	T.eq(w.worn.side:id(), 6)
+	T.eq(w.base.On_CC_Mouse1_DB, nil)
 	bag.objs[1] = w.inv[5]
 	w.gui.mode = "loot"
 	w.gui:On_CC_Mouse1_DB("actor_bag", 1)
-	T.eq(w.base.On_CC_Mouse1_DB, 2)
+	T.eq(w.base.On_CC_Mouse1_DB, 1)
 end)
 
 T.test("locks and module markers", function()
@@ -337,6 +339,23 @@ T.test("a renamed function in Wearable Devices turns the patch off", function()
 	local w = setup({ missing = true })
 	T.eq(w.log:find("wd_slots.mount", 1, true) ~= nil, true)
 	T.eq(w.callbacks.on_option_change, nil)
+end)
+
+T.test("weapon bars follow the shorter weapon cells", function()
+	local w = setup()
+	local bar = { pos = { x = 0, y = 103 } }
+	function bar:GetWndPos() return { x = self.pos.x, y = self.pos.y } end
+	function bar:SetWndPos(p) self.pos = p end
+	w.gui.CC.actor_equ.cell[2].bar = bar
+	w.gui:UpdateSlots()
+	T.eq(w.base.UpdateSlots, 2) -- filled again, for the part dots
+	w.gui:UpdateSlots()
+	T.eq(w.base.UpdateSlots, 3)
+	T.eq(bar.pos.y, 93)
+	w.mcm = false
+	w.callbacks.on_option_change()
+	w.gui:UpdateStyles()
+	T.eq(bar.pos.y, 103)
 end)
 
 return T.run()

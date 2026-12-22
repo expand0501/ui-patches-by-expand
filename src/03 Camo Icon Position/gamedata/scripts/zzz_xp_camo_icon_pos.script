@@ -1,0 +1,52 @@
+-- UI Rework - Camo Icon Position 0.1.0 by Expand
+-- 3DSS draws the camo dot in the bottom right corner of a weapon cell, over the gun name that UI Rework /
+-- Item UI Improvements writes there. This moves the dot to the left of the name.
+
+local TAG = "[xp_camo_icon_pos]"
+local GAP = 1
+local patched = false
+
+local function place(cell)
+	local icon, name = cell.camo_icon, cell.wpn_name
+	if not (icon and name and icon:IsShown() and name:IsShown()) then return end
+	-- equipped weapon slots write the name centred at the top: the dot is clear of it
+	if cell.path == "equipment:cont_equ" then return end
+
+	local pos = name:GetWndPos()
+	local width, height = name:GetWidth(), name:GetHeight()
+	-- the window is as wide as the free part of the cell: measure the text itself, then put the size back
+	name:AdjustWidthToText()
+	local text_w = math.min(name:GetWidth(), width)
+	name:SetWndSize(vector2():set(width, height))
+
+	local icon_w, icon_h = icon:GetWidth(), icon:GetHeight()
+	local left = pos.x + width - text_w -- the name is right-aligned
+	local x = left - icon_w - GAP
+	local y = pos.y + (height - 2 - icon_h) / 2
+	if x < pos.x then -- no room on the line: above the start of the name
+		x, y = left, pos.y - icon_h
+	end
+	icon:SetWndPos(vector2():set(x, y))
+end
+
+-- patched at the first update: 3DSS wraps Add_Counter in its on_game_start, and ours has to run after it
+local function install()
+	if patched then return end
+
+	local cell_class = utils_ui and utils_ui.UICellItem
+	local base = cell_class and cell_class.Add_Counter
+	if not base then
+		printf("%s utils_ui.UICellItem.Add_Counter not found, patch not applied", TAG)
+		return
+	end
+
+	cell_class.Add_Counter = function(self, ...)
+		base(self, ...)
+		place(self)
+	end
+	patched = true
+end
+
+function on_game_start()
+	RegisterScriptCallback("actor_on_first_update", install)
+end
