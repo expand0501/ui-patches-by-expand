@@ -1,0 +1,12 @@
+{
+  "name": "UI Rework - Wearable Slots",
+  "version": "0.1.1",
+  "zip": "UI_Rework_Wearable_Slots_by_Expand_{version}",
+  "versionFiles": [
+    "src/README_EN.txt",
+    "src/README_RU.txt",
+    "src/gamedata/scripts/ui_wearable_slots.script",
+    "src/gamedata/configs/text/eng/ui_st_wearable_slots.xml",
+    "src/gamedata/configs/text/rus/ui_st_wearable_slots.xml"
+  ]
+}

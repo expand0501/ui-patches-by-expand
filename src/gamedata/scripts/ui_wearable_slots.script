@@ -1,0 +1,622 @@
+-- UI Rework - Wearable Slots 0.1.1 by Expand
+-- A row of cells in the UI Rework inventory that shows and controls what the Wearable Devices mod says is worn.
+-- The cells are UI only: no engine slots, nothing is saved. Worn items stay in the backpack and are hidden from its grid.
+
+DEFAULTS = { enabled = true }
+
+local TAG = "[UIWS] "
+local BAG = "actor_wear"          -- id of our cell container in UIInventory.CC
+local BRACER = "bracer"           -- not a wd_slots slot: d_bracer keeps it
+local FOREARM = 2                 -- index of the Promin cell
+local SLOTS = {
+	{ id = BRACER },
+	{ id = "forearm", needs_bracer = true },
+	{ id = "wrist" },
+	{ id = "side", needs_bracer = true },
+	{ id = "patch", needs_bracer = true },
+}
+local MARKS = 3                   -- module markers in the XML
+local POLL_MS = 200               -- worn state check, only while the inventory is open
+
+-- our background per UI Rework inventory style (color_settings.use_alt_inv); a style without one keeps its own layout
+local BACKGROUNDS = { [3] = "ui_wearable_slots_back" }
+
+-- layout changes in UI units (768 high), matched to tools/make_background.py
+local WEAPON_H = -10
+local WEAPON_2_Y = -10
+local QUICK_Y = 28
+local BELT_Y, BELT_H, BELT_CELL_Y = 12, -12, -6
+
+local enabled = DEFAULTS.enabled
+local next_poll = 0
+
+local gts = game.translate_string
+
+
+----------------------------------------------------------------
+-- Wearable Devices
+----------------------------------------------------------------
+local function worn_object(slot_id)
+	if not db.actor then
+		return nil
+	end
+	if slot_id == BRACER then
+		return d_bracer.get_worn_object()
+	end
+	return wd_slots.get_mounted_object(slot_id)
+end
+
+local function slot_of(section)
+	if d_bracer.is_bracer_section(section) then
+		return BRACER
+	end
+	return wd_slots.get_slot_of(section)
+end
+
+local function notify(string_id)
+	actor_menu.set_msg(1, gts(string_id), 4)
+end
+
+local function refresh_inventory()
+	local gui = ui_inventory.GUI
+	if gui and gui:IsShown() then
+		gui:On_Item_Update()
+	end
+end
+
+-- Wearable Devices lowers a raised arm first, so the action can run later: it gets the id and finds the item again
+local function run_change(slot_id, action)
+	local function run()
+		if db.actor and db.actor:alive() then
+			action()
+			refresh_inventory()
+		end
+	end
+	if wd_slots.is_in_place(slot_id) then
+		run()
+	else
+		wd_inspect.run_swap(run)
+	end
+end
+
+local function put_on(slot_id, obj)
+	local id, section = obj:id(), obj:section()
+	run_change(slot_id, function()
+		local item = db.actor:object_id(id)
+		if not item or item:section() ~= section then
+			return
+		end
+		local ok, reason
+		if slot_id == BRACER then
+			ok, reason = d_bracer.wear(item)
+		else
+			ok, reason = wd_slots.mount(item)
+		end
+		-- wd_slots.mount shows its own message for a missing bracer
+		if not ok and reason and reason ~= "no_bracer" then
+			notify("st_wd_customize_" .. reason)
+		end
+	end)
+end
+
+local function take_off(slot_id)
+	run_change(slot_id, function()
+		if slot_id == BRACER then
+			d_bracer.take_off()
+		else
+			wd_slots.unmount(slot_id)
+		end
+	end)
+end
+
+local function install_module(obj, module)
+	if not worn_object(SLOTS[FOREARM].id) then
+		notify("st_wd_customize_no_promin")
+		return
+	end
+	local reason = wd_customize.get_install_reject_reason(d_promin.get_installed_modules(), d_promin.get_active_bay_ids(), module)
+	if reason then
+		notify("st_wd_customize_" .. reason)
+		return
+	end
+	local id, section = obj:id(), obj:section()
+	run_change(SLOTS[FOREARM].id, function()
+		local item = db.actor:object_id(id)
+		if item and item:section() == section then
+			d_promin.install_module(item)
+		end
+	end)
+end
+
+-- bay number -> section of the installed module, or false; bay count of the worn Promin
+local function get_bays()
+	local bays = d_promin.get_active_bay_ids()
+	local by_bay = {}
+	for _, name in ipairs(d_promin.get_installed_modules()) do
+		local module = d_promin_config.get_module(name)
+		if module then
+			by_bay[module.bay] = module.section
+		end
+	end
+	local result = {}
+	for i = 1, #bays do
+		result[i] = by_bay[bays[i]] or false
+	end
+	return result
+end
+
+
+----------------------------------------------------------------
+-- Layout
+----------------------------------------------------------------
+local function background()
+	local settings = ui_inventory.color_settings
+	return enabled and (not settings.use_inv_vert) and BACKGROUNDS[settings.use_alt_inv]
+end
+
+local function add_change(list, win, dy, dh)
+	list[#list + 1] = { win = win, x = win:GetWndPos().x, y = win:GetWndPos().y, w = win:GetWidth(), h = win:GetHeight(), dy = dy, dh = dh }
+end
+
+local function add_container(list, cc, dy, dh)
+	add_change(list, cc.prof, dy, dh)
+	if dh ~= 0 then
+		add_change(list, cc.scroll, 0, dh)
+		add_change(list, cc.st, 0, dh)
+	end
+end
+
+-- windows to move, with their original place; the weapon cells are separate: UI Rework places them on every style update
+local function collect_changes(gui, equ)
+	local list = {}
+	add_container(list, equ, 0, QUICK_Y)
+	for _, i in ipairs({ 4, 6 }) do -- grenade, bolt
+		add_change(list, equ.cell[i].cell, QUICK_Y, 0)
+		add_change(list, equ.cell[i].hl, QUICK_Y, 0)
+	end
+	add_container(list, gui.CC["actor_quick"], QUICK_Y, 0)
+	local belt = gui.CC["actor_belt"]
+	add_container(list, belt, BELT_Y, BELT_H)
+	for i = 1, #belt.cell do
+		add_change(list, belt.cell[i].cell, BELT_CELL_Y, 0)
+		add_change(list, belt.cell[i].hl, BELT_CELL_Y, 0)
+		add_change(list, gui.blocker_arty[i], BELT_CELL_Y, 0)
+	end
+	return list
+end
+
+local function place_weapon(ci, height, second_y, on)
+	local pos = ci.cell:GetWndPos()
+	local x, y = pos.x, pos.y
+	if on and y == second_y then
+		y = y + WEAPON_2_Y
+	end
+	local size = vector2():set(ci.cell:GetWidth(), height + (on and WEAPON_H or 0))
+	for _, win in ipairs({ ci.cell, ci.hl }) do
+		win:SetWndPos(vector2():set(x, y))
+		win:SetWndSize(size)
+	end
+end
+
+local function apply_layout(gui)
+	local row = gui.wearable_row
+	local texture = background()
+	local on = texture and true or false
+
+	row.cc:Show(on)
+	for i = 2, 3 do
+		place_weapon(row.equ.cell[i], row.weapon_h, row.second_y, on)
+	end
+	if texture then
+		gui.equ_background:InitTexture(texture)
+		local lock = "ui_inGame2_artefact_blocker" .. ui_inventory.ui_rework_support.str_blocker_lst[ui_inventory.color_settings.use_alt_blockers]
+		for i = 1, #SLOTS do
+			row.lock[i]:InitTexture(lock)
+			row.label[i]:Show(ui_inventory.color_settings.use_inv_labels and true or false)
+		end
+		row.cc:SetGridSpecs(row.equ.grid_size, row.equ.grid_line)
+	end
+	if row.on == on then
+		return
+	end
+	row.on = on
+	for i = 1, #row.changes do
+		local c = row.changes[i]
+		c.win:SetWndPos(vector2():set(c.x, on and c.y + c.dy or c.y))
+		c.win:SetWndSize(vector2():set(c.w, on and c.h + c.dh or c.h))
+	end
+end
+
+local function create_row(gui)
+	local equ = gui.CC["actor_equ"] -- the horizontal layout: UI Rework picks the other one later, in UpdateStyles
+	local xml = CScriptXmlInit()
+	xml:ParseFile("ui_wearable_slots.xml")
+
+	-- a manual container reads its XML from the owner; the parent is the slot area, so the item picker stays on top
+	local owner_xml = gui.xml
+	gui.xml = xml
+	local cc = utils_ui.UICellContainer(BAG, gui, "cont_wear", "cont_wear", equ.prof, true)
+	cc.disable_callback["On_CC_Add"] = true
+	cc.disable_callback["On_CC_Remove"] = true
+	for i = 1, #SLOTS do
+		cc:AddItemManual(nil, nil, i)
+	end
+	cc:Scroll_Reinit(true)
+	gui.xml = owner_xml
+
+	local row = { cc = cc, equ = equ, lock = {}, label = {}, mark = {}, seen = {}, on = false }
+	for i = 1, #SLOTS do
+		row.lock[i] = xml:InitStatic("cont_wear:lock_" .. i, cc.prof)
+		row.lock[i]:Show(false)
+		row.label[i] = xml:InitTextWnd("cont_wear:label_" .. i, cc.prof)
+	end
+	for i = 1, MARKS do
+		row.mark[i] = xml:InitStatic("cont_wear:mark_" .. i, cc.prof)
+		row.mark[i]:Show(false)
+	end
+	row.weapon_h = equ.cell[2].cell:GetHeight()
+	row.second_y = math.max(equ.cell[2].cell:GetWndPos().y, equ.cell[3].cell:GetWndPos().y)
+	row.changes = collect_changes(gui, equ)
+
+	gui.CC[BAG] = cc
+	gui.bag_id[BAG] = EDDListType.iActorSlot
+	gui.properties["drop"].cont[BAG] = true
+	gui.wearable_row = row
+end
+
+
+----------------------------------------------------------------
+-- Row content
+----------------------------------------------------------------
+local function is_row_on(gui)
+	return gui.wearable_row and gui.wearable_row.on
+end
+
+local function update_row(gui)
+	local row = gui.wearable_row
+	local cc = row.cc
+	local bracer_worn = wd_slots.is_bracer_worn()
+	for i = 1, #SLOTS do
+		local slot = SLOTS[i]
+		local obj = worn_object(slot.id)
+		local shown_id = cc.cell[i].ID
+		if shown_id and not (obj and obj:id() == shown_id) then
+			cc:RemoveItemManual(i)
+		end
+		if obj then
+			cc:AddItemManual(obj, nil, i)
+		end
+		row.lock[i]:Show(slot.needs_bracer and not bracer_worn and not obj and true or false)
+	end
+
+	local bays = worn_object(SLOTS[FOREARM].id) and get_bays() or {}
+	for i = 1, MARKS do
+		-- marker 1 is the right one, the first bay is the left one
+		local section = bays[#bays - i + 1]
+		row.mark[i]:Show(section ~= nil)
+		if section ~= nil then
+			row.mark[i]:InitTexture(section and "ui_wearable_slots_mark_full" or "ui_wearable_slots_mark_free")
+		end
+	end
+end
+
+-- true when something was put on, taken off or installed since the last call (any way: menu, key, other window)
+local function has_changed(row)
+	local changed = false
+	local seen = row.seen
+	for i = 1, #SLOTS do
+		local obj = worn_object(SLOTS[i].id)
+		local id = obj and obj:id() or false
+		if seen[i] ~= id then
+			seen[i] = id
+			changed = true
+		end
+	end
+	local modules = table.concat(d_promin.get_installed_modules(), ",")
+	if seen.modules ~= modules then
+		seen.modules = modules
+		changed = true
+	end
+	return changed
+end
+
+-- worn items leave the backpack grid; the repair window keeps them, its row can't select an item
+local function hide_worn(gui, inv, by_id)
+	local worn = {}
+	for i = 1, #SLOTS do
+		local obj = worn_object(SLOTS[i].id)
+		if obj then
+			worn[obj:id()] = true
+		end
+	end
+	if next(worn) == nil then
+		return inv
+	end
+	local result = {}
+	for _, obj in pairs(inv) do
+		local id = obj:id()
+		if not worn[id] then
+			result[by_id and id or #result + 1] = obj
+		end
+	end
+	return result
+end
+
+
+----------------------------------------------------------------
+-- Mouse
+----------------------------------------------------------------
+local function can_change(gui)
+	return is_row_on(gui) and (gui.mode == "inventory" or gui.mode == "loot")
+end
+
+-- returns true when the drop is ours; everything else goes to the inventory's own handler
+local function drag_drop(gui, bag_from, idx_from)
+	local cc_from = gui.CC[bag_from]
+	local obj = cc_from and cc_from:GetObj(idx_from)
+	if not obj or not can_change(gui) then
+		return bag_from == BAG
+	end
+	if gui.trash:IsShown() and gui.trash:IsCursorOverWindow() then
+		return false
+	end
+
+	local _, idx_to = gui.wearable_row.cc:GetCell_Focused()
+	if bag_from == BAG then
+		if not idx_to and gui.CC["actor_bag"]:IsCursorOverWindow() then
+			take_off(SLOTS[idx_from].id)
+		end
+		return true
+	end
+	if not idx_to then
+		return false
+	end
+	bag_from = gui:Picker_Ownership(bag_from, idx_from, obj)
+	if bag_from ~= "actor_bag" and bag_from ~= "actor_equ" then
+		return false
+	end
+
+	local section = obj:section()
+	local slot_id = slot_of(section)
+	if slot_id then
+		if slot_id == SLOTS[idx_to].id then
+			put_on(slot_id, obj)
+		else
+			notify("st_wd_customize_wrong_slot")
+		end
+		return true
+	end
+	local module = d_promin_config.get_module_of_section(section)
+	if module then
+		if idx_to == FOREARM then
+			install_module(obj, module)
+		else
+			notify("st_wd_customize_wrong_slot")
+		end
+		return true
+	end
+	return false
+end
+
+local function has_own_double_click(gui, obj, bag)
+	local i = 1
+	while gui.properties["custom_" .. i] do
+		if gui:DB_Custom(obj, bag, nil, i) then
+			return true
+		end
+		i = i + 1
+	end
+	return false
+end
+
+local function double_click(gui, bag, idx)
+	if bag == BAG then
+		if can_change(gui) and gui.CC[BAG]:GetObj(idx) then
+			take_off(SLOTS[idx].id)
+		end
+		return true
+	end
+	if bag ~= "actor_bag" or gui.mode ~= "inventory" or not is_row_on(gui) then
+		return false
+	end
+	local obj = gui.CC[bag]:GetObj(idx)
+	local section = obj and obj:section()
+	local slot_id = section and slot_of(section)
+	-- items with a game slot (glowstick: detector slot) or their own double-click action keep it
+	if not slot_id or SYS_GetParam(2, section, "slot") or has_own_double_click(gui, obj, bag) then
+		return false
+	end
+	put_on(slot_id, obj)
+	return true
+end
+
+local function light_cell(gui, idx)
+	local ci = gui.CC[BAG].cell[idx]
+	ci:Highlight(true, "def", true)
+	ci.hl:SetTextureColor(ui_inventory.color_settings.slot_colors and gui.faction_color or ui_inventory.slot_colors[9])
+end
+
+local function highlight(gui, bag, idx)
+	local row = gui.wearable_row
+	if bag == BAG then
+		row.hover_bag, row.hover_idx = nil, nil
+		if idx and gui.CC[BAG].cell[idx]:IsShown() then
+			light_cell(gui, idx)
+		end
+		return
+	end
+	if row.hover_bag == bag and row.hover_idx == idx then
+		return
+	end
+	row.hover_bag, row.hover_idx = bag, idx
+	if bag ~= "actor_bag" or not idx then
+		return
+	end
+	local obj = gui.CC[bag]:GetObj(idx)
+	if not obj then
+		return
+	end
+	local section = obj:section()
+	local slot_id = slot_of(section)
+	for i = 1, #SLOTS do
+		if SLOTS[i].id == slot_id and not row.lock[i]:IsShown() then
+			light_cell(gui, i)
+		end
+	end
+	if not slot_id and d_promin_config.get_module_of_section(section) and worn_object(SLOTS[FOREARM].id) then
+		light_cell(gui, FOREARM)
+	end
+end
+
+
+----------------------------------------------------------------
+-- Hooks
+----------------------------------------------------------------
+local function patch_inventory()
+	local class = ui_inventory.UIInventory
+
+	local InitControls = class.InitControls
+	class.InitControls = function(self)
+		InitControls(self)
+		create_row(self)
+	end
+
+	local UpdateStyles = class.UpdateStyles
+	class.UpdateStyles = function(self)
+		UpdateStyles(self)
+		apply_layout(self)
+	end
+
+	local UpdateSlots = class.UpdateSlots
+	class.UpdateSlots = function(self)
+		UpdateSlots(self)
+		if is_row_on(self) then
+			update_row(self)
+		end
+	end
+
+	local Update = class.Update
+	class.Update = function(self)
+		Update(self)
+		local now = time_global()
+		if now < next_poll and next_poll - now <= POLL_MS then
+			return
+		end
+		next_poll = now + POLL_MS
+		if is_row_on(self) and has_changed(self.wearable_row) then
+			self:On_Item_Update()
+		end
+	end
+
+	local ParseInventory = class.ParseInventory
+	class.ParseInventory = function(self, npc, all, id_list, ignore_kind)
+		local inv = ParseInventory(self, npc, all, id_list, ignore_kind)
+		if npc and npc:id() == AC_ID and self.mode ~= "repair" and is_row_on(self) then
+			return hide_worn(self, inv, id_list)
+		end
+		return inv
+	end
+
+	-- worn items are backpack items: their right-click actions are the ones of the backpack
+	local Cont_Custom = class.Cont_Custom
+	class.Cont_Custom = function(self, obj, bag, temp, i)
+		return Cont_Custom(self, obj, bag == BAG and "actor_bag" or bag, temp, i)
+	end
+
+	local On_CC_DragDrop = class.On_CC_DragDrop
+	class.On_CC_DragDrop = function(self, bag_from, idx_from)
+		if drag_drop(self, bag_from, idx_from) then
+			return
+		end
+		return On_CC_DragDrop(self, bag_from, idx_from)
+	end
+
+	local On_CC_Mouse1_DB = class.On_CC_Mouse1_DB
+	class.On_CC_Mouse1_DB = function(self, bag, idx)
+		if double_click(self, bag, idx) then
+			return
+		end
+		return On_CC_Mouse1_DB(self, bag, idx)
+	end
+
+	local On_CC_Hover = class.On_CC_Hover
+	class.On_CC_Hover = function(self, bag, idx)
+		-- our row lies inside the slot area: without this the two containers fight over the hovered cell every frame
+		if bag == "actor_equ" and not idx and is_row_on(self) and self.wearable_row.cc:IsCursorOverWindow() then
+			return
+		end
+		On_CC_Hover(self, bag, idx)
+		if is_row_on(self) then
+			highlight(self, bag, idx)
+		end
+	end
+end
+
+-- tooltip of the worn Promin: one line per module bay
+local function patch_tooltip()
+	local build_desc_footer = ui_item.build_desc_footer
+	ui_item.build_desc_footer = function(obj, sec, str)
+		local result = build_desc_footer(obj, sec, str)
+		if not (enabled and result and obj and d_promin_config.get_tier_of(sec)) then
+			return result
+		end
+		local worn = worn_object(SLOTS[FOREARM].id)
+		if not worn or worn:id() ~= obj:id() then
+			return result
+		end
+		local gray, white = utils_xml.get_color("ui_gray_2"), utils_xml.get_color("ui_gray_1")
+		local lines = { result, white, " ", gts("st_wearable_slots_modules"), ":\\n" }
+		for _, section in ipairs(get_bays()) do
+			lines[#lines + 1] = section and white or gray
+			lines[#lines + 1] = "  - "
+			lines[#lines + 1] = section and ui_item.get_sec_name(section) or gts("st_wearable_slots_bay_free")
+			lines[#lines + 1] = " \\n"
+		end
+		return table.concat(lines)
+	end
+end
+
+-- everything we call in the two mods; an update that renames one of these turns this patch off instead of crashing
+local function find_missing()
+	local needed = {
+		{ "ui_inventory", ui_inventory, { "UIInventory", "ui_rework_support", "color_settings", "slot_colors" } },
+		{ "wd_slots", wd_slots, { "get_mounted_object", "get_slot_of", "is_bracer_worn", "is_in_place", "mount", "unmount" } },
+		{ "d_bracer", d_bracer, { "get_worn_object", "is_bracer_section", "wear", "take_off" } },
+		{ "d_promin", d_promin, { "get_installed_modules", "get_active_bay_ids", "install_module" } },
+		{ "d_promin_config", d_promin_config, { "get_module", "get_module_of_section", "get_tier_of" } },
+		{ "wd_customize", wd_customize, { "get_install_reject_reason" } },
+		{ "wd_inspect", wd_inspect, { "run_swap" } },
+	}
+	for _, entry in ipairs(needed) do
+		local name, script, fields = entry[1], entry[2], entry[3]
+		if not script then
+			return name .. ".script"
+		end
+		for _, field in ipairs(fields) do
+			if script[field] == nil then
+				return name .. "." .. field
+			end
+		end
+	end
+	return nil
+end
+
+local function load_settings()
+	local value = ui_mcm and ui_mcm.get("wearable_slots/enabled")
+	if value == nil then
+		value = DEFAULTS.enabled
+	end
+	enabled = value
+end
+
+function on_game_start()
+	local missing = find_missing()
+	if missing then
+		printf(TAG .. "off: %s not found (needs UI Rework G.A.M.M.A. Style and Wearable Devices 0.10.2)", missing)
+		return
+	end
+	load_settings()
+	patch_inventory()
+	patch_tooltip()
+	RegisterScriptCallback("on_option_change", load_settings)
+end

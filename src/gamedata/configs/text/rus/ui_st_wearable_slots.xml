@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+	<string id="ui_mcm_menu_wearable_slots">
+		<text>UI Rework: слоты устройств</text>
+	</string>
+	<string id="ui_mcm_wearable_slots_title">
+		<text>UI Rework: слоты носимых устройств</text>
+	</string>
+	<string id="ui_mcm_wearable_slots_credits">
+		<text>Версия 0.1.1, автор Expand. Добавляет в инвентарь UI Rework слоты для мода Wearable Devices. Этой версии нужны горизонтальные слоты оружия и третий стиль инвентаря UI Rework.</text>
+	</string>
+	<string id="ui_mcm_wearable_slots_enabled">
+		<text>Показывать слоты устройств</text>
+	</string>
+	<string id="ui_mcm_wearable_slots_enabled_desc">
+		<text>Показывает под оружием ряд слотов: наруч, предплечье, запястье, бок и аксессуар. Надетые устройства не занимают место в рюкзаке. Выкл.: обычный вид UI Rework, надетые устройства видны в рюкзаке. Применяется при следующем открытии инвентаря.</text>
+	</string>
+	<string id="st_wearable_slots_modules">
+		<text>Модули</text>
+	</string>
+	<string id="st_wearable_slots_bay_free">
+		<text>свободный отсек</text>
+	</string>
+	<string id="st_wearable_slots_bracer">
+		<text>Наруч</text>
+	</string>
+	<string id="st_wearable_slots_forearm">
+		<text>Предплечье</text>
+	</string>
+	<string id="st_wearable_slots_wrist">
+		<text>Запястье</text>
+	</string>
+	<string id="st_wearable_slots_side">
+		<text>Бок</text>
+	</string>
+	<string id="st_wearable_slots_accessory">
+		<text>Аксессуар</text>
+	</string>
+</string_table>

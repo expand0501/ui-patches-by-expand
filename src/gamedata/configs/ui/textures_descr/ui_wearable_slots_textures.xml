@@ -1,0 +1,7 @@
+<w>
+	<file name="ui\ui_wearable_slots">
+		<texture id="ui_wearable_slots_back"      x="0"   y="0" width="694" height="1536" />
+		<texture id="ui_wearable_slots_mark_full" x="720" y="4" width="12"  height="12" />
+		<texture id="ui_wearable_slots_mark_free" x="740" y="4" width="12"  height="12" />
+	</file>
+</w>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+	<string id="ui_mcm_menu_wearable_slots">
+		<text>UI Rework: Wearable Slots</text>
+	</string>
+	<string id="ui_mcm_wearable_slots_title">
+		<text>UI Rework: Wearable Slots</text>
+	</string>
+	<string id="ui_mcm_wearable_slots_credits">
+		<text>Version 0.1.1, by Expand. Adds slots for the Wearable Devices mod to the UI Rework inventory. This version needs the horizontal weapon layout and the third inventory style of UI Rework.</text>
+	</string>
+	<string id="ui_mcm_wearable_slots_enabled">
+		<text>Show wearable slots</text>
+	</string>
+	<string id="ui_mcm_wearable_slots_enabled_desc">
+		<text>Shows a row with bracer, forearm, wrist, side and accessory slots under the weapons. Worn devices leave the backpack grid. Off: the original UI Rework layout, worn devices stay in the grid. Applies the next time you open the inventory.</text>
+	</string>
+	<string id="st_wearable_slots_modules">
+		<text>Modules</text>
+	</string>
+	<string id="st_wearable_slots_bay_free">
+		<text>free bay</text>
+	</string>
+	<string id="st_wearable_slots_bracer">
+		<text>Bracer</text>
+	</string>
+	<string id="st_wearable_slots_forearm">
+		<text>Forearm</text>
+	</string>
+	<string id="st_wearable_slots_wrist">
+		<text>Wrist</text>
+	</string>
+	<string id="st_wearable_slots_side">
+		<text>Side</text>
+	</string>
+	<string id="st_wearable_slots_accessory">
+		<text>Accessory</text>
+	</string>
+</string_table>

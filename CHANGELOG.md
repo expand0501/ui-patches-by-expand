@@ -1,0 +1,15 @@
+# Changelog
+
+## 0.1.1
+
+First delivered test version, not tested in game.
+- Slot labels, shown when UI Rework's own slot label option is on.
+
+## 0.1.0
+
+Internal build, not delivered.
+- Row of five slots (bracer, forearm, wrist, side, accessory) between the weapons and the quick slots.
+- Drag and drop and double-click to put on and take off; worn items leave the backpack grid.
+- Lock on slots that need the bracer; markers and tooltip lines for the Promin's module bays; modules install by drag.
+- MCM switch "Show wearable slots".
+- Only the horizontal weapon layout with the third UI Rework inventory style (`_alt_bg`).

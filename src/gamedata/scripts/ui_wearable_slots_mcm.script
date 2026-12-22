@@ -1,0 +1,10 @@
+-- MCM page of UI Rework - Wearable Slots by Expand. Defaults: DEFAULTS in ui_wearable_slots.script.
+function on_mcm_load()
+	return {
+		id = "wearable_slots", sh = true, gr = {
+			{ id = "title", type = "slide", link = "ui_options_slider_player", text = "ui_mcm_wearable_slots_title", size = {512, 50}, spacing = 20 },
+			{ id = "credits", type = "desc", text = "ui_mcm_wearable_slots_credits" },
+			{ id = "enabled", type = "check", val = 1, def = ui_wearable_slots.DEFAULTS.enabled },
+		}
+	}
+end
