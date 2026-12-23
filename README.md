@@ -1,4 +1,4 @@
-# UI Rework - Wearable Slots
+# UI Rework by Sota - Patches by Expand
 
 Adds slots for the Wearable Devices mod (bracer, Promin, watches, glowstick, patches) to the UI Rework inventory in
 S.T.A.L.K.E.R. Anomaly G.A.M.M.A. Test version.

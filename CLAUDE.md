@@ -1,6 +1,6 @@
-# UI Rework - Wearable Slots
+# UI Rework by Sota - Patches by Expand
 
-Goal: show and control what Wearable Devices says is worn, in a row of slots in the UI Rework inventory.
+Goal: a pack of optional patches for Sota's UI Rework. The main one shows and controls what Wearable Devices says is worn, in a row of slots in the inventory.
 
 ## Decisions
 

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <fomod>
-  <Name>UI Rework - Wearable Slots</Name>
+  <Name>UI Rework by Sota - Patches by Expand</Name>
   <Author>Expand</Author>
-  <Version>0.2.1</Version>
+  <Version>0.2.2</Version>
   <Description>Additions to the UI Rework inventory: wearable device slots, no grenade names, HD stat icons, camo dot position.</Description>
 </fomod>

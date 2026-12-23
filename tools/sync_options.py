@@ -4,7 +4,7 @@ import shutil
 from pathlib import Path
 
 MODS = Path(__file__).resolve().parents[2]
-SRC = MODS / "ui-rework-wearable-slots" / "src"
+SRC = MODS / "ui-rework-by-sota-patches-by-expand" / "src"
 COPIES = {
     "ui-rework-grenade-names-patch/src/gamedata/scripts/zzz_xp_no_grenade_names.script": "01 No Grenade Names",
 }

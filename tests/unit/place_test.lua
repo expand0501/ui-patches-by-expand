@@ -22,7 +22,7 @@ local function load_patch()
 		utils_ui = { UICellItem = { Add_Counter = function() end } },
 	}, { __index = _G })
 	local path = os.getenv("CAMO_SCRIPT")
-		or "mods/ui-rework-wearable-slots/src/03 Camo Icon Position/gamedata/scripts/zzz_xp_camo_icon_pos.script"
+		or "mods/ui-rework-by-sota-patches-by-expand/src/03 Camo Icon Position/gamedata/scripts/zzz_xp_camo_icon_pos.script"
 	local chunk = assert(loadfile(path))
 	setfenv(chunk, env)
 	chunk()

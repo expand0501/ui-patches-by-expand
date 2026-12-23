@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2
+
+Not tested in game yet.
+- Renamed to "UI Rework by Sota - Patches by Expand" (was "UI Rework - Wearable Slots"). Saved settings are kept.
+- Installer and readme text: where the camo dot goes when the name line has no room.
+
 ## 0.2.1
 
 Not tested in game yet.

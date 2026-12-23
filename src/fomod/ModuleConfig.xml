@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
-  <moduleName>UI Rework - Wearable Slots 0.2.1</moduleName>
+  <moduleName>UI Rework by Sota - Patches by Expand 0.2.2</moduleName>
   <requiredInstallFiles>
     <file source="README_EN.txt" destination="README_EN.txt" priority="0" />
     <file source="README_RU.txt" destination="README_RU.txt" priority="0" />
@@ -44,9 +44,9 @@
               </typeDescriptor>
             </plugin>
             <plugin name="Camo Icon Position">
-              <description>Moves the 3DSS camo dot left of the gun name so it no longer covers it. Requires 3D Shader Scopes (3DSS).
+              <description>Moves the 3DSS camo dot left of the gun name so it no longer covers it. If there is no room on the name's line, the dot goes above the start of the name. Requires 3D Shader Scopes (3DSS).
 
-Переносит значок камуфляжа 3DSS левее названия оружия, чтобы он его не закрывал. Требуется 3D Shader Scopes (3DSS).</description>
+Переносит значок камуфляжа 3DSS левее названия оружия, чтобы он его не закрывал. Если в строке названия нет места, значок ставится над началом названия. Требуется 3D Shader Scopes (3DSS).</description>
               <files>
                 <folder source="03 Camo Icon Position\gamedata" destination="gamedata" priority="0" />
               </files>
