@@ -1,4 +1,4 @@
--- UI Patches by Expand 0.5.6
+-- UI Patches by Expand 0.5.7
 -- A row of cells in the UI Rework inventory that shows and controls what the Wearable Devices mod says is worn.
 -- The cells are UI only: no engine slots, nothing is saved. Worn items stay in the backpack and are hidden from its grid.
 
@@ -512,6 +512,10 @@ local function patch_inventory()
 	local Update = class.Update
 	class.Update = function(self)
 		Update(self)
+		-- the inventory has put out all cells: a return to the same item has to light its slot again
+		if not self.found_cell and self.wearable_row then
+			self.wearable_row.hover_bag = nil
+		end
 		local now = time_global()
 		if now < next_poll and next_poll - now <= POLL_MS then
 			return

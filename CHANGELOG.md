@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.7
+
+- Health Use Preview: the health bar shows the real health again when the cursor leaves the backpack grid straight from a
+  medicine.
+- Wearable Slots: the matching slot lights up again when the cursor leaves the grid and returns to the same device.
+
 ## 0.5.6
 
 - Tolerance Display: turns itself off when Gameplay Pharmacokinetics is not installed, so MCM writes no error lines to the

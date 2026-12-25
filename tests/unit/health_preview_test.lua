@@ -11,7 +11,7 @@ local function new_bar()
 end
 
 local function setup(share, stacking)
-	local w = { cb = {}, now = 1000, share = share or 1 }
+	local w = { cb = {}, now = 1000, share = share or 1, inventory = {} }
 	local function register(n, f) w.cb[n] = f end
 	w.bhs = { progress_health = new_bar(), preview = { health = {}, bonus = {} }, health = {}, timedhp = {}, maxhp = {} }
 	local items = { medkit = { eat_health = 0.1, boost_health_restore = 0.001, boost_time = 10 }, vodka = {} }
@@ -23,7 +23,7 @@ local function setup(share, stacking)
 		end } or false,
 	})
 	local env = T.load_script("bhs_use_preview", {
-		zzz_player_injuries = w.bhs, ui_patches_tolerance = tolerance, RegisterScriptCallback = register,
+		ui_inventory = w.inventory, zzz_player_injuries = w.bhs, ui_patches_tolerance = tolerance, RegisterScriptCallback = register,
 		ui_patches_mcm = { get = function() return true end },
 		item_effect_stacking = share and {} or false,
 		ui_mcm = { get = function(path) w.asked = true if path == "item_effect_stacking/enabled" then return stacking end end },
@@ -51,6 +51,33 @@ T.test("hover shows the gain, leaving gives the bar back to BHS", function()
 	T.eq(w.bhs.progress_health, bar)
 	w.hud_update(0.5)
 	near(bar.pos, 50)
+end)
+
+T.test("no lost focus from the inventory: the preview stops off the item and comes back on it", function()
+	local w = setup()
+	local bar = w.bhs.progress_health
+	local other = { id = function() return 8 end, section = function() return "vodka" end }
+	local cells = { actor_bag = { [3] = w.item }, actor_mags = { [3] = other } }
+	for _, cc in pairs(cells) do cc.GetObj = function(self, i) return self[i] end end
+	w.inventory.GUI = { found_cell = true, hover = { bag = "actor_bag", idx = 3 }, CC = cells, IsShown = function() return true end }
+	local function shows(pos)
+		w.now = w.now + 250
+		w.cb.actor_on_update()
+		w.hud_update(0.5)
+		near(bar.pos, pos)
+	end
+	w.cb.ActorMenu_on_item_focus_receive(w.item)
+	shows(70)
+	w.inventory.GUI.found_cell = false -- out of the grid
+	shows(50)
+	w.inventory.GUI.found_cell = true
+	shows(70)
+	w.inventory.GUI.hover.bag = "actor_mags" -- same cell number in another container
+	shows(50)
+	w.inventory.GUI.hover.bag = "actor_bag"
+	shows(70)
+	w.cb.actor_on_item_use() -- used: the real health from now on
+	shows(50)
 end)
 
 T.test("a bar BHS has deleted is never written to", function()

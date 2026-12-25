@@ -47,3 +47,6 @@ Setup: UI Rework, a Mags Redux version, this patch.
 31. Health preview: hover a medkit, switch the BHS HUD with its key several times (also while hovering), hover and leave
     again, inventory and wheel: no crash, the bar shows the real health after leaving.
 32. With healing tolerance the preview of the same medkit is smaller than without; stacking off in Pharmacokinetics: full.
+33. Health preview: hover a medicine at the edge of the grid, move straight out: the bar shows the real health within a
+    moment; back on the same medicine: the preview returns. The limbs may keep their preview (BHS does that).
+34. Hover a wearable device in the backpack, leave the grid straight from it, return: its slot lights up again.

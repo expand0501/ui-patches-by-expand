@@ -1,4 +1,4 @@
--- UI Patches by Expand 0.5.6: health use preview
+-- UI Patches by Expand 0.5.7: health use preview
 -- While an item is hovered, the Body Health System bars show the state after using it.
 -- Overall health: inventory and quick action wheel (picture HUD).
 -- Limbs: quick action wheel only; in the inventory BHS already previews them itself.
@@ -15,6 +15,7 @@ local enabled = true         -- MCM
 local health_gain = 0        -- predicted change of actor health, 0..1 scale
 local real_bar = nil         -- BHS overall health progress bar while our proxy stands in for it
 local focused_id = nil       -- inventory item the health preview belongs to
+local suspended = false      -- the cursor is not on that item now
 
 local wheel_section = nil
 local wheel_next_refresh = 0
@@ -156,13 +157,29 @@ local function wheel_update(gui)
 	set_health_gain(get_health_gain(section))
 end
 
+-- The inventory reports no lost focus when the cursor leaves its grid straight from a cell, or goes to a cell with the
+-- same number in another container, and no new focus when it comes back.
+local function check_hover()
+	local gui = ui_inventory and ui_inventory.GUI
+	if not (gui and gui:IsShown()) then
+		return
+	end
+	local hover = gui.hover
+	local cc = gui.found_cell and hover and hover.idx and gui.CC[hover.bag]
+	local obj = cc and cc:GetObj(hover.idx)
+	if not (obj and obj:id() == focused_id) then
+		suspended = true
+		restore_bar()
+	elseif suspended then
+		suspended = false
+		set_health_gain(get_health_gain(obj:section()))
+	end
+end
+
 -- Safety net: if the wheel closed without GUI_on_hide reaching us, drop the preview.
 local safety_next = 0
 local function actor_on_update()
-	if not (wheel_section or real_bar or (zzz_player_injuries and zzz_player_injuries.preview and zzz_player_injuries.preview.health == limb_health)) then
-		return
-	end
-	if focused_id then
+	if not (focused_id or wheel_section or real_bar or (zzz_player_injuries and zzz_player_injuries.preview and zzz_player_injuries.preview.health == limb_health)) then
 		return
 	end
 	local now = time_global()
@@ -170,6 +187,10 @@ local function actor_on_update()
 		return
 	end
 	safety_next = now + 200
+	if focused_id then
+		check_hover()
+		return
+	end
 	local wheel = haru_quick_action_wheel_mcm
 	local gui = wheel and wheel.GUI
 	if not (gui and gui:IsShown()) then
@@ -213,6 +234,7 @@ local function ActorMenu_on_item_focus_receive(item)
 	if not (enabled and item) then return end
 	local section = item:section()
 	focused_id = item:id()
+	suspended = false
 	set_health_gain(get_health_gain(section))
 end
 

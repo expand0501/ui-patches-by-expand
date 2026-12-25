@@ -334,6 +334,18 @@ T.test("hover: the slot area doesn't clear a hovered wearable cell; matching cel
 	T.eq(w.row.cell[3].lit, 1)
 end)
 
+T.test("hover: the matching cell lights up again after the cursor left the grid", function()
+	local w = setup()
+	w.gui.CC.actor_bag.objs[1] = w.add(5, "wd_vektor")
+	w.gui.found_cell = true
+	w.gui:On_CC_Hover("actor_bag", 1) w.gui:Update() w.gui:On_CC_Hover("actor_bag", 1)
+	T.eq(w.row.cell[3].lit, 1)
+	w.gui.found_cell = false
+	w.gui:Update()
+	w.gui:On_CC_Hover("actor_bag", 1)
+	T.eq(w.row.cell[3].lit, 2)
+end)
+
 T.test("tooltip lists bays only for the worn Promin", function()
 	local w = setup()
 	w.worn.forearm = w.add(2, "wd_promin_2")

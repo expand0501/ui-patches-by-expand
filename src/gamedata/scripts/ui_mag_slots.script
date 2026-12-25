@@ -1,4 +1,4 @@
--- UI Patches by Expand 0.5.6
+-- UI Patches by Expand 0.5.7
 -- A strip of slots on top of the backpack grid for the mags in the loadout of the mags mod.
 -- The slots are UI only: no engine slots, nothing is saved. Loadout mags stay in the backpack and leave its grid.
 -- luacheck: globals ui_patches_mcm
