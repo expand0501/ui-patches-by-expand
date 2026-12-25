@@ -52,8 +52,10 @@ local function setup(o)
 	for _, name in ipairs({ "InitControls", "UpdateSlots", "Update", "On_CC_DragDrop", "On_CC_Mouse1_DB", "On_CC_Hover" }) do
 		class[name] = function() w.base[name] = (w.base[name] or 0) + 1 end
 	end
-	class.UpdateStyles = function(self) -- UI Rework puts the weapon cells back every time
-		for i, y in pairs({ [2] = 217, [3] = 325 }) do
+	class.UpdateStyles = function(self) -- UI Rework picks the layout and puts the weapon cells back every time
+		local vert = self.settings.use_inv_vert
+		self.CC.actor_equ = vert and self.actor_equ_vert or self.actor_equ_def
+		for i, y in pairs(vert and { [2] = 1, [3] = 1 } or { [2] = 217, [3] = 325 }) do
 			self.CC.actor_equ.cell[i].cell:SetWndPos({ x = 1, y = y })
 			self.CC.actor_equ.cell[i].hl:SetWndPos({ x = 1, y = y })
 		end
@@ -75,6 +77,15 @@ local function setup(o)
 		blocker_arty = {}, trash = win(), equ_background = win(), faction_color = 1 }, { __index = class })
 	for _, id in ipairs({ "actor_equ", "actor_belt", "actor_quick", "actor_bag" }) do gui.CC[id] = container(id) end
 	for i = 1, 13 do gui.CC.actor_equ:AddItemManual(nil, nil, i) end
+	gui.settings = settings
+	gui.actor_equ_def = gui.CC.actor_equ
+	gui.actor_equ_vert = container("actor_equ")
+	gui.blocker_bkpk_vert = win(110, 325, 75, 96)
+	gui.actor_equ_def.prof.pos.x, gui.actor_equ_vert.prof.pos.x = 11, -17
+	for i = 1, 13 do gui.actor_equ_vert:AddItemManual(nil, nil, i) end
+	for i = 2, 3 do gui.actor_equ_vert.cell[i].cell.h = 312 end
+	gui.actor_equ_vert.cell[7].cell.h = 150
+	gui.actor_equ_vert.cell[13].cell.pos.y = 325
 	for i = 1, 5 do gui.CC.actor_belt:AddItemManual(nil, nil, i) gui.blocker_arty[i] = win(0, 0, 58, 58) end
 	for i = 2, 3 do gui.CC.actor_equ.cell[i].cell.h = 96 end
 	gui.CC.actor_equ.cell[4].cell.pos.y = 433
@@ -186,6 +197,34 @@ T.test("layout: moved with the row, restored without it, stable when applied aga
 	T.eq(w.row.prof.shown, false)
 end)
 
+T.test("vertical weapons: shorter weapons and armour, lower cells up, row offset; switching restores", function()
+	local w = setup({ vert = true })
+	local vert, belt = w.gui.actor_equ_vert, w.gui.CC.actor_belt
+	T.eq(w.gui.equ_background.texture, "ui_wearable_slots_back_vert_3")
+	T.eq(w.gui.wearable_row.equ, vert) T.eq(w.row.prof.pos.x, 28)
+	T.eq(vert.cell[2].cell.h, 292) T.eq(vert.cell[3].hl.h, 292) T.eq(vert.cell[2].cell.pos.y, 1)
+	T.eq(vert.cell[7].cell.h, 130)
+	T.eq(vert.cell[13].cell.pos.y, 305) T.eq(w.gui.blocker_bkpk_vert.pos.y, 305)
+	T.eq(belt.prof.pos.y, 522)
+	w.settings.use_inv_vert = false
+	w.gui:UpdateStyles()
+	T.eq(w.gui.CC.actor_wear, w.gui.wearable_rows[false].cc)
+	T.eq(vert.cell[7].cell.h, 150) T.eq(vert.cell[13].cell.pos.y, 325)
+	T.eq(w.gui.actor_equ_def.cell[2].cell.h, 86) T.eq(belt.prof.pos.y, 522)
+	w.settings.use_inv_vert = true
+	w.settings.use_alt_inv = 4
+	w.gui:UpdateStyles()
+	T.eq(vert.cell[2].cell.h, 312) T.eq(belt.prof.pos.y, 510) T.eq(belt.prof.h, 58)
+end)
+
+T.test("every weapon layout and style has its own background", function()
+	for vert, names in pairs({ [false] = { "_1", "_2", "" }, [true] = { "_vert_1", "_vert_2", "_vert_3" } }) do
+		for style, name in ipairs(names) do
+			T.eq(setup({ style = style, vert = vert }).gui.equ_background.texture, "ui_wearable_slots_back" .. name)
+		end
+	end
+end)
+
 T.test("labels follow UI Rework's own label option", function()
 	local w = setup()
 	T.eq(w.gui.wearable_row.label[1].shown, false)
@@ -195,7 +234,7 @@ T.test("labels follow UI Rework's own label option", function()
 end)
 
 T.test("styles without our background keep the original layout and show worn items in the grid", function()
-	for _, o in ipairs({ { style = 1 }, { vert = true } }) do
+	for _, o in ipairs({ { style = 4 }, { style = 4, vert = true } }) do
 		local w = setup(o)
 		T.eq(w.gui.equ_background.texture, "original")
 		w.worn.wrist = w.add(5, "wd_vektor")

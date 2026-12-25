@@ -1,9 +1,9 @@
-UI Patches by Expand 0.5.7
+UI Patches by Expand 0.7.0
 
 Небольшие правки интерфейса. Выбираются в установщике:
 
 - Wearable Slots: слоты для Wearable Devices в инвентаре. Нужны UI Rework G.A.M.M.A. Style и WearableDevices 0.10.2.
-  Только горизонтальные слоты оружия и третий стиль инвентаря; с другими стилями всё остаётся прежним.
+  Все три стиля инвентаря, горизонтальное и вертикальное оружие (при вертикальном слоты оружия и брони чуть ниже).
 - Mag Slots: слоты для магазинов разгрузки над сеткой рюкзака. Нужны UI Rework G.A.M.M.A. Style и одна из версий Mags Redux.
 - No Grenade Names: без названий на значках гранат и мин. Нужен UI Rework Style или Item UI Improvements.
 - SVUI HD Stat Icons: чёткие значки характеристик в подсказках. Нужен UI Rework Style.

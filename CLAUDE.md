@@ -16,12 +16,14 @@ Fade (Expand, 2026-12-25).
 
 ## Decisions
 
-- **MCM** `ui_patches/`: `wearable_slots`, `mag_slots`, `health_preview`, `camo_dot`, `grenade_names`, `transition_fade` (all on), `message_bg` (on), `message_bg_strength` (10-80, step 5, default 30),
+- **MCM** `ui_patches/`: `wearable_slots`, `mag_slots`, `health_preview`, `camo_dot`, `grenade_names`, `transition_fade` (all on), `message_bg` (on), `message_bg_align` (on), `message_bg_strength` (10-80, step 5, default 30),
   `tooltip_mode` (0/1/2, default 1), `wheel_dots` (on), `wheel_min_level` (10). Context menu icons and HD stat icons
   have no switch (textures / ltx only). Everything else **fixed**.
 - Wearable slots: UI cells only, nothing saved. Five slots: bracer, forearm (Promin), wrist, side (glowstick),
   accessory. Promin modules show as markers and tooltip lines. Forearm, side, accessory locked without a bracer.
-  Only UI Rework style 3 (`_alt_bg`), horizontal; other backgrounds wait for Expand's yes. Poll 200 ms (**fixed**).
+  All three UI Rework styles, horizontal and vertical weapons (Expand, 2026-12-26). Vertical: weapons and armor cell 20
+  units shorter, the cells under them 20 higher (**fixed**). Style 1: equipment and belt panels merge. One cell container
+  per weapon layout. Poll 200 ms (**fixed**).
 - Mag slots: UI cells only, nothing saved; the strip covers the top rows of the player's grid (inventory, loot, trade; not
   repair) and works with every UI Rework style. One slot per unit of loadout capacity, filled ones first; two rows
   instead of scrolling; slot width = icon width at two cells of height. Double-click puts in only in the inventory
@@ -37,6 +39,8 @@ Fade (Expand, 2026-12-25).
 - PDA message background: `modxml_uip_message_bg.script`, event only. One texture per strength, because the engine's fade
   overwrites the alpha. First handler of `on_news_received` adds the panel, the last one sizes it (order = registration
   order; keep the file name early in the alphabet). PDA Expanded's place name row is measured through its `pdax_news_header.sender_place` (2.14.5+; older: it can stick out).
+- Message align (Expand, 2026-12-26; not a wider panel): `ActorMenu.get_messages_menu()` moves left, 6.9 units (13 px) on 16:9, so
+  that the panel's edge meets the one of `ui_hud_bhs_bg`; only with `message_bg` on. **Fixed:** the distance.
 - Menu icons: DLTX patch of CMO `menu.ltx`; pictures from `tools/make_icons.py`, new ones at the end of `NAMES`.
 
 ## Tools and tests

@@ -7,7 +7,7 @@
 		<text>UI Patches by Expand</text>
 	</string>
 	<string id="ui_mcm_ui_patches_credits">
-		<text>Версия 0.5.7, автор Expand. Небольшие правки интерфейса. Здесь показаны только правки, выбранные в установщике.</text>
+		<text>Версия 0.7.0, автор Expand. Небольшие правки интерфейса. Здесь показаны только правки, выбранные в установщике.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_wearable_slots">
 		<text>Показывать слоты устройств</text>
@@ -71,6 +71,12 @@
 	</string>
 	<string id="ui_mcm_ui_patches_message_bg_desc">
 		<text>Мягкая тёмная подложка под каждым сообщением КПК на экране: текст легче читать на светлом фоне. Действует на новые сообщения.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_message_bg_align">
+		<text>Выровнять сообщения КПК по индикатору здоровья</text>
+	</string>
+	<string id="ui_mcm_ui_patches_message_bg_align_desc">
+		<text>Немного сдвигает сообщения КПК влево, чтобы их тёмный фон начинался там же, где фон индикатора Body Health System. Работает только при включённом тёмном фоне. Действует сразу.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_message_bg_strength">
 		<text>Плотность фона сообщений КПК, %</text>

@@ -1,5 +1,10 @@
 # History
 
+## 2026-12-26: messages aligned with the health display (0.6.0)
+
+Expand tested 0.6.0 in game (live link) and reported no problem. Offline: unit tests for 4:3, 16:10, 16:9 and 21:9, both
+switches off, and an option change without a level. Not tested in game: screens other than Expand's; the updated `uipmsg` suite was not run.
+
 ## 2026-12-25: PDA message background, tests 19-21, run automatically
 
 Run `20261225-201214`, suite `uipmsg`, build 0.5.2 (live link; the patch is unchanged since 0.4.0), profile `Claude Test`,

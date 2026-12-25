@@ -22,13 +22,17 @@ local function wnd(x, y, w, h, text)
 	return o
 end
 
-local function load_patch(strength, on, header)
+local function load_patch(strength, on, header, align, ratio)
 	local cb, node = {}, nil
+	local window = wnd(0, 0, 1024, 768)
 	local env = setmetatable({
 		vector2 = function() return { set = function(_, x, y) return { x = x, y = y } end } end,
 		device = function() return { width = 1024, height = 768 } end,
 		printf = function() end,
 		pdax_news_header = header,
+		db = { actor = {} },
+		ActorMenu = { get_messages_menu = function() return window end },
+		utils_xml = { screen_ratio = function() return ratio or 0.75 end },
 		CUITextWnd = function() return wnd(0, 0, 0, 0, "") end,
 		CScriptXmlInit = function() return { ParseFile = function() end, InitFrame = function(_, n, parent)
 			node = n
@@ -38,7 +42,7 @@ local function load_patch(strength, on, header)
 			return f
 		end } end,
 		RegisterScriptCallback = function(n, f) cb[n] = cb[n] or {} table.insert(cb[n], f) end,
-		ui_patches_mcm = { get = function(k) if k == "message_bg" then return on end return strength end },
+		ui_patches_mcm = { get = function(k) if k == "message_bg" then return on end if k == "message_bg_align" then return align end return strength end },
 	}, { __index = _G })
 	local chunk = assert(loadfile("mods/ui-patches-by-expand/src/gamedata/scripts/modxml_uip_message_bg.script"))
 	setfenv(chunk, env)
@@ -46,7 +50,7 @@ local function load_patch(strength, on, header)
 	env.on_game_start()
 	env.on_xml_read()
 	cb.actor_on_first_update[1]()
-	return cb, function() return node end
+	return cb, function() return node end, window, env
 end
 
 local function message(text, keep_owner)
@@ -107,6 +111,29 @@ cb.on_xml_read[1]([[ui\messages_window.xml]], {
 	setElementAttr = function(_, _, t) for k, v in pairs(t) do attr[k] = v end end,
 })
 assert(attr.x == 3 and attr.width == 812 and attr.right_ident == 12 and attr.height == 275 and attr.vert_interval == -2)
+end)
+
+-- the panel's half-strength point (12) must land on that of the health display: 6.83 * screen ratio
+T.test("messages aligned with the health display", function()
+	for _, ratio in ipairs({ 1, 0.8333, 0.75, 0.5625 }) do
+		local _, _, window = load_patch(30, true, nil, true, ratio)
+		assert(math.abs(12 + window.x - 6.83 * ratio) < 0.01 and window.y == 0, ratio .. ": " .. window.x)
+	end
+	local _, _, window = load_patch(30, true, nil, false)
+	assert(window.x == 0, "switch off")
+	_, _, window = load_patch(30, false, nil, true)
+	assert(window.x == 0, "background off")
+
+	local cb, _, live, env = load_patch(30, true, nil, true)
+	local on = true
+	env.ui_patches_mcm.get = function(k) if k == "message_bg_strength" then return 30 end return on end
+	on = false
+	cb.on_option_change[1]()
+	assert(live.x == 0, "moves back at once")
+	env.db.actor = nil
+	on = true
+	cb.on_option_change[1]()
+	assert(live.x == 0, "no level: window untouched")
 end)
 
 return T.run()

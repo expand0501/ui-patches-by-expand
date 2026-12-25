@@ -1,4 +1,4 @@
--- UI Patches by Expand 0.5.7: dark background behind PDA messages
+-- UI Patches by Expand 0.7.0: dark background behind PDA messages
 -- One soft-edged panel per message, made when the message arrives. It is a direct child of the message, so the engine
 -- fades it together with the text.
 -- This file must run its on_game_start before other mods that add pictures to messages (they are drawn in the order they
@@ -12,6 +12,10 @@ local FOOT = 5			-- below: the list always ends at its last message, so every me
 				-- gap between messages smaller by the same. shortcut: under 1080 lines the edge is cut slightly
 local STRENGTH_MIN, STRENGTH_MAX, STRENGTH_STEP = 10, 80, 5	-- one texture per step
 
+-- UI units from the screen's left edge to where a shadow reaches half strength
+local PANEL_EDGE = 15 - MARGIN	-- ours: the game's messages start at 15
+local BHS_EDGE = 6.83		-- health display (ui_hud_bhs_bg) on a 4:3 screen, narrower on wider screens
+
 local LIST_FILES = {
 	[ [[ui\messages_window.xml]] ]    = true,
 	[ [[ui\messages_window_16.xml]] ] = true,
@@ -22,10 +26,24 @@ local xml
 local enabled, node
 local panel		-- of the message that is arriving now, only between the two handlers
 
+-- Moves all messages left, so that both shadows start at the same place. The messages window is the parent of the list and
+-- stands at 0, 0.
+local function align_messages()
+	if not db.actor then return end		-- the engine has no messages window before the level is loaded
+	local window = ActorMenu.get_messages_menu()
+	if not window then return end
+	local shift = 0
+	if enabled and ui_patches_mcm.get("message_bg_align") then
+		shift = PANEL_EDGE - BHS_EDGE * utils_xml.screen_ratio()
+	end
+	window:SetWndPos(vector2():set(-shift, 0))
+end
+
 local function load_settings()
 	enabled = ui_patches_mcm.get("message_bg")
 	local step = math.floor(ui_patches_mcm.get("message_bg_strength") / STRENGTH_STEP + 0.5) * STRENGTH_STEP
 	node = "strength_" .. math.max(STRENGTH_MIN, math.min(STRENGTH_MAX, step))
+	align_messages()
 end
 
 -- First handler: adds the panel and moves the game's own icon and texts above it.
@@ -107,7 +125,7 @@ function on_game_start()
 	end)
 end
 
--- The messages stay where they are; only the list around them grows.
+-- The messages stay where they are (align_messages moves them); only the list around them grows.
 function on_xml_read()
 	RegisterScriptCallback("on_xml_read", function(xml_file_name, xml_obj)
 		if not LIST_FILES[xml_file_name] then return end

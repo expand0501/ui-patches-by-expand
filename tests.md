@@ -12,7 +12,8 @@ Setup: UI Rework, WearableDevices and this mod enabled (the old separate mods di
 12. Weapon condition bars sit under their cells: both weapons, after equip and swap, MCM "Show wearable slots" off and on.
 8. Loot a box with "put all": worn devices stay. Trade: worn devices are not in the list.
 9. Drop a worn device on the ground. Save and load with devices worn.
-10. MCM "Show wearable slots" off and on, reopen the inventory each time. Switch UI Rework to another style and to vertical: original layout.
+10. MCM "Show wearable slots" off and on, reopen the inventory each time. Off: original layout.
+    Each UI Rework style (1, 2, 3), horizontal and vertical; switch without restarting (autotest `uiws`).
 11. Log: no `[UIWS]` line and no Lua error.
 
 ## Other patches
@@ -27,6 +28,8 @@ Setup: UI Rework, WearableDevices and this mod enabled (the old separate mods di
     space between two messages is not darker or lighter, no hard edge left or below, they fade with the text.
 20. The same with PDA Expanded's larger portraits, two-row header and "header above the text", and on Quark and the modded exes.
 21. Strength 10, 30, 80 and the switch off: the next message follows without a reload. Messages stand where they stood before.
+    "Align PDA messages" on: the left edges of the message's and the health display's shadows meet, nothing is cut off at the
+    screen edge. Off: messages jump back at once.
 
 ## Mag slots
 

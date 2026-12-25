@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
-  <moduleName>UI Patches by Expand 0.5.7</moduleName>
+  <moduleName>UI Patches by Expand 0.7.0</moduleName>
   <requiredInstallFiles>
     <file source="README_EN.txt" destination="README_EN.txt" />
     <file source="README_RU.txt" destination="README_RU.txt" />
@@ -28,6 +28,11 @@
                 <file source="gamedata\configs\ui\ui_wearable_slots_21.xml" destination="gamedata\configs\ui\ui_wearable_slots_21.xml" />
                 <file source="gamedata\configs\ui\textures_descr\ui_wearable_slots_textures.xml" destination="gamedata\configs\ui\textures_descr\ui_wearable_slots_textures.xml" />
                 <file source="gamedata\textures\ui\ui_wearable_slots.dds" destination="gamedata\textures\ui\ui_wearable_slots.dds" />
+                <file source="gamedata\textures\ui\ui_wearable_slots_1.dds" destination="gamedata\textures\ui\ui_wearable_slots_1.dds" />
+                <file source="gamedata\textures\ui\ui_wearable_slots_2.dds" destination="gamedata\textures\ui\ui_wearable_slots_2.dds" />
+                <file source="gamedata\textures\ui\ui_wearable_slots_vert_1.dds" destination="gamedata\textures\ui\ui_wearable_slots_vert_1.dds" />
+                <file source="gamedata\textures\ui\ui_wearable_slots_vert_2.dds" destination="gamedata\textures\ui\ui_wearable_slots_vert_2.dds" />
+                <file source="gamedata\textures\ui\ui_wearable_slots_vert_3.dds" destination="gamedata\textures\ui\ui_wearable_slots_vert_3.dds" />
               </files>
               <typeDescriptor><type name="Optional" /></typeDescriptor>
             </plugin>

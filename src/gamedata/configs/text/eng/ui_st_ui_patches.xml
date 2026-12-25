@@ -7,7 +7,7 @@
 		<text>UI Patches by Expand</text>
 	</string>
 	<string id="ui_mcm_ui_patches_credits">
-		<text>Version 0.5.7, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
+		<text>Version 0.7.0, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_wearable_slots">
 		<text>Show wearable slots</text>
@@ -71,6 +71,12 @@
 	</string>
 	<string id="ui_mcm_ui_patches_message_bg_desc">
 		<text>Puts a soft dark panel behind every PDA message on the HUD, so the text stays readable on a bright background. Applies to new messages.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_message_bg_align">
+		<text>Align PDA messages with the health display</text>
+	</string>
+	<string id="ui_mcm_ui_patches_message_bg_align_desc">
+		<text>Moves PDA messages slightly to the left, so that their dark background starts at the same place as the background of the Body Health System display. Works only with the dark background on. Applies at once.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_message_bg_strength">
 		<text>PDA message background strength, %</text>

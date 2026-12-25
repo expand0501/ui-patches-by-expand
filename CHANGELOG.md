@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0
+
+- Wearable Slots: now work with all three UI Rework inventory styles, with horizontal and vertical weapons. With vertical
+  weapons the weapon and armor slots are a little shorter and the slots under them sit higher.
+
+## 0.6.0
+
+- PDA Message Background: messages stand slightly further left, so their dark background starts at the same place as the
+  one of the health display. New MCM option "Align PDA messages with the health display" (on).
+
 ## 0.5.7
 
 - Health Use Preview: the health bar shows the real health again when the cursor leaves the backpack grid straight from a
