@@ -155,7 +155,7 @@ T.test("free slots follow the capacity; one row takes two grid rows", function()
 	T.eq(w.gui.CC.actor_bag.prof.pos.y, 121 + 86) T.eq(w.gui.CC.actor_bag.prof.h, 602 - 86)
 	T.eq(w.gui.CC.actor_bag.scroll.h, 602 - 86) T.eq(w.gui.CC.actor_bag.drag_down.pos.y, 561 - 86)
 	T.eq(w.gui.CC.actor_trade_bag.prof.pos.y, 379)
-	T.eq(w.cc.prof.pos.y, 121) T.eq(w.cc.prof.h, 86)
+	T.eq(w.cc.prof.pos.y, 118.5) T.eq(w.cc.prof.h, 86)
 	T.eq(w.cc.cell[1].cell.w, 41) T.eq(w.cc.cell[1].cell.h, 84)
 	T.eq(w.cc.cell[10].cell.w, 0) T.eq(w.strip.frame[10].shown, false)
 end)
@@ -223,6 +223,15 @@ T.test("a wide mag that does not fit the end of a row starts the next one", func
 	T.eq(w.cc.cell[14].ID, 11) T.eq(w.cc.cell[14].cell.pos.y, 2 + 64.5) T.eq(w.cc.cell[14].cell.pos.x, 2)
 end)
 
+T.test("the round count sits at the bottom of its slot", function()
+	local w = setup()
+	w.add(1, "ak", 30)
+	w.gui:UpdateSlots()
+	local cell, rounds = w.cc.cell[1].cell, w.strip.rounds[1]
+	T.eq(w.cc.cell[1].ID, 1)
+	near(rounds.pos.y + rounds.h, cell.pos.y + cell.h)
+end)
+
 T.test("loadout mags leave the actor's grid only, and stay in the repair list", function()
 	local w = setup()
 	w.add(1, "ak", 30) w.add(2, "ak")
@@ -241,7 +250,7 @@ T.test("trade uses the trade grid; switched off the grids are restored; UI Rewor
 	w.gui.mode = "trade"
 	w.gui:UpdateStyles()
 	T.eq(w.found_y, 121)
-	T.eq(w.gui.CC.actor_bag.prof.pos.y, 121) T.eq(w.gui.CC.actor_trade_bag.prof.pos.y, 379 + 86) T.eq(w.cc.prof.pos.y, 379)
+	T.eq(w.gui.CC.actor_bag.prof.pos.y, 121) T.eq(w.gui.CC.actor_trade_bag.prof.pos.y, 379 + 86) T.eq(w.cc.prof.pos.y, 376.5)
 	w.gui.mode, w.new_style = "inventory", true
 	w.gui:UpdateStyles()
 	T.eq(w.gui.CC.actor_trade_bag.prof.h, 344) T.eq(w.gui.CC.actor_bag.prof.h, 592 - 86)

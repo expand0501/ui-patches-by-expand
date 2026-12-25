@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.2
+
+- Mag Slots: the slots start at the left edge of the grid again, in line with its columns.
+
+## 0.5.1
+
+- Mag Slots: every row of slots is centred, the gaps above and below the strip are equal, and the round count sits at
+  the bottom of its slot.
+
 ## 0.5.0
 
 Not tested in game yet.

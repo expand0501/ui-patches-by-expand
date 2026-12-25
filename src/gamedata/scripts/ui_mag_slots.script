@@ -1,4 +1,4 @@
--- UI Patches by Expand 0.5.0
+-- UI Patches by Expand 0.5.2
 -- A strip of slots on top of the backpack grid for the mags in the loadout of the mags mod.
 -- The slots are UI only: no engine slots, nothing is saved. Loadout mags stay in the backpack and leave its grid.
 -- luacheck: globals ui_patches_mcm
@@ -15,6 +15,8 @@ local ONE_ROW_H, TWO_ROWS_H = 2, 3
 local TWO_ROWS_COLS = 4 / 3       -- two rows: cells of 3/4 size, so this many times more columns
 local MAX_WIDTH = 3               -- widest slot
 local ICON_PAD = 4                -- UI units, both sides together
+local LIFT = 2.5                  -- UI units the strip moves up: the same gap to the panel edge above and the grid below
+local ROUNDS_H = 11               -- UI units, text line of the round count
 
 local SIZES = { "small", "medium", "large" }
 local LETTERS = { "S", "M", "L" }
@@ -270,7 +272,7 @@ local function show_slot(strip, i, slot, x, y, w, h, ratio, grid_size)
 		-- the cell takes the size of its icon from the container's grid size
 		cc.grid_size = min(grid_size, (h - ICON_PAD) / mag.icon_h, (w / ratio - ICON_PAD) / mag.icon_w)
 		cc:AddItemManual(mag.obj, nil, i)
-		set_text(strip.rounds[i], strip.rounds_shadow[i], tostring(mag.rounds), x, y, w - 2 * ratio, h - 1, rounds_color(mag), ratio)
+		set_text(strip.rounds[i], strip.rounds_shadow[i], tostring(mag.rounds), x, y + h - ROUNDS_H, w - 2 * ratio, ROUNDS_H, rounds_color(mag), ratio)
 	end
 	frame:Show(true)
 	strip.size[i]:Show(true)
@@ -345,9 +347,9 @@ local function update_strip(gui)
 	local height = (rows == 1 and ONE_ROW_H or TWO_ROWS_H) * step
 
 	set_cut(gui, anchor_id, height)
-	place(strip.back, base.x, base.y, grid_w + 1, height)
+	place(strip.back, base.x, base.y - LIFT, grid_w + 1, height + LIFT)
 	local cc = strip.cc
-	place(cc.prof, base.x, base.y, grid_w + 1, height)
+	place(cc.prof, base.x, base.y - LIFT, grid_w + 1, height)
 	cc.scroll:SetWndSize(vector2():set(grid_w + 1, height))
 	cc.st:SetWndSize(vector2():set(grid_w + 1, height))
 

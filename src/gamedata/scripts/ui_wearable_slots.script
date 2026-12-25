@@ -1,4 +1,4 @@
--- UI Patches by Expand 0.5.0
+-- UI Patches by Expand 0.5.2
 -- A row of cells in the UI Rework inventory that shows and controls what the Wearable Devices mod says is worn.
 -- The cells are UI only: no engine slots, nothing is saved. Worn items stay in the backpack and are hidden from its grid.
 

@@ -1,4 +1,4 @@
--- UI Patches by Expand 0.5.0: transition fade
+-- UI Patches by Expand 0.5.2: transition fade
 -- Fades the whole screen, HUD included, to black while a level change or scripted travel is prepared.
 
 local FADE_OUT_MS = 1000

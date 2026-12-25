@@ -104,7 +104,7 @@ def layout():
 		<text a="230" align="l" vert_align="t" font="arial_14"/>
 	</size>
 	<rounds x="0" y="0" {size}>
-		<text align="r" vert_align="b" font="arial_14"/>
+		<text align="r" vert_align="t" font="arial_14"/>
 	</rounds>
 	<cont_mags x="0" y="0" {size}>
 		<scroll x="0" y="0" {size} right_ident="0" left_ident="0" top_indent="0" bottom_indent="0" vert_interval="0" always_show_scroll="0"/>
