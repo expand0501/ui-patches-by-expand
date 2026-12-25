@@ -1,0 +1,259 @@
+-- UI Patches by Expand 0.3.0: health use preview
+-- While an item is hovered, the Body Health System bars show the state after using it.
+-- Overall health: inventory and quick action wheel (picture HUD).
+-- Limbs: quick action wheel only; in the inventory BHS already previews them itself.
+
+local TAG = "[BHSUP]"
+local WHEEL_UI = "UIHaruQAW"
+local WHEEL_REFRESH_MS = 250
+
+local time_global = time_global
+local pairs = pairs
+
+local enabled = true         -- MCM
+local health_gain = 0        -- predicted change of actor health, 0..1 scale
+local real_bar = nil         -- BHS overall health progress bar while our proxy stands in for it
+local focused_id = nil       -- inventory item the health preview belongs to
+
+local wheel_section = nil
+local wheel_next_refresh = 0
+local limb_health, limb_bonus = {}, {}
+
+-- BHS calls only SetProgressPos on its bar after creating it; it passes health * 100.
+local bar_proxy = {}
+local last_pos = nil          -- last real value BHS passed, to put back on the bar when the preview ends
+function bar_proxy:SetProgressPos(pos)
+	last_pos = pos
+	if real_bar then
+		real_bar:SetProgressPos(clamp(pos + health_gain * 100, 0, 100))
+	end
+end
+
+local function restore_bar()
+	health_gain = 0
+	local bhs = zzz_player_injuries
+	if real_bar then
+		if bhs and bhs.progress_health == bar_proxy then
+			bhs.progress_health = real_bar
+		end
+		-- BHS only rewrites the bar when health changes, so put the real value back ourselves
+		if last_pos then
+			real_bar:SetProgressPos(clamp(last_pos, 0, 100))
+		end
+	end
+	real_bar = nil
+end
+
+local function set_health_gain(gain)
+	local bhs = zzz_player_injuries
+	if gain == 0 or not bhs then
+		restore_bar()
+		return
+	end
+	health_gain = gain
+	-- progress_health is a local of BHS, made reachable by configs\unlocalizers
+	local bar = bhs.progress_health
+	if bar and bar ~= bar_proxy then
+		real_bar = bar
+		bhs.progress_health = bar_proxy
+	end
+end
+
+-- Instant heal plus everything the health booster restores over its duration.
+-- boost_time is in real seconds, boost_health_restore is per game second.
+local function get_health_gain(section)
+	local instant = ini_sys:r_float_ex(section, "eat_health") or 0
+	local per_second = ini_sys:r_float_ex(section, "boost_health_restore") or 0
+	if per_second == 0 then
+		return instant
+	end
+	local seconds = ini_sys:r_float_ex(section, "boost_time") or 0
+	return instant + per_second * seconds * level.get_time_factor()
+end
+
+local function clear_limbs()
+	local bhs = zzz_player_injuries
+	local preview = bhs and bhs.preview
+	if preview and preview.health == limb_health then
+		preview.health = {}
+		preview.bonus = {}
+	end
+end
+
+-- Same arithmetic as BHS MedicineUsed, applied to copies, then the clamps BHS applies after use.
+local function set_limbs(section)
+	local bhs = zzz_player_injuries
+	if not (bhs and bhs.preview and bhs.health and bhs.timedhp and bhs.maxhp) then
+		return
+	end
+	local medkit = bhs.medkits and bhs.medkits[section]
+	local helper = bhs.healhelp and bhs.healhelp[section]
+	if type(medkit) ~= "table" then medkit = nil end
+	if not (medkit or helper) then
+		clear_limbs()
+		return
+	end
+	local health, timedhp, maxhp = bhs.health, bhs.timedhp, bhs.maxhp
+	for limb, max in pairs(maxhp) do
+		local hp, timed = health[limb], timedhp[limb]
+		if hp and timed then
+			local bonus = medkit and medkit[limb]
+			if bonus then
+				if not medkit.harming and hp + bonus > max then
+					bonus = max - hp
+				end
+				hp = hp + bonus
+				timed = timed + bonus
+			end
+			local converted = helper and helper[limb]
+			if converted then
+				timed = math.max(timed - converted, 0)
+			end
+			hp = clamp(hp, 0, max)
+			-- BHS indexes both tables together, so a limb is always written to both
+			limb_health[limb] = hp
+			limb_bonus[limb] = math.min(timed, hp)
+		end
+	end
+	bhs.preview.health = limb_health
+	bhs.preview.bonus = limb_bonus
+end
+
+local function clear_wheel()
+	wheel_section = nil
+	clear_limbs()
+	restore_bar()
+end
+
+-- Runs every frame, only while the wheel is open.
+local function wheel_update(gui)
+	if not (enabled and gui:IsShown()) then
+		return
+	end
+	local option = gui.options and gui.options[gui.hovered_idx]
+	local section = option and option.section
+	local now = time_global()
+	if section == wheel_section and now < wheel_next_refresh then
+		return
+	end
+	wheel_section = section
+	wheel_next_refresh = now + WHEEL_REFRESH_MS
+
+	local actor = db.actor
+	-- no preview for empty slots or items the player has run out of
+	if not (section and actor and ini_sys:section_exist(section) and actor:object(section)) then
+		clear_limbs()
+		restore_bar()
+		return
+	end
+	set_limbs(section)
+	set_health_gain(get_health_gain(section))
+end
+
+-- Safety net: if the wheel closed without GUI_on_hide reaching us, drop the preview.
+local safety_next = 0
+local function actor_on_update()
+	if not (wheel_section or real_bar or (zzz_player_injuries and zzz_player_injuries.preview and zzz_player_injuries.preview.health == limb_health)) then
+		return
+	end
+	if focused_id then
+		return
+	end
+	local now = time_global()
+	if now < safety_next then
+		return
+	end
+	safety_next = now + 200
+	local wheel = haru_quick_action_wheel_mcm
+	local gui = wheel and wheel.GUI
+	if not (gui and gui:IsShown()) then
+		clear_wheel()
+	end
+end
+
+local function hook_wheel()
+	local wheel = haru_quick_action_wheel_mcm
+	local gui = wheel and wheel.GUI
+	if not gui or gui.bhs_use_preview_hooked then
+		return
+	end
+	local update_callback = gui.UpdateCallback
+	if not update_callback then
+		printf("%s quick action wheel has no UpdateCallback, no preview on the wheel", TAG)
+		return
+	end
+	gui.bhs_use_preview_hooked = true
+	gui.UpdateCallback = function(self, ...)
+		update_callback(self, ...)
+		wheel_update(self)
+	end
+end
+
+local function GUI_on_show(name)
+	if name == WHEEL_UI then
+		focused_id = nil
+		clear_wheel()
+		hook_wheel()
+	end
+end
+
+local function GUI_on_hide(name)
+	if name == WHEEL_UI then
+		clear_wheel()
+	end
+end
+
+local function ActorMenu_on_item_focus_receive(item)
+	if not (enabled and item) then return end
+	local section = item:section()
+	focused_id = item:id()
+	set_health_gain(get_health_gain(section))
+end
+
+local function ActorMenu_on_item_focus_lost(item)
+	if item and item:id() == focused_id then
+		focused_id = nil
+		restore_bar()
+	end
+end
+
+local function ActorMenu_on_mode_changed()
+	focused_id = nil
+	restore_bar()
+end
+
+-- the item is being applied: from now on the bars show the real values
+local function actor_on_item_use()
+	focused_id = nil
+	clear_wheel()
+end
+
+local function actor_on_net_destroy()
+	focused_id = nil
+	clear_wheel()
+end
+
+local function load_settings()
+	enabled = ui_patches_mcm.get("health_preview")
+	if not enabled then
+		focused_id = nil
+		clear_wheel()
+	end
+end
+
+function on_game_start()
+	if not zzz_player_injuries then
+		printf("%s Body Health System not found, mod inactive", TAG)
+		return
+	end
+	load_settings()
+	RegisterScriptCallback("on_option_change", load_settings)
+	RegisterScriptCallback("GUI_on_show", GUI_on_show)
+	RegisterScriptCallback("GUI_on_hide", GUI_on_hide)
+	RegisterScriptCallback("ActorMenu_on_item_focus_receive", ActorMenu_on_item_focus_receive)
+	RegisterScriptCallback("ActorMenu_on_item_focus_lost", ActorMenu_on_item_focus_lost)
+	RegisterScriptCallback("ActorMenu_on_mode_changed", ActorMenu_on_mode_changed)
+	RegisterScriptCallback("actor_on_item_use", actor_on_item_use)
+	RegisterScriptCallback("actor_on_update", actor_on_update)
+	RegisterScriptCallback("actor_on_net_destroy", actor_on_net_destroy)
+end

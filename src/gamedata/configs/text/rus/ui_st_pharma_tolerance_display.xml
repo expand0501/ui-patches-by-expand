@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+	<string id="ptd_tt_tolerance">
+		<text>Толерантность к</text>
+	</string>
+	<string id="ptd_name_0">
+		<text>лечению</text>
+	</string>
+	<string id="ptd_name_1">
+		<text>восст. выносливости</text>
+	</string>
+	<string id="ptd_name_2">
+		<text>антирадам</text>
+	</string>
+	<string id="ptd_name_3">
+		<text>коагулянтам</text>
+	</string>
+	<string id="ptd_name_4">
+		<text>стимуляторам силы</text>
+	</string>
+	<string id="ptd_name_5">
+		<text>радиозащите</text>
+	</string>
+	<string id="ptd_name_6">
+		<text>пси-защите</text>
+	</string>
+	<string id="ptd_name_7">
+		<text>хим. защите</text>
+	</string>
+	<string id="ptd_name_8">
+		<text>защите от ожогов</text>
+	</string>
+	<string id="ptd_name_9">
+		<text>защите от электрошока</text>
+	</string>
+	<string id="ptd_name_10">
+		<text>иммун. от радиации</text>
+	</string>
+	<string id="ptd_name_11">
+		<text>пси-иммунитету</text>
+	</string>
+	<string id="ptd_name_12">
+		<text>иммунитету от хим. ожогов</text>
+	</string>
+	<string id="ptd_name_13">
+		<text>иммунитету от взрывов</text>
+	</string>
+	<string id="ptd_name_14">
+		<text>иммунитету от ударов</text>
+	</string>
+	<string id="ptd_name_15">
+		<text>иммунитету от пулевых ран</text>
+	</string>
+	<string id="ptd_name_16">
+		<text>иммунитету к ранам</text>
+	</string>
+</string_table>

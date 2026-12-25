@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+	<string id="ptd_tt_tolerance">
+		<text>Tolerance to</text>
+	</string>
+	<string id="ptd_name_0">
+		<text>healing</text>
+	</string>
+	<string id="ptd_name_1">
+		<text>stamina restore</text>
+	</string>
+	<string id="ptd_name_2">
+		<text>antirads</text>
+	</string>
+	<string id="ptd_name_3">
+		<text>coagulants</text>
+	</string>
+	<string id="ptd_name_4">
+		<text>carry weight</text>
+	</string>
+	<string id="ptd_name_5">
+		<text>radshield</text>
+	</string>
+	<string id="ptd_name_6">
+		<text>psyshield</text>
+	</string>
+	<string id="ptd_name_7">
+		<text>chemshield</text>
+	</string>
+	<string id="ptd_name_8">
+		<text>burn immunity</text>
+	</string>
+	<string id="ptd_name_9">
+		<text>shock immunity</text>
+	</string>
+	<string id="ptd_name_10">
+		<text>radiation immunity</text>
+	</string>
+	<string id="ptd_name_11">
+		<text>psy immunity</text>
+	</string>
+	<string id="ptd_name_12">
+		<text>chemical immunity</text>
+	</string>
+	<string id="ptd_name_13">
+		<text>explosion immunity</text>
+	</string>
+	<string id="ptd_name_14">
+		<text>impact immunity</text>
+	</string>
+	<string id="ptd_name_15">
+		<text>bullets</text>
+	</string>
+	<string id="ptd_name_16">
+		<text>wounds</text>
+	</string>
+</string_table>

@@ -1,58 +1,98 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
-  <moduleName>UI Rework by Sota - Patches by Expand 0.2.2</moduleName>
+  <moduleName>UI Patches by Expand 0.3.0</moduleName>
   <requiredInstallFiles>
-    <file source="README_EN.txt" destination="README_EN.txt" priority="0" />
-    <file source="README_RU.txt" destination="README_RU.txt" priority="0" />
+    <file source="README_EN.txt" destination="README_EN.txt" />
+    <file source="README_RU.txt" destination="README_RU.txt" />
+    <file source="gamedata\scripts\ui_patches_mcm.script" destination="gamedata\scripts\ui_patches_mcm.script" />
+    <file source="gamedata\configs\text\eng\ui_st_ui_patches.xml" destination="gamedata\configs\text\eng\ui_st_ui_patches.xml" />
+    <file source="gamedata\configs\text\eng\ui_st_wearable_slots.xml" destination="gamedata\configs\text\eng\ui_st_wearable_slots.xml" />
+    <file source="gamedata\configs\text\eng\ui_st_pharma_tolerance_display.xml" destination="gamedata\configs\text\eng\ui_st_pharma_tolerance_display.xml" />
+    <file source="gamedata\configs\text\rus\ui_st_ui_patches.xml" destination="gamedata\configs\text\rus\ui_st_ui_patches.xml" />
+    <file source="gamedata\configs\text\rus\ui_st_wearable_slots.xml" destination="gamedata\configs\text\rus\ui_st_wearable_slots.xml" />
+    <file source="gamedata\configs\text\rus\ui_st_pharma_tolerance_display.xml" destination="gamedata\configs\text\rus\ui_st_pharma_tolerance_display.xml" />
   </requiredInstallFiles>
   <installSteps order="Explicit">
-    <installStep name="UI Rework additions">
+    <installStep name="Patches / Правки">
       <optionalFileGroups order="Explicit">
-        <group name="Choose what to install" type="SelectAny">
+        <group name="UI Rework G.A.M.M.A. Style" type="SelectAny">
           <plugins order="Explicit">
             <plugin name="Wearable Slots">
-              <description>Slots for Wearable Devices (bracer, Promin, watches, glowstick, patches) in the inventory. Requires WearableDevices 0.10.2 and UI Rework G.A.M.M.A. Style.
-
-Слоты для Wearable Devices (наруч, Promin, часы, химсвет, нашивки) в инвентаре. Требуется WearableDevices 0.10.2 и UI Rework G.A.M.M.A. Style.</description>
+              <description>Inventory slots for Wearable Devices. Requires UI Rework G.A.M.M.A. Style and WearableDevices 0.10.2.&#10;&#10;Слоты для Wearable Devices в инвентаре. Требуется UI Rework G.A.M.M.A. Style и WearableDevices 0.10.2.</description>
               <files>
-                <folder source="gamedata" destination="gamedata" priority="0" />
+                <file source="gamedata\scripts\ui_wearable_slots.script" destination="gamedata\scripts\ui_wearable_slots.script" />
+                <file source="gamedata\scripts\ui_wearable_slots_mcm.script" destination="gamedata\scripts\ui_wearable_slots_mcm.script" />
+                <file source="gamedata\configs\ui\ui_wearable_slots.xml" destination="gamedata\configs\ui\ui_wearable_slots.xml" />
+                <file source="gamedata\configs\ui\ui_wearable_slots_16.xml" destination="gamedata\configs\ui\ui_wearable_slots_16.xml" />
+                <file source="gamedata\configs\ui\ui_wearable_slots_21.xml" destination="gamedata\configs\ui\ui_wearable_slots_21.xml" />
+                <file source="gamedata\configs\ui\textures_descr\ui_wearable_slots_textures.xml" destination="gamedata\configs\ui\textures_descr\ui_wearable_slots_textures.xml" />
+                <file source="gamedata\textures\ui\ui_wearable_slots.dds" destination="gamedata\textures\ui\ui_wearable_slots.dds" />
               </files>
-              <typeDescriptor>
-                <type name="Optional" />
-              </typeDescriptor>
+              <typeDescriptor><type name="Optional" /></typeDescriptor>
             </plugin>
             <plugin name="No Grenade Names">
-              <description>Removes the item name written over grenade, IED and mine icons. Requires UI Rework G.A.M.M.A. Style (or Item UI Improvements by Utjan).
-
-Убирает названия поверх иконок гранат, самодельных взрывных устройств и мин. Требуется UI Rework G.A.M.M.A. Style (или Item UI Improvements от Utjan).</description>
+              <description>Removes names written over grenade and mine icons. Requires UI Rework Style or Item UI Improvements.&#10;&#10;Убирает названия поверх значков гранат и мин. Требуется UI Rework Style или Item UI Improvements.</description>
               <files>
-                <folder source="01 No Grenade Names\gamedata" destination="gamedata" priority="0" />
+                <file source="gamedata\scripts\zzz_xp_no_grenade_names.script" destination="gamedata\scripts\zzz_xp_no_grenade_names.script" />
               </files>
-              <typeDescriptor>
-                <type name="Optional" />
-              </typeDescriptor>
+              <typeDescriptor><type name="Optional" /></typeDescriptor>
             </plugin>
             <plugin name="SVUI HD Stat Icons">
-              <description>Sharper SVUI stat icons in item tooltips, with the missing rest and hydration icons. Requires UI Rework G.A.M.M.A. Style.
-
-Чёткие значки характеристик SVUI в подсказках предметов, включая недостающие значки отдыха и жажды. Требуется UI Rework G.A.M.M.A. Style.</description>
+              <description>Sharper stat icons in item tooltips. Requires UI Rework G.A.M.M.A. Style.&#10;&#10;Чёткие значки характеристик в подсказках. Требуется UI Rework G.A.M.M.A. Style.</description>
               <files>
-                <folder source="02 SVUI HD Stat Icons\gamedata" destination="gamedata" priority="0" />
+                <file source="gamedata\configs\ui\textures_descr\zz_ui_svui_stats_hd.xml" destination="gamedata\configs\ui\textures_descr\zz_ui_svui_stats_hd.xml" />
+                <file source="gamedata\textures\ui\ui_svui_stats_hd.dds" destination="gamedata\textures\ui\ui_svui_stats_hd.dds" />
               </files>
-              <typeDescriptor>
-                <type name="Optional" />
-              </typeDescriptor>
+              <typeDescriptor><type name="Optional" /></typeDescriptor>
             </plugin>
-            <plugin name="Camo Icon Position">
-              <description>Moves the 3DSS camo dot left of the gun name so it no longer covers it. If there is no room on the name's line, the dot goes above the start of the name. Requires 3D Shader Scopes (3DSS).
-
-Переносит значок камуфляжа 3DSS левее названия оружия, чтобы он его не закрывал. Если в строке названия нет места, значок ставится над началом названия. Требуется 3D Shader Scopes (3DSS).</description>
+          </plugins>
+        </group>
+        <group name="Other mods / Другие моды" type="SelectAny">
+          <plugins order="Explicit">
+            <plugin name="Camo Dot Position">
+              <description>Moves the 3DSS camo dot off the gun name. Requires 3D Shader Scopes.&#10;&#10;Убирает точку камуфляжа 3DSS с названия оружия. Требуется 3D Shader Scopes.</description>
               <files>
-                <folder source="03 Camo Icon Position\gamedata" destination="gamedata" priority="0" />
+                <file source="gamedata\scripts\zzz_xp_camo_icon_pos.script" destination="gamedata\scripts\zzz_xp_camo_icon_pos.script" />
               </files>
-              <typeDescriptor>
-                <type name="Optional" />
-              </typeDescriptor>
+              <typeDescriptor><type name="Optional" /></typeDescriptor>
+            </plugin>
+            <plugin name="Health Use Preview">
+              <description>Shows health after using a hovered medicine. Requires Body Health System.&#10;&#10;Показывает здоровье после применения лекарства. Требуется Body Health System.</description>
+              <files>
+                <file source="gamedata\scripts\bhs_use_preview.script" destination="gamedata\scripts\bhs_use_preview.script" />
+                <file source="gamedata\configs\unlocalizers\unlocalizer_bhs_use_preview.ltx" destination="gamedata\configs\unlocalizers\unlocalizer_bhs_use_preview.ltx" />
+              </files>
+              <typeDescriptor><type name="Optional" /></typeDescriptor>
+            </plugin>
+            <plugin name="Pharmacokinetics Tolerance">
+              <description>Shows drug tolerance in tooltips and the quick wheel. Requires Gameplay Pharmacokinetics.&#10;&#10;Показывает привыкание к препаратам в подсказках и колесе. Требуется Gameplay Pharmacokinetics.</description>
+              <files>
+                <file source="gamedata\scripts\pharma_tolerance_display.script" destination="gamedata\scripts\pharma_tolerance_display.script" />
+                <file source="gamedata\scripts\pharma_tolerance_display_mcm.script" destination="gamedata\scripts\pharma_tolerance_display_mcm.script" />
+                <file source="gamedata\configs\ui\textures_descr\ui_ptd_dot.xml" destination="gamedata\configs\ui\textures_descr\ui_ptd_dot.xml" />
+                <file source="gamedata\textures\ui\ptd_dot.dds" destination="gamedata\textures\ui\ptd_dot.dds" />
+              </files>
+              <typeDescriptor><type name="Optional" /></typeDescriptor>
+            </plugin>
+            <plugin name="Context Menu Extra Icons">
+              <description>Icons for right-click entries that lack one. Requires Context Menu Overhaul.&#10;&#10;Значки для пунктов контекстного меню без значка. Требуется Context Menu Overhaul.</description>
+              <files>
+                <file source="gamedata\configs\plugins\context_menu_overhaul\mod_menu_cmoei_icons.ltx" destination="gamedata\configs\plugins\context_menu_overhaul\mod_menu_cmoei_icons.ltx" />
+                <file source="gamedata\configs\ui\textures_descr\ui_cmoei_icons.xml" destination="gamedata\configs\ui\textures_descr\ui_cmoei_icons.xml" />
+                <file source="gamedata\textures\ui\cmoei_icons.dds" destination="gamedata\textures\ui\cmoei_icons.dds" />
+              </files>
+              <typeDescriptor><type name="Optional" /></typeDescriptor>
+            </plugin>
+          </plugins>
+        </group>
+        <group name="No requirements / Без требований" type="SelectAny">
+          <plugins order="Explicit">
+            <plugin name="Transition HUD Fade">
+              <description>Fades to black on level changes.&#10;&#10;Затемняет экран при переходах.</description>
+              <files>
+                <file source="gamedata\scripts\transition_hud_fade.script" destination="gamedata\scripts\transition_hud_fade.script" />
+              </files>
+              <typeDescriptor><type name="Optional" /></typeDescriptor>
             </plugin>
           </plugins>
         </group>

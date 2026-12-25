@@ -1,8 +1,7 @@
--- UI Rework by Sota - Patches by Expand 0.2.2
+-- UI Patches by Expand 0.3.0
 -- A row of cells in the UI Rework inventory that shows and controls what the Wearable Devices mod says is worn.
 -- The cells are UI only: no engine slots, nothing is saved. Worn items stay in the backpack and are hidden from its grid.
 
-DEFAULTS = { enabled = true }
 
 local TAG = "[UIWS] "
 local BAG = "actor_wear"          -- id of our cell container in UIInventory.CC
@@ -27,7 +26,7 @@ local WEAPON_2_Y = -10
 local QUICK_Y = 28
 local BELT_Y, BELT_H, BELT_CELL_Y = 12, -12, -6
 
-local enabled = DEFAULTS.enabled
+local enabled = true -- MCM, read in on_game_start
 local next_poll = 0
 
 local gts = game.translate_string
@@ -616,11 +615,7 @@ local function find_missing()
 end
 
 local function load_settings()
-	local value = ui_mcm and ui_mcm.get("wearable_slots/enabled")
-	if value == nil then
-		value = DEFAULTS.enabled
-	end
-	enabled = value
+	enabled = ui_patches_mcm.get("wearable_slots")
 end
 
 function on_game_start()

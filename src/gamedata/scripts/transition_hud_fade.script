@@ -1,0 +1,101 @@
+-- UI Patches by Expand 0.3.0: transition fade
+-- Fades the whole screen, HUD included, to black while a level change or scripted travel is prepared.
+
+local FADE_OUT_MS = 1000
+local HOLD_END_MS = 3500  -- travel scripts move the actor 3 s after on_before_level_changing
+local FADE_IN_MS = 1000
+local MAX_STEP_MS = 100   -- a loading hitch must not skip the fade-in
+
+local window = nil
+
+local function stop()
+	if not (window) then
+		return
+	end
+	local hud = get_hud()
+	if (hud) then
+		hud:RemoveDialogToRender(window)
+	end
+	window = nil
+end
+
+class "transition_hud_fade_window" (CUIScriptWnd)
+
+function transition_hud_fade_window:__init() super()
+	self:SetWndRect(Frect():set(0, 0, 1024, 768))
+	self:SetAutoDelete(true)
+
+	self.black = CUIStatic()
+	self.black:SetAutoDelete(true)
+	self.black:SetWndRect(Frect():set(0, 0, 1024, 768))
+	self.black:InitTexture("ui_inGame2_white_rect")
+	self.black:SetStretchTexture(true)
+	self.black:SetTextureColor(GetARGB(0, 0, 0, 0))
+	self:AttachChild(self.black)
+
+	self.alpha = 0
+	self.elapsed = 0
+	self.last = time_global()
+end
+
+function transition_hud_fade_window:__finalize()
+end
+
+-- another transition while this one is running: go back to black from the current opacity
+function transition_hud_fade_window:Restart()
+	self.elapsed = self.alpha / 255 * FADE_OUT_MS
+end
+
+function transition_hud_fade_window:Update()
+	CUIScriptWnd.Update(self)
+
+	local now = time_global()
+	local dt = math.min(now - self.last, MAX_STEP_MS)
+	self.last = now
+	if (device():is_paused()) then
+		return
+	end
+	self.elapsed = self.elapsed + dt
+
+	local k
+	if (self.elapsed < FADE_OUT_MS) then
+		k = self.elapsed / FADE_OUT_MS
+	elseif (self.elapsed < HOLD_END_MS) then
+		k = 1
+	else
+		k = 1 - (self.elapsed - HOLD_END_MS) / FADE_IN_MS
+		if (k <= 0) then
+			stop()
+			return
+		end
+	end
+
+	local alpha = math.floor(k * 255 + 0.5)
+	if (alpha ~= self.alpha) then
+		self.alpha = alpha
+		self.black:SetTextureColor(GetARGB(alpha, 0, 0, 0))
+	end
+end
+
+local function on_before_level_changing()
+	if not ui_patches_mcm.get("transition_fade") then
+		return
+	end
+	if (window) then
+		window:Restart()
+		return
+	end
+	local hud = get_hud()
+	if not (hud) then
+		printf("[transition_hud_fade] no HUD, fade skipped")
+		return
+	end
+	window = transition_hud_fade_window()
+	-- render-only dialog: drawn above the HUD, takes no input
+	hud:AddDialogToRender(window)
+end
+
+function on_game_start()
+	RegisterScriptCallback("on_before_level_changing", on_before_level_changing)
+	RegisterScriptCallback("actor_on_net_destroy", stop)
+end

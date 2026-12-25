@@ -1,0 +1,546 @@
+-- UI Patches by Expand 0.3.0: Pharmacokinetics tolerance display
+-- Patch for "Gameplay Pharmacokinetics" (ayaneo, scripts item_effect_stacking*):
+--   1. item tooltip + item description: one line per boost effect of the item with how much of its nominal
+--      duration a new dose gets right now (the mod's own "new dose" percentage) and the tolerance value T.
+--   2. Quick Action Wheel Overhaul, medicine/food cells: one small dot per tolerance effect under the item cell,
+--      grey (no tolerance) to blood red (strong).
+--
+-- Data source: the PUBLIC function item_effect_stacking.tolerance_dump() (text "t0(key)=T f=F win=N ..."), parsed
+-- here. Nothing of the Pharmacokinetics mod is copied or replaced, so its updates keep working while the line
+-- format stays. Nothing runs per frame: the text is built when a tooltip is built, the wheel dots when a wheel cell
+-- is drawn.
+
+local pairs, type, tonumber, tostring = pairs, type, tonumber, tostring
+local sfind, smatch, sgmatch, slower = string.find, string.match, string.gmatch, string.lower
+local tconcat = table.concat
+local time_global = time_global
+
+local TAG = "[PTD]"
+local SECTION_HOOK_EVENT = "pharma_tolerance_display_section_hook"
+local DATA_TTL = 250 -- ms the parsed tolerance table stays valid (a tooltip asks several times per hover)
+
+-- Same order as TYPES in item_effect_stacking.script (EBoostParams); the keys are the item ltx line names.
+local BOOST_KEYS = {
+	[0] = "boost_health_restore", "boost_power_restore", "boost_radiation_restore", "boost_bleeding_restore",
+	"boost_max_weight", "boost_radiation_protection", "boost_telepat_protection", "boost_chemburn_protection",
+	"boost_burn_immunity", "boost_shock_immunity", "boost_radiation_immunity", "boost_telepat_immunity",
+	"boost_chemburn_immunity", "boost_explosion_immunity", "boost_strike_immunity", "boost_fire_wound_immunity",
+	"boost_wound_immunity",
+}
+local BOOST_LAST = 16
+
+
+local SETTINGS = { "tooltip_mode", "wheel_dots", "wheel_min_level" } -- defaults: ui_patches_mcm
+local cfg = {}
+
+local function load_settings()
+	for i = 1, #SETTINGS do
+		cfg[SETTINGS[i]] = ui_patches_mcm.get(SETTINGS[i])
+	end
+end
+
+local sys_ini = system_ini()
+local types_cache = {}   -- section -> array of boost type numbers (empty table = no boost effects)
+local data = {}          -- type -> { T, f } from the last parse
+local data_at = nil
+local clr = nil
+
+local function pharma()
+	local m = item_effect_stacking
+	if m and type(m.tolerance_dump) == "function" then return m end
+end
+
+local function tolerance_on()
+	local v = ui_mcm and ui_mcm.get and ui_mcm.get("item_effect_stacking/tolerance_enabled")
+	return v ~= false
+end
+
+-- Boost types an item gives (positive value and a boost_time, like actor_on_item_use of the mod).
+local function item_types(sec)
+	local list = types_cache[sec]
+	if list then return list end
+	list = {}
+	if sec and sys_ini:section_exist(sec) and sys_ini:line_exist(sec, "boost_time") then
+		local time = sys_ini:r_float_ex(sec, "boost_time")
+		if time and time > 0 then
+			for t = 0, BOOST_LAST do
+				local key = BOOST_KEYS[t]
+				if sys_ini:line_exist(sec, key) then
+					local v = sys_ini:r_float_ex(sec, key)
+					if v and v > 0 then list[#list + 1] = t end
+				end
+			end
+		end
+	end
+	types_cache[sec] = list
+	return list
+end
+
+-- Parse "t0(boost_health_restore)=12.4 f=0.89 win=1 t5(...)=no U_t (no tolerance)": the last kind has no
+-- " f=" and is skipped by the pattern. Types not listed have no tolerance (f = 1).
+local function read_data()
+	local now = time_global()
+	if data_at and now - data_at < DATA_TTL then return true end
+	local m = pharma()
+	if not m then return false end
+	local ok, txt = pcall(m.tolerance_dump)
+	if not ok or type(txt) ~= "string" then
+		printf("%s tolerance_dump failed: %s", TAG, tostring(txt))
+		return false
+	end
+	data = {}
+	for t, T, f in sgmatch(txt, "t(%d+)%b()=(%S+) f=(%S+)") do
+		t, T, f = tonumber(t), tonumber(T), tonumber(f)
+		if t and T and f then data[t] = { T = T, f = f } end
+	end
+	data_at = now
+	return true
+end
+
+local function pct_of(t)
+	local d = data[t]
+	if not d then return 100, 0 end
+	local pct = math.floor(d.f * 100 + 0.5)
+	if pct < 0 then pct = 0 elseif pct > 100 then pct = 100 end
+	return pct, d.T
+end
+
+local F_MAX = 0.10       -- "new dose" share = tolerance level 100 % (tol_factor tends to ~0.08..0.1 at heavy abuse)
+
+-- Tolerance level 0..1 from the "new dose" percentage (100 % = no tolerance, F_MAX = full)
+local function level_of(pct)
+	local x = (1 - pct / 100) / (1 - F_MAX)
+	if x < 0 then return 0 elseif x > 1 then return 1 end
+	return x
+end
+
+-- Same bands as the Pharmacokinetics PDA page: green >= 90, yellow >= 80, orange >= 70, else red.
+local function band(pct)
+	if pct >= 90 then return 1 end
+	if pct >= 80 then return 2 end
+	if pct >= 70 then return 3 end
+	return 4
+end
+
+local function text_colors()
+	if clr then return clr end
+	local function c(name, def)
+		if utils_xml and utils_xml.get_color then
+			local ok, v = pcall(utils_xml.get_color, name)
+			if ok and type(v) == "string" and v ~= "" then return v end
+		end
+		return def
+	end
+	clr = {
+		head = c("pda_yellow", "%c[0,209,209,56]"),
+		name = "%c[0,170,170,170]",
+		c("d_green", "%c[0,51,255,102]"),
+		c("yellow", "%c[0,255,255,0]"),
+		c("d_orange", "%c[0,238,153,26]"),
+		c("d_red", "%c[0,204,0,51]"),
+		tail = "%c[default]",
+	}
+	return clr
+end
+
+local function tr(key, def)
+	local v = game.translate_string(key)
+	if not v or v == key then return def end
+	return v
+end
+
+------------------------------------------------------------
+-- Tooltip / description: bullet lines in the item's property list ("Features"), like S.T.I.M.
+------------------------------------------------------------
+-- Line: "  * Tolerance to healing: 60%", one per effect. The bullet colour follows the
+-- effectiveness (green >= 90 %, yellow >= 80 %, orange >= 70 %, red below).
+-- Where it goes: ui_item.build_desc_footer returns str .. <generated property bullets> .. " \\n" and ui_item caches
+-- that result, so the footer hook only remembers the text in front of the closing empty line ("head"); the
+-- uncached description hooks insert the current lines there (same scheme as S.T.I.M.; unknown layout = at the end).
+local HEADS_MAX = 8
+local heads, heads_nl, heads_pos = {}, {}, 0
+local ssub = string.sub
+
+local BULLET = "  \149 "
+local clr_text, clr_val = nil, nil
+
+local function line_colors()
+	if clr_text then return end
+	local gcol = utils_xml and utils_xml.get_color
+	clr_text = gcol and gcol("ui_gray_2") or "%c[255,170,170,170]"
+	clr_val = gcol and gcol("ui_gray_1") or "%c[255,230,230,230]"
+end
+
+local function bullet_colors()
+	local C = text_colors()
+	return C[1], C[2], C[3], C[4]
+end
+
+local function tolerance_lines(sec)
+	if not sec or cfg.tooltip_mode == 0 or not tolerance_on() then return nil end
+	local types = item_types(sec)
+	if #types == 0 or not read_data() then return nil end
+	line_colors()
+	local B = { bullet_colors() }
+	local to = tr("ptd_tt_tolerance", "Tolerance to")
+	local lines
+	for i = 1, #types do
+		local t = types[i]
+		local pct = pct_of(t)
+		local level = math.floor(level_of(pct) * 100 + 0.5)
+		if level > 0 or cfg.tooltip_mode == 2 then
+			lines = lines or {}
+			lines[#lines + 1] = B[band(pct)] .. BULLET .. clr_text .. to .. " " .. tr("ptd_name_" .. t, BOOST_KEYS[t])
+				.. ": " .. clr_val .. level .. "%" .. " \\n"
+		end
+	end
+	return lines and tconcat(lines)
+end
+
+local function remember_head(head)
+	for i = 1, HEADS_MAX do
+		if heads[i] == head then return end
+	end
+	heads_pos = heads_pos % HEADS_MAX + 1
+	heads[heads_pos] = head
+	heads_nl[heads_pos] = not sfind(head, "\\n%s*$")
+end
+
+-- length of the head at the start of s and whether it needs a line break, or nil
+local function find_head(s)
+	local n = #s
+	for k = 0, HEADS_MAX - 1 do
+		local i = (heads_pos - k - 1) % HEADS_MAX + 1
+		local h = heads[i]
+		if h and #h <= n and ssub(s, 1, #h) == h then
+			return #h, heads_nl[i]
+		end
+	end
+	return nil
+end
+
+local orig_footer
+local function ptd_footer(obj, sec, str, ...)
+	local res = orig_footer(obj, sec, str, ...)
+	if type(str) ~= "string" or type(res) ~= "string" or type(sec) ~= "string" or #item_types(sec) == 0 then
+		return res
+	end
+	local n = #str
+	if #res < n + 3 or ssub(res, 1, n) ~= str then return res end
+	local cut
+	if ssub(res, n + 1, n + 3) == " \\n" then
+		cut = n                          -- no generated bullets
+	else
+		local p = sfind(res, "\\n \\n", n + 1, true)
+		if p then cut = p + 1 end        -- after the last generated bullet
+	end
+	if cut and cut > 0 then remember_head(ssub(res, 1, cut)) end
+	return res
+end
+
+local function append_block(res, sec)
+	if type(res) ~= "string" then return res end
+	local ok, block = pcall(tolerance_lines, sec)
+	if not ok then
+		printf("%s tooltip lines failed: %s", TAG, tostring(block))
+		return res
+	end
+	if not block then return res end
+	local pos, nl = find_head(res)
+	if pos then
+		return ssub(res, 1, pos) .. (nl and "\\n" or "") .. block .. ssub(res, pos + 1)
+	end
+	return res .. block
+end
+
+local base_item_description
+local section_hook
+
+local function item_description(obj, ...)
+	local description = base_item_description(obj, ...)
+	if not obj then return description end
+	return append_block(description, obj:section())
+end
+
+local function install_section_hook()
+	local base_sec_desc = ui_item and ui_item.get_sec_desc
+	if type(base_sec_desc) ~= "function" or base_sec_desc == section_hook then return end
+
+	local function get_sec_desc(sec, ...)
+		local description = base_sec_desc(sec, ...)
+		-- An outer wrapper can still call an older copy of this hook. Append only once.
+		if section_hook ~= get_sec_desc then return description end
+		return append_block(description, sec)
+	end
+	section_hook = get_sec_desc
+	ui_item.get_sec_desc = get_sec_desc
+end
+
+local function install_hooks()
+	if not base_item_description then
+		if ui_item and type(ui_item.item_description) == "function" then
+			base_item_description = ui_item.item_description
+			ui_item.item_description = item_description
+		else
+			printf("%s ui_item.item_description not found", TAG)
+		end
+	end
+	if not orig_footer then
+		if ui_item and type(ui_item.build_desc_footer) == "function" then
+			orig_footer = ui_item.build_desc_footer
+			ui_item.build_desc_footer = ptd_footer
+		else
+			printf("%s ui_item.build_desc_footer not found: tooltip lines go to the end", TAG)
+		end
+	end
+	install_section_hook()
+end
+
+local function refresh_section_hook()
+	install_section_hook()
+	return true
+end
+
+------------------------------------------------------------
+-- Quick Action Wheel Overhaul: one dot per tolerance effect under the cell of a medicine
+------------------------------------------------------------
+-- Each dot = a tiny round spot (own texture ui_ptd_dot) tinted from white-grey (no tolerance) to blood red (strong),
+-- in a row under the item icon (the effect pictograms are baked into the item icons by the Kos GRIP item pack).
+-- A dot is shown only for an effect whose tolerance level is above the MCM threshold.
+local DOT_SIZE = 3.0     -- px at 1024x768 height (about 1/4 of the old 14); width gets the screen-ratio correction
+local DOT_GAP = 2
+local DOT_MAX = 4        -- dots per item (items with more effects show the first four)
+local DOT_BACK = "ui_ptd_dot"
+
+-- Kos' GRIP (medicine sheet ui_GRIP_meds) bakes the effect pictograms into the item icons, along the bottom of the
+-- 100x100 px icon (bottom edge of the pictograms = 93 px). Each entry: pictogram letter + x of its centre in the icon
+-- (measured on the sheet with tools/grip_pictos.py and a column scan: the pictograms differ in width, so the centres
+-- are per item, left to right). The dot of an effect goes right under its pictogram.
+-- Letters: d drop (bleeding), l lungs (stamina), t radiation, b biohazard, p psi, w bag (weight), v vest (immunity),
+-- h white plus (health boost), c red cross (instant heal), f fork.
+local GRIP_SHEET = "ui_grip_meds"
+local GRIP_PICTOS = {
+	caffeine = "l84", drug_sleepingpills = "p86.5", antirad = "t85.5", drug_booster = "l58 w85",
+	drug_coagulant = "d63.5 h85.5", drug_psy_blockade = "p86.5", drug_antidot = "b60.5 h85.5", drug_radioprotector = "t83",
+	drug_anabiotic = "h85.5", akvatab = "h85.5", antirad_kalium = "t85.5", antirad_cystamine = "t83",
+	antibio_sulfad = "b60.5 h85.5", antiemetic = "p86.5", antibio_chlor = "b60.5 h85.5", yadylin = "h85.5",
+	analgetic = "c63 v85.5", rebirth = "t39 c61.5 h85.5", joint = "p86.5", bandage = "d86.5", jgut = "d86.5",
+	medkit = "t61.5 c85.5", medkit_army = "d38 l60.5 c85.5", medkit_scientic = "d41 t61.5 c85.5",
+	survival_kit = "d40 t61.5 c85.5", stimpack = "c85.5", stimpack_army = "h61.5 c85.5", stimpack_scientic = "t39 h61.5 c85.5",
+	glucose = "l59 f85.5", glucose_s = "l59 f85.5", tetanus = "h85.5", cocaine = "l58 w85", salicidic_acid = "v85.5",
+	morphine = "v85.5", adrenalin = "l58 w85", marijuana = "p86.5",
+}
+-- Other icon packs register their own baked pictograms on the item section (DLTX), tied to their texture so the
+-- entry is ignored once another mod gives the item a different icon:
+--     ptd_pictos = <part of icons_texture>, <letters and centres as above>
+--     e.g. ptd_pictos = ui_psy_relief_grip_icons, p62.5 t84.5
+-- An item line wins over GRIP_PICTOS.
+local PICTOS_KEY = "ptd_pictos"
+-- boost type (BOOST_KEYS index) -> pictogram letters it may sit under
+-- (health: the white plus or the red cross; an effect without a pictogram on the icon goes to the row under the cell)
+local TYPE_PICTO = { [0] = "hc", "l", "t", "d", "w", "t", "p", "b", "v", "v", "t", "p", "b", "v", "v", "v", "v" }
+local DOT_Y, ICON_PX = 102, 100
+
+-- pictograms of the item icon as { {letter, centre x}, ... }, or nil when the icon has no known pictogram row
+local pic_cache = {}
+local function item_pictos(sec)
+	local v = pic_cache[sec]
+	if v ~= nil then return v or nil end
+	v = false
+	if sys_ini:line_exist(sec, "icons_texture") then
+		local tex = slower(sys_ini:r_string_ex(sec, "icons_texture") or "")
+		local def
+		if sys_ini:line_exist(sec, PICTOS_KEY) then
+			local line = sys_ini:r_string_ex(sec, PICTOS_KEY) or ""
+			local sheet, list = smatch(line, "^%s*([^,%s]+)%s*,%s*(.-)%s*$")
+			if not sheet then
+				printf("%s %s: bad %s line '%s' (expected: <texture>, <pictograms>)", TAG, sec, PICTOS_KEY, line)
+			elseif sfind(tex, slower(sheet), 1, true) then
+				def = list
+			end
+		elseif sfind(tex, GRIP_SHEET, 1, true) then
+			def = GRIP_PICTOS[sec]
+		end
+		if def then
+			v = {}
+			for letter, x in sgmatch(def, "(%a)([%d%.]+)") do v[#v + 1] = { letter, tonumber(x) } end
+			if #v == 0 then v = false end
+		end
+	end
+	pic_cache[sec] = v
+	return v or nil
+end
+
+local GREY = { 225, 225, 225 }
+local BLOOD = { 135, 8, 12 }
+
+local function level_color(x)
+	return GetARGB(255,
+		GREY[1] + (BLOOD[1] - GREY[1]) * x,
+		GREY[2] + (BLOOD[2] - GREY[2]) * x,
+		GREY[3] + (BLOOD[3] - GREY[3]) * x)
+end
+
+local function new_static(parent, tex, color)
+	local st = CUIStatic()
+	st:InitTexture(tex)
+	st:SetStretchTexture(true)
+	st:SetTextureColor(color)
+	parent:AttachChild(st)
+	return st
+end
+
+local WHITE = nil
+
+local function build_dots(ci, types)
+	WHITE = WHITE or GetARGB(255, 255, 255, 255)
+	local dots = {}
+	for i = 1, #types do
+		local t = types[i]
+		dots[i] = { t = t, back = new_static(ci.cell, DOT_BACK, WHITE) }
+		dots[i].back:Show(false)
+	end
+	ci.ptd_dots = dots
+	ci.ptd_sig = nil
+end
+
+local function hide_dots(ci)
+	local dots = ci.ptd_dots
+	if not dots then return end
+	for i = 1, #dots do
+		dots[i].back:Show(false)
+	end
+	ci.ptd_sig = nil
+end
+
+local function update_dots(opt)
+	local ci = opt:GetCellItem()
+	if not (ci and ci.cell) then return end
+	local types = item_types(opt.section)
+	if #types == 0 or not cfg.wheel_dots or not tolerance_on() or not read_data() then
+		hide_dots(ci)
+		return
+	end
+
+	if not ci.ptd_dots then build_dots(ci, types) end
+	local dots = ci.ptd_dots
+
+	-- Visible dots: effects above the threshold (level in 0..100 %)
+	local vis, sig = {}, {}
+	for i = 1, #dots do
+		local d = dots[i]
+		local lv = level_of(pct_of(d.t))
+		d.level = lv
+		if lv * 100 > cfg.wheel_min_level and #vis < DOT_MAX then
+			vis[#vis + 1] = d
+			sig[#sig + 1] = i
+		else
+			d.back:Show(false)
+		end
+	end
+	if #vis == 0 then
+		ci.ptd_sig = nil
+		return
+	end
+
+	-- Layout only when the cell size or the set of visible dots changed (the cell animates while hovered)
+	local cw, ch = ci.cell:GetWidth(), ci.cell:GetHeight()
+	local key = tconcat(sig, ",")
+	if ci.ptd_cw ~= cw or ci.ptd_ch ~= ch or ci.ptd_sig ~= key then
+		ci.ptd_cw, ci.ptd_ch, ci.ptd_sig = cw, ch, key
+		local ratio = utils_xml.screen_ratio()
+		local w, h = DOT_SIZE * ratio, DOT_SIZE
+		-- under its own baked pictogram (several dots of one pictogram side by side); an effect without a
+		-- pictogram on the icon (or an icon without a known pictogram row) gets its dot in a row under the cell
+		local pics = item_pictos(opt.section)
+		local per_slot, loose = {}, {}
+		for i = 1, #vis do
+			local d = vis[i]
+			local pic
+			if pics then
+				local want = TYPE_PICTO[d.t]
+				for k = 1, #want do
+					local letter = ssub(want, k, k)
+					for n = 1, #pics do
+						if pics[n][1] == letter then pic = pics[n]; break end
+					end
+					if pic then break end
+				end
+			end
+			if pic then
+				per_slot[pic] = per_slot[pic] or {}
+				per_slot[pic][#per_slot[pic] + 1] = d
+			else
+				loose[#loose + 1] = d
+			end
+		end
+		for pic, list in pairs(per_slot) do
+			local cx = pic[2] / ICON_PX * cw
+			for k = 1, #list do
+				local x = cx + (k - (#list + 1) / 2) * (w + DOT_GAP) - w / 2
+				list[k].back:SetWndPos(vector2():set(x, DOT_Y / ICON_PX * ch - h / 2))
+				list[k].back:SetWndSize(vector2():set(w, h))
+			end
+		end
+		local total = #loose * w + (#loose - 1) * DOT_GAP
+		local x0 = (cw - total) / 2
+		for i = 1, #loose do
+			loose[i].back:SetWndPos(vector2():set(x0 + (i - 1) * (w + DOT_GAP), ch + 1))
+			loose[i].back:SetWndSize(vector2():set(w, h))
+		end
+	end
+
+	for i = 1, #vis do
+		local d = vis[i]
+		if d.shown_level ~= d.level then
+			d.shown_level = d.level
+			d.back:SetTextureColor(level_color(d.level))
+		end
+		d.back:Show(true)
+	end
+end
+
+local wheel_patched = false
+
+local function patch_wheel()
+	if wheel_patched then return end
+	local qaw = haru_quick_action_wheel_mcm
+	-- The concrete class of medicine/food options: luabind classes do not see a later change of their base class
+	local cls = qaw and qaw.QConsumableWheelOption
+	if not (cls and type(cls.UpdateItemCell) == "function") then
+		printf("%s wheel: QConsumableWheelOption.UpdateItemCell not found, no dots in the wheel", TAG)
+		return
+	end
+	local base = cls.UpdateItemCell
+	cls.UpdateItemCell = function(self, ...)
+		local r = base(self, ...)
+		local ok, err = pcall(update_dots, self)
+		if not ok then printf("%s wheel dots failed: %s", TAG, tostring(err)) end
+		return r
+	end
+	wheel_patched = true
+	printf("%s wheel: QConsumableWheelOption.UpdateItemCell patched", TAG)
+end
+
+------------------------------------------------------------
+-- Callbacks
+------------------------------------------------------------
+local function reset_state()
+	data = {}
+	data_at = nil
+end
+
+local function after_actor_spawn()
+	-- Other tooltip mods reinstall their description hooks during the first update; run once after them.
+	CreateTimeEvent(0, SECTION_HOOK_EVENT, 0, refresh_section_hook)
+	patch_wheel()
+end
+
+function on_game_start()
+	load_settings()
+	install_hooks()
+	patch_wheel()
+	RegisterScriptCallback("on_option_change", load_settings)
+	RegisterScriptCallback("actor_on_first_update", after_actor_spawn)
+	RegisterScriptCallback("actor_on_net_destroy", reset_state)
+end

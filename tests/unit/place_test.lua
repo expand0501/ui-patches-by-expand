@@ -13,16 +13,17 @@ local function win(x, y, w, h, text_w)
 end
 
 -- the script runs in its own environment with stubbed engine names
-local function load_patch()
+local function load_patch(off)
 	local first_update
 	local env = setmetatable({
 		vector2 = function() return { set = function(_, x, y) return { x = x, y = y } end } end,
 		printf = function() end,
-		RegisterScriptCallback = function(_, f) first_update = f end,
+		RegisterScriptCallback = function(n, f) if n == "actor_on_first_update" then first_update = f end end,
+		ui_patches_mcm = { get = function() return not off end },
 		utils_ui = { UICellItem = { Add_Counter = function() end } },
 	}, { __index = _G })
 	local path = os.getenv("CAMO_SCRIPT")
-		or "mods/ui-rework-by-sota-patches-by-expand/src/03 Camo Icon Position/gamedata/scripts/zzz_xp_camo_icon_pos.script"
+		or "mods/ui-patches-by-expand/src/gamedata/scripts/zzz_xp_camo_icon_pos.script"
 	local chunk = assert(loadfile(path))
 	setfenv(chunk, env)
 	chunk()
@@ -53,6 +54,12 @@ end)
 T.test("equipped slot is left alone", function()
 	local c = cell(40, "equipment:cont_equ")
 	load_patch()(c)
+	T.eq(c.camo_icon.x, 90)
+end)
+
+T.test("switched off: the dot stays", function()
+	local c = cell(40)
+	load_patch(true)(c)
 	T.eq(c.camo_icon.x, 90)
 end)
 

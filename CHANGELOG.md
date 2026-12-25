@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+Not tested in game yet.
+- Renamed to "UI Patches by Expand". Now also includes BHS Use Preview, Context Menu Overhaul Extra Icons,
+  Pharmacokinetics Tolerance Display and Transition HUD Fade.
+- One MCM page with new on/off switches: health preview, camo dot, grenade names, transition fade.
+  Saved settings of earlier test versions reset to defaults.
+
 ## 0.2.2
 
 Not tested in game yet.

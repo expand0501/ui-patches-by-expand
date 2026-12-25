@@ -1,56 +1,51 @@
-# UI Rework by Sota - Patches by Expand
+# UI Patches by Expand
 
-Goal: a pack of optional patches for Sota's UI Rework. The main one shows and controls what Wearable Devices says is worn, in a row of slots in the inventory.
+Goal: one installer of small optional interface patches. Grew out of "UI Rework by Sota - Patches by Expand" (history
+kept), which now also holds BHS Use Preview, CMO Extra Icons, Pharmacokinetics Tolerance Display and Transition HUD
+Fade (Expand, 2026-12-25).
+
+## Layout
+
+- All game files are in `src/gamedata` (one MO2 live link); `src/fomod/ModuleConfig.xml` picks files per option.
+  A new or renamed file must be added there.
+- Always installed: `ui_patches_mcm.script` (MCM page, the only defaults table, `get`) and all text files.
+- `pharma_tolerance_display_mcm.script` and `ui_wearable_slots_mcm.script` are deliberate comment-only files: they
+  override the old mods' menus, which crash MCM next to the new scripts. Keep them.
+- MCM shows an option only when its script is installed. Every patch turns itself off without its target mod.
 
 ## Decisions
 
-- UI cells only, no engine slots (Expand, 2026-12-22): slot 14 is script animations, 15 is WearableDevices; nothing is saved.
-- Five slots: bracer, forearm (Promin), wrist (watch / Vektor), side (glowstick), accessory (WD slot id `patch`: patch or
-  photo). WD's two crossed accessory cells are placeholders, so no slot for them (**fixed**).
-- Promin modules have no slots: markers (filled = installed, hollow = free bay), tooltip lines, install by drag onto the
-  worn Promin; removal through WD's own menu or window (**fixed**).
-- Show wearable slots: **MCM**, on. Off, or a UI Rework style without our background: original layout, worn items stay in
-  the grid. On: worn items leave the grid in inventory, loot and trade; the repair window keeps them (**fixed**).
-- Forearm, side and accessory show UI Rework's lock while no bracer is worn (**fixed**).
-- Slot labels follow UI Rework's own label option (`use_inv_labels`).
-- Double-click wears every wearable device, the glowstick too; drag to the detector slot still works (Expand, 2026-12-22; **fixed**).
-- Worn state is compared every 200 ms while the inventory is open (**fixed**, `POLL_MS`).
-- First version covers style 3 (`_alt_bg`), horizontal. The other five backgrounds wait for Expand's yes on the look.
+- **MCM** `ui_patches/`: `wearable_slots`, `health_preview`, `camo_dot`, `grenade_names`, `transition_fade` (all on),
+  `tooltip_mode` (0/1/2, default 1), `wheel_dots` (on), `wheel_min_level` (10). Context menu icons and HD stat icons
+  have no switch (textures / ltx only). Everything else **fixed**.
+- Wearable slots: UI cells only, nothing saved. Five slots: bracer, forearm (Promin), wrist, side (glowstick),
+  accessory. Promin modules show as markers and tooltip lines. Forearm, side, accessory locked without a bracer.
+  Only UI Rework style 3 (`_alt_bg`), horizontal; other backgrounds wait for Expand's yes. Poll 200 ms (**fixed**).
+- Camo dot: left of the gun name, above it when there is no room; equipment slots left alone.
+- Grenade names: hidden for `kind = w_explosive` items that are not `WP_*`.
+- Health preview: inventory and quick wheel; wheel check per frame while open, limbs every 250 ms (Expand's OK).
+  `set_limbs` copies BHS `MedicineUsed`: recheck when BHS changes.
+- Tolerance: data from `item_effect_stacking.tolerance_dump()` only. Other icon packs register pictograms with the
+  item key `ptd_pictos`.
+- Fade: `on_before_level_changing` only; out 1 s, in from 3.5 s for 1 s.
+- Menu icons: DLTX patch of CMO `menu.ltx`; pictures from `tools/make_icons.py`, new ones at the end of `NAMES`.
 
-## Installer (FOMOD, Expand 2026-12-22)
+## Tools and tests
 
-- Four options, all optional: wearable slots (`src/gamedata`), `01 No Grenade Names`, `02 SVUI HD Stat Icons`,
-  `03 Camo Icon Position`. 01 is a copy of the standalone mod's script: run `tools/sync_options.py` before a build.
-  03's source is this folder (the standalone camo mod was retired, Expand, 2026-12-22). The stat icons' source is this folder (93 icons upscaled from UI Rework's, 56x56).
-
-## Camo icon position (option 03)
-
-- 3DSS draws `cell.camo_icon` over the gun name (`cell.wpn_name`, `z_item_icon_info.Add_Weapon_Name`). The dot goes
-  left of the name (Expand, 2026-12-22), above its start when there is no room; equipped weapon slots are left alone
-  (**fixed**, script). Wraps `utils_ui.UICellItem.Add_Counter` at `actor_on_first_update`, outside 3DSS's wrapper.
-- Does nothing without 3DSS (5.06 or base GAMMA's) and `z_item_icon_info.script`. Test: `tests/unit/place_test.lua`.
-
-## How it works
-
-- `ui_wearable_slots.script` wraps `UIInventory` methods in `on_game_start` and moves UI Rework's windows at runtime
-  (no DXML, no copied files). `find_missing()` turns the patch off with a `[UIWS]` log line when a needed function is gone.
-- `tools/make_background.py` draws the background (and the marker pictures) from the installed UI Rework sheet,
-  `tools/make_layout.py` writes the three XML files. Sizes in both and the offsets at the top of the script belong together.
-- Unit tests: `tests/unit/slots_test.lua`. In-game test list: `tests.md`.
-
-## Dependencies and conflicts
-
-- Requires UI Rework G.A.M.M.A. Style (1.6.3 beta) and WearableDevices 0.10.2.
-- The background is derived from UI Rework's texture: ask its author or credit them before publishing. The same for the stat icons.
+- `tools/make_background.py`, `make_layout.py` (slot art and layout), `make_icons.py`, `grip_pictos.py`.
+- `tests/unit/`; in-game list `tests.md`.
 
 ## Related installed mods
 
-- UI Rework G.A.M.M.A. Style: `ui_inventory.script`, `utils_ui.script`, layout.
-- WearableDevices: `wd_slots`, `d_bracer`, `d_promin`, `wd_customize`, `wd_inspect.run_swap`.
-- 447- FDDA Redone: wraps `ParseInventory`, `On_CC_DragDrop`, equip actions.
-- DeadTorch, fix-hd-inventory-icon-pos (`zzzz_loot_searching.script`): wrap `ParseInventory`.
-- 468- Inventory Antifreeze: patches `UICellContainer`.
+- UI Rework G.A.M.M.A. Style: `ui_inventory`, `utils_ui`, `z_item_icon_info`, layout.
+- WearableDevices: `wd_slots`, `d_bracer`, `d_promin`; unlocalizes `zzz_player_injuries` too.
+- G.A.M.M.A. Medications Balance: winning `zzz_player_injuries.script`.
+- Gameplay Pharmacokinetics; Quest Item Tooltip (same `ui_item` hooks).
+- context-menu-overhaul-1.4.2; 3D Shader Scopes (`z_3dss_gamma_camo_system`).
 
 ## Open items
 
-- In-game test by Expand (`tests.md`), then the other five backgrounds.
+- No patch tested in game. Test wearable slots and tolerance lines together (both add tooltip lines).
+- Before publishing: ask UI Rework's author or credit them for the slot background and stat icons.
+- When the game is closed: live link this mod, disable and unlink the old ones, then retire the old folders after the
+  in-game test.

@@ -1,0 +1,81 @@
+; Context Menu Overhaul Extra Icons by Expand
+; DLTX patch for context_menu_overhaul\menu.ltx: icons for menu entries it does not know.
+; ui_cmoei_* = icons of this mod, ui_cmo_* = icons of Context Menu Overhaul.
+
+![label_icons]
+; GAMMA Overhaul for Attachable Tacticoolness
+st_owc_open_attachment_menu                 = ui_cmoei_attachments
+st_utlf_detach_tactical_light               = ui_cmoei_flashlight
+st_laser_detach_ver                         = ui_cmoei_laser
+st_item_unpack_battery                      = ui_cmo_battery
+; 3D Shader Scopes for GAMMA
+st_remove_canted_sight                      = ui_cmoei_uncanted
+st_move_canted_rds_pos1                     = ui_cmoei_canted
+st_move_canted_rds_pos2                     = ui_cmoei_canted
+st_move_canted_rds_pos3                     = ui_cmoei_canted
+st_3dss_change_reticle                      = ui_cmoei_reticle
+st_3dss_show_laser_mount                    = ui_cmoei_rail
+st_3dss_hide_laser_mount                    = ui_cmoei_unrail
+st_3dss_show_rail_cover                     = ui_cmoei_rail
+st_3dss_hide_rail_cover                     = ui_cmoei_unrail
+st_3dss_show_rail_cover_l                   = ui_cmoei_rail
+st_3dss_hide_rail_cover_l                   = ui_cmoei_unrail
+st_3dss_show_rail_cover_r                   = ui_cmoei_rail
+st_3dss_hide_rail_cover_r                   = ui_cmoei_unrail
+st_3dss_show_irons_off                      = ui_cmoei_irons
+st_3dss_hide_irons_off                      = ui_cmoei_unirons
+; Wearable Devices
+st_dev_glowstick_attach_arm                 = ui_cmoei_watch
+st_dev_glowstick_detach_arm                 = ui_cmoei_unwatch
+st_promin_attach_arm                        = ui_cmoei_watch
+st_promin_detach_arm                        = ui_cmoei_unwatch
+; Autolooter
+st_auto_looter_enable_auto_loot             = ui_cmoei_loot
+st_auto_looter_disable_auto_loot            = ui_cmoei_unloot
+st_auto_looter_enable_auto_disassemble      = ui_cmoei_gear
+st_auto_looter_disable_auto_disassemble     = ui_cmoei_ungear
+; G.A.M.M.A. Artefacts Reinvention
+st_pba_transmutate                          = ui_cmoei_transmutate
+st_pba_sacrifice                            = ui_cmoei_sacrifice
+st_item_use_fuse                            = ui_cmoei_fuse
+st_item_use_craft                           = ui_cmo_toolkit
+; Other GAMMA mods: Weapon Parts Overhaul, FDDA Redone, Books Pass Time, Cooking Overhaul, Powered Exos
+st_unjam                                    = ui_cmoei_unjam
+st_enjoy_cigs                               = ui_cmo_cigarette
+st_wait                                     = ui_cmoei_clock
+st_gather_wood                              = ui_cmoei_axe
+st_remove_psu                               = ui_cmo_battery
+; Fatal Error
+st_oa_recycle_batteries                     = ui_cmoei_recycle
+
+![functor_icons]
+; 3D Shader Scopes for GAMMA
+scripted_canted_irons.precond_install       = ui_cmoei_canted
+scripted_canted_irons.precond_install_rds_pos1= ui_cmoei_canted
+scripted_canted_irons.precond_install_rds_pos2= ui_cmoei_canted
+scripted_canted_irons.precond_install_rds_pos3= ui_cmoei_canted
+; Wearable Devices
+d_bracer.get_menu_text                      = ui_cmoei_watch
+d_vektor.get_menu_text                      = ui_cmoei_watch
+d_watch.get_menu_text                       = ui_cmoei_watch
+d_bracer.get_customize_text                 = ui_cmoei_sliders
+d_promin.get_module_menu_text               = ui_cmoei_chip
+d_promin.get_remove_module_menu_text        = ui_cmoei_unchip
+; G.A.M.M.A. Artefacts Reinvention, Streamlined Upgrades, Powered Exos
+grok_artefacts_melter.menu_tool             = ui_cmoei_empower
+kit_binder.try_combine                      = ui_cmoei_upgrade
+kit_binder.try_downgrade                    = ui_cmoei_downgrade
+item_exo_device.menu_battery                = ui_cmo_battery
+item_exo_device.check_install_psu           = ui_cmo_battery
+; Catspaw Zone Recycle Bin, Contract on Your Head, Soulslike, Fatal Error, ZoneCars
+item_trashcan.menu_openbin                  = ui_cmo_unpack
+item_trashcan.menu_placebin                 = ui_cmo_plant
+coh_contracts.pda_menu                      = ui_cmo_book
+soulslike_note.menu_read                    = ui_cmo_book
+fatal_error_quest.open_case                 = ui_cmo_unpack
+vehicle_service.menu_refuel                 = ui_cmoei_fuel
+; Vanilla: guitar, explosives
+itms_manager.menu_play                      = ui_cmoei_guitar
+txr_mines.str_prox_plant                    = ui_cmoei_mine
+txr_mines.str_timer_plant_10                = ui_cmoei_timer
+txr_mines.str_timer_plant_30                = ui_cmoei_timer

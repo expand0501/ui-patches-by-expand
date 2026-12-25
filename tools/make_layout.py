@@ -1,6 +1,6 @@
 """Writes the wearable row layout for 4:3, 16:9 and 21:9 (same row, x scaled like UI Rework scales it).
 
-Usage (workspace root): python mods/ui-rework-by-sota-patches-by-expand/tools/make_layout.py
+Usage (workspace root): python mods/ui-patches-by-expand/tools/make_layout.py
 Units: 1024x768 UI space. Cell sizes follow the frames drawn by make_background.py (2 px = 1 unit at 4:3).
 """
 from pathlib import Path

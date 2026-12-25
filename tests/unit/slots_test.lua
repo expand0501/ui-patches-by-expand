@@ -94,7 +94,7 @@ local function setup(o)
 		ui_inventory = { UIInventory = class, GUI = gui, color_settings = settings, slot_colors = { [9] = 9 },
 			ui_rework_support = { str_blocker_lst = { "_lock" } } },
 		actor_menu = { set_msg = function(_, s) w.msgs[#w.msgs + 1] = s end },
-		ui_mcm = { get = function() return w.mcm end },
+		ui_patches_mcm = { get = function() return w.mcm ~= false end },
 		ui_item = { build_desc_footer = function() return "base" end, get_sec_name = function(s) return s end },
 		SYS_GetParam = function(_, s) return s == "glowstick" and 8 or nil end,
 		RegisterScriptCallback = function(n, f) w.callbacks[n] = f end,

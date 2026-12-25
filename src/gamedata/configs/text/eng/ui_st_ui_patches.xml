@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+	<string id="ui_mcm_menu_ui_patches">
+		<text>UI Patches by Expand</text>
+	</string>
+	<string id="ui_mcm_ui_patches_title">
+		<text>UI Patches by Expand</text>
+	</string>
+	<string id="ui_mcm_ui_patches_credits">
+		<text>Version 0.3.0, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_wearable_slots">
+		<text>Show wearable slots</text>
+	</string>
+	<string id="ui_mcm_ui_patches_wearable_slots_desc">
+		<text>Shows a row with bracer, forearm, wrist, side and accessory slots under the weapons. Worn devices leave the backpack grid. Off: the original UI Rework layout, worn devices stay in the grid. Applies the next time you open the inventory.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_tooltip_mode">
+		<text>Tolerance lines in item description</text>
+	</string>
+	<string id="ui_mcm_ui_patches_tooltip_mode_desc">
+		<text>Adds a line to the item's feature list for every effect of a medicine: the tolerance to that effect in %.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_wheel_dots">
+		<text>Tolerance dots under medicine</text>
+	</string>
+	<string id="ui_mcm_ui_patches_wheel_dots_desc">
+		<text>Shows a tiny round dot under a medicine in the Quick Action Wheel for every effect you have tolerance to. Grey = little tolerance, blood red = maximum.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_wheel_min_level">
+		<text>Show dot from tolerance level, %</text>
+	</string>
+	<string id="ui_mcm_ui_patches_wheel_min_level_desc">
+		<text>A dot appears only when the tolerance to its effect is above this level (0 = maximum tolerance is 100). 0 shows any tolerance, higher values hide weak tolerance.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_health_preview">
+		<text>Preview healing on the health display</text>
+	</string>
+	<string id="ui_mcm_ui_patches_health_preview_desc">
+		<text>While a healing item is hovered in the inventory or quick action wheel, the Body Health System display shows the state after using it.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_camo_dot">
+		<text>Move the camouflage dot off the gun name</text>
+	</string>
+	<string id="ui_mcm_ui_patches_camo_dot_desc">
+		<text>Puts the 3DSS camouflage dot left of the weapon name instead of over it. Applies the next time you open the inventory.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_grenade_names">
+		<text>Hide names on grenade and mine icons</text>
+	</string>
+	<string id="ui_mcm_ui_patches_grenade_names_desc">
+		<text>Removes the item name written over grenade, explosive device and mine icons. Applies the next time you open the inventory.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_transition_fade">
+		<text>Fade to black on level changes</text>
+	</string>
+	<string id="ui_mcm_ui_patches_transition_fade_desc">
+		<text>The screen and HUD fade to black while you travel, instead of the HUD staying on a frozen frame.</text>
+	</string>
+	<string id="ui_mcm_lst_ptd_tt_off">
+		<text>Off</text>
+	</string>
+	<string id="ui_mcm_lst_ptd_tt_tolerance">
+		<text>Only with tolerance</text>
+	</string>
+	<string id="ui_mcm_lst_ptd_tt_always">
+		<text>Always</text>
+	</string>
+</string_table>

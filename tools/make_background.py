@@ -1,6 +1,6 @@
 """Builds the inventory background with the wearable row from the installed UI Rework sheet.
 
-Usage (workspace root): python mods/ui-rework-by-sota-patches-by-expand/tools/make_background.py
+Usage (workspace root): python mods/ui-patches-by-expand/tools/make_background.py
 Reads  <GAMMA>/mods/UI Rework .../textures/ui/ui_actor_menu_alt_bg.dds (never changed)
 Writes src/gamedata/textures/ui/ui_wearable_slots.dds and reports/wearable-slots-mockup/bg_new.png (preview).
 Everything is redrawn from measured frames: 2 px = 1 UI unit; the hatch (8 px period) is drawn again after resizing.

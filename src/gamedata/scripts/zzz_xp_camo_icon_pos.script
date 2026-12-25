@@ -1,10 +1,11 @@
--- UI Rework by Sota - Patches by Expand 0.2.2: camo icon position
+-- UI Patches by Expand 0.3.0: camo icon position
 -- 3DSS draws the camo dot in the bottom right corner of a weapon cell, over the gun name that UI Rework /
 -- Item UI Improvements writes there. This moves the dot to the left of the name.
 
 local TAG = "[xp_camo_icon_pos]"
 local GAP = 1
 local patched = false
+local enabled = true -- MCM
 
 local function place(cell)
 	local icon, name = cell.camo_icon, cell.wpn_name
@@ -42,11 +43,19 @@ local function install()
 
 	cell_class.Add_Counter = function(self, ...)
 		base(self, ...)
-		place(self)
+		if enabled then
+			place(self)
+		end
 	end
 	patched = true
 end
 
+local function load_settings()
+	enabled = ui_patches_mcm.get("camo_dot")
+end
+
 function on_game_start()
+	load_settings()
+	RegisterScriptCallback("on_option_change", load_settings)
 	RegisterScriptCallback("actor_on_first_update", install)
 end

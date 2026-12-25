@@ -1,15 +1,20 @@
 {
-  "name": "UI Rework by Sota - Patches by Expand",
-  "version": "0.2.2",
-  "zip": "UI_Rework_by_Sota_-_Patches_by_Expand_{version}",
+  "name": "UI Patches by Expand",
+  "version": "0.3.0",
+  "zip": "UI_Patches_by_Expand_{version}",
   "versionFiles": [
     "src/README_EN.txt",
     "src/README_RU.txt",
-    "src/gamedata/scripts/ui_wearable_slots.script",
-    "src/gamedata/configs/text/eng/ui_st_wearable_slots.xml",
-    "src/gamedata/configs/text/rus/ui_st_wearable_slots.xml",
     "src/fomod/info.xml",
     "src/fomod/ModuleConfig.xml",
-    "src/03 Camo Icon Position/gamedata/scripts/zzz_xp_camo_icon_pos.script"
+    "src/gamedata/configs/text/eng/ui_st_ui_patches.xml",
+    "src/gamedata/configs/text/rus/ui_st_ui_patches.xml",
+    "src/gamedata/scripts/ui_patches_mcm.script",
+    "src/gamedata/scripts/ui_wearable_slots.script",
+    "src/gamedata/scripts/bhs_use_preview.script",
+    "src/gamedata/scripts/pharma_tolerance_display.script",
+    "src/gamedata/scripts/transition_hud_fade.script",
+    "src/gamedata/scripts/zzz_xp_camo_icon_pos.script",
+    "src/gamedata/scripts/zzz_xp_no_grenade_names.script"
   ]
 }

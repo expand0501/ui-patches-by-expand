@@ -1,0 +1,2 @@
+-- Intentionally without on_mcm_load: hides the menu of my old "Pharmacokinetics Tolerance Display" if it is still enabled,
+-- which would crash with this version's pharma_tolerance_display.script. Settings are in ui_patches_mcm.

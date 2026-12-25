@@ -1,20 +1,5 @@
 <?xml version="1.0" encoding="windows-1251" ?>
 <string_table>
-	<string id="ui_mcm_menu_wearable_slots">
-		<text>UI Rework by Sota - Patches by Expand</text>
-	</string>
-	<string id="ui_mcm_wearable_slots_title">
-		<text>UI Rework by Sota - Patches by Expand</text>
-	</string>
-	<string id="ui_mcm_wearable_slots_credits">
-		<text>Версия 0.2.2, автор Expand. Добавляет в инвентарь UI Rework слоты для мода Wearable Devices. Этой версии нужны горизонтальные слоты оружия и третий стиль инвентаря UI Rework.</text>
-	</string>
-	<string id="ui_mcm_wearable_slots_enabled">
-		<text>Показывать слоты устройств</text>
-	</string>
-	<string id="ui_mcm_wearable_slots_enabled_desc">
-		<text>Показывает под оружием ряд слотов: наруч, предплечье, запястье, бок и аксессуар. Надетые устройства не занимают место в рюкзаке. Выкл.: обычный вид UI Rework, надетые устройства видны в рюкзаке. Применяется при следующем открытии инвентаря.</text>
-	</string>
 	<string id="st_wearable_slots_modules">
 		<text>Модули</text>
 	</string>

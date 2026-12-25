@@ -1,0 +1,37 @@
+<w>
+  <file name="ui\cmoei_icons">
+    <texture id="ui_cmoei_flashlight" x="0" y="0" width="64" height="64"/>
+    <texture id="ui_cmoei_laser" x="64" y="0" width="64" height="64"/>
+    <texture id="ui_cmoei_attachments" x="128" y="0" width="64" height="64"/>
+    <texture id="ui_cmoei_canted" x="192" y="0" width="64" height="64"/>
+    <texture id="ui_cmoei_uncanted" x="256" y="0" width="64" height="64"/>
+    <texture id="ui_cmoei_reticle" x="320" y="0" width="64" height="64"/>
+    <texture id="ui_cmoei_rail" x="384" y="0" width="64" height="64"/>
+    <texture id="ui_cmoei_unrail" x="448" y="0" width="64" height="64"/>
+    <texture id="ui_cmoei_irons" x="0" y="64" width="64" height="64"/>
+    <texture id="ui_cmoei_unirons" x="64" y="64" width="64" height="64"/>
+    <texture id="ui_cmoei_watch" x="128" y="64" width="64" height="64"/>
+    <texture id="ui_cmoei_unwatch" x="192" y="64" width="64" height="64"/>
+    <texture id="ui_cmoei_sliders" x="256" y="64" width="64" height="64"/>
+    <texture id="ui_cmoei_chip" x="320" y="64" width="64" height="64"/>
+    <texture id="ui_cmoei_unchip" x="384" y="64" width="64" height="64"/>
+    <texture id="ui_cmoei_unjam" x="448" y="64" width="64" height="64"/>
+    <texture id="ui_cmoei_upgrade" x="0" y="128" width="64" height="64"/>
+    <texture id="ui_cmoei_downgrade" x="64" y="128" width="64" height="64"/>
+    <texture id="ui_cmoei_fuse" x="128" y="128" width="64" height="64"/>
+    <texture id="ui_cmoei_empower" x="192" y="128" width="64" height="64"/>
+    <texture id="ui_cmoei_transmutate" x="256" y="128" width="64" height="64"/>
+    <texture id="ui_cmoei_sacrifice" x="320" y="128" width="64" height="64"/>
+    <texture id="ui_cmoei_loot" x="384" y="128" width="64" height="64"/>
+    <texture id="ui_cmoei_unloot" x="448" y="128" width="64" height="64"/>
+    <texture id="ui_cmoei_gear" x="0" y="192" width="64" height="64"/>
+    <texture id="ui_cmoei_ungear" x="64" y="192" width="64" height="64"/>
+    <texture id="ui_cmoei_fuel" x="128" y="192" width="64" height="64"/>
+    <texture id="ui_cmoei_recycle" x="192" y="192" width="64" height="64"/>
+    <texture id="ui_cmoei_clock" x="256" y="192" width="64" height="64"/>
+    <texture id="ui_cmoei_axe" x="320" y="192" width="64" height="64"/>
+    <texture id="ui_cmoei_guitar" x="384" y="192" width="64" height="64"/>
+    <texture id="ui_cmoei_mine" x="448" y="192" width="64" height="64"/>
+    <texture id="ui_cmoei_timer" x="0" y="256" width="64" height="64"/>
+  </file>
+</w>

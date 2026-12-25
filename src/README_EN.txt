@@ -1,19 +1,19 @@
-UI Rework by Sota - Patches by Expand 0.2.2
+UI Patches by Expand 0.3.0
 
-Adds a row of slots for the Wearable Devices mod to the UI Rework inventory: bracer, forearm, wrist, side, accessory.
-Drag a device to its slot or double-click it to put it on. Drag it to the backpack or double-click it to take it off.
-Drag a module onto the worn Promin to install it. Squares on the Promin slot show its module bays.
+Small interface patches. Choose them in the installer:
 
-Requires: UI Rework G.A.M.M.A. Style, WearableDevices 0.10.2.
-This version works with the horizontal weapon layout and the third inventory style of UI Rework.
-With other styles the inventory stays as it was.
+- Wearable Slots: inventory slots for Wearable Devices. Needs UI Rework G.A.M.M.A. Style and WearableDevices 0.10.2.
+  Horizontal weapon layout and third inventory style only; other styles stay as they were.
+- No Grenade Names: no names on grenade and mine icons. Needs UI Rework Style or Item UI Improvements.
+- SVUI HD Stat Icons: sharper stat icons in tooltips. Needs UI Rework Style.
+- Camo Dot Position: the 3DSS camouflage dot no longer covers the gun name. Needs 3D Shader Scopes.
+- Health Use Preview: health after using a hovered medicine. Needs Body Health System.
+- Pharmacokinetics Tolerance: drug tolerance in tooltips and the quick wheel. Needs Gameplay Pharmacokinetics.
+- Context Menu Extra Icons: icons for right-click entries without one. Needs Context Menu Overhaul.
+- Transition HUD Fade: fade to black on level changes. Needs nothing.
 
-The installer also offers, each optional: no names on grenade and mine icons, HD SVUI stat icons in tooltips
-(with rest and hydration), and the 3DSS camo dot moved left of the gun name.
-If there is no room on the name's line, the dot goes above the start of the name.
-
-Install: MO2, below the mods each chosen option needs.
-Settings: MCM > UI Rework by Sota - Patches by Expand.
+Install: MO2, below the mods each chosen option needs. Disable my separate mods of the same patches, including "UI Rework by Sota - Patches by Expand".
+Settings: MCM > UI Patches by Expand.
 Mid-playthrough: safe to add and remove, nothing is saved.
 
-Slot frames are based on the inventory background of UI Rework G.A.M.M.A. Style.
+Slot frames and stat icons are based on the art of UI Rework G.A.M.M.A. Style.
