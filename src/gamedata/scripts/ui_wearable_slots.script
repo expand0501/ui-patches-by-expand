@@ -1,4 +1,4 @@
--- UI Patches by Expand 0.5.2
+-- UI Patches by Expand 0.5.6
 -- A row of cells in the UI Rework inventory that shows and controls what the Wearable Devices mod says is worn.
 -- The cells are UI only: no engine slots, nothing is saved. Worn items stay in the backpack and are hidden from its grid.
 
@@ -522,15 +522,6 @@ local function patch_inventory()
 		end
 	end
 
-	local ParseInventory = class.ParseInventory
-	class.ParseInventory = function(self, npc, all, id_list, ignore_kind)
-		local inv = ParseInventory(self, npc, all, id_list, ignore_kind)
-		if npc and npc:id() == AC_ID and self.mode ~= "repair" and is_row_on(self) then
-			return hide_worn(self, inv, id_list)
-		end
-		return inv
-	end
-
 	-- worn items are backpack items: their right-click actions are the ones of the backpack
 	local Cont_Custom = class.Cont_Custom
 	class.Cont_Custom = function(self, obj, bag, temp, i)
@@ -563,6 +554,20 @@ local function patch_inventory()
 		if is_row_on(self) then
 			highlight(self, bag, idx)
 		end
+	end
+end
+
+-- patched at the first update: UI Rework counts the weight of a sorting tab in its own ParseInventory patch, made in
+-- on_game_start. Ours has to run after it, so that the hidden items still count in the tab they belong to
+local function patch_grid_items()
+	local class = ui_inventory.UIInventory
+	local ParseInventory = class.ParseInventory
+	class.ParseInventory = function(self, npc, all, id_list, ignore_kind)
+		local inv = ParseInventory(self, npc, all, id_list, ignore_kind)
+		if npc and npc:id() == AC_ID and self.mode ~= "repair" and is_row_on(self) then
+			return hide_worn(self, inv, id_list)
+		end
+		return inv
 	end
 end
 
@@ -629,4 +634,5 @@ function on_game_start()
 	patch_inventory()
 	patch_tooltip()
 	RegisterScriptCallback("on_option_change", load_settings)
+	RegisterScriptCallback("actor_on_first_update", patch_grid_items)
 end

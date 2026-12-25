@@ -1,0 +1,41 @@
+-- UI Patches by Expand 0.5.6: tolerance data of Gameplay Pharmacokinetics, for the tolerance display and the health preview.
+-- Always installed. Without that mod every dose counts in full.
+-- Source: the PUBLIC function item_effect_stacking.tolerance_dump() (text "t0(key)=T f=F win=N ..."), parsed here.
+
+local TAG = "[PTD]"
+local DATA_TTL = 250 -- ms the parsed table stays valid (a tooltip asks several times per hover)
+
+local shares = {}    -- booster type -> share of its nominal duration a new dose gets, 0..1
+local read_at = nil
+
+-- false when there is no data
+function refresh()
+	local now = time_global()
+	if read_at and now >= read_at and now - read_at < DATA_TTL then
+		return true
+	end
+	local pharma = item_effect_stacking
+	if not (pharma and type(pharma.tolerance_dump) == "function") then
+		return false
+	end
+	local ok, text = pcall(pharma.tolerance_dump)
+	if not ok or type(text) ~= "string" then
+		printf("%s tolerance_dump failed: %s", TAG, tostring(text))
+		return false
+	end
+	-- "t0(boost_health_restore)=12.4 f=0.89 win=1 t5(...)=no U_t (no tolerance)": the last kind has no " f=" and is skipped
+	shares = {}
+	for t, f in text:gmatch("t(%d+)%b()=%S+ f=(%S+)") do
+		t, f = tonumber(t), tonumber(f)
+		if t and f then
+			shares[t] = math.max(0, math.min(1, f))
+		end
+	end
+	read_at = now
+	return true
+end
+
+-- a type that is not listed has no tolerance
+function get_share(booster_type)
+	return refresh() and shares[booster_type] or 1
+end

@@ -1,4 +1,4 @@
--- UI Patches by Expand 0.5.2: health use preview
+-- UI Patches by Expand 0.5.6: health use preview
 -- While an item is hovered, the Body Health System bars show the state after using it.
 -- Overall health: inventory and quick action wheel (picture HUD).
 -- Limbs: quick action wheel only; in the inventory BHS already previews them itself.
@@ -6,6 +6,7 @@
 local TAG = "[BHSUP]"
 local WHEEL_UI = "UIHaruQAW"
 local WHEEL_REFRESH_MS = 250
+local HEALTH_BOOSTER = 0       -- booster type of boost_health_restore
 
 local time_global = time_global
 local pairs = pairs
@@ -21,25 +22,19 @@ local limb_health, limb_bonus = {}, {}
 
 -- BHS calls only SetProgressPos on its bar after creating it; it passes health * 100.
 local bar_proxy = {}
-local last_pos = nil          -- last real value BHS passed, to put back on the bar when the preview ends
 function bar_proxy:SetProgressPos(pos)
-	last_pos = pos
 	if real_bar then
 		real_bar:SetProgressPos(clamp(pos + health_gain * 100, 0, 100))
 	end
 end
 
+-- Never touches the bar itself: BHS deletes it when its HUD is switched off or changed and keeps the dead object. BHS
+-- writes the real value in its next HUD update, after checking that the bar still exists.
 local function restore_bar()
 	health_gain = 0
 	local bhs = zzz_player_injuries
-	if real_bar then
-		if bhs and bhs.progress_health == bar_proxy then
-			bhs.progress_health = real_bar
-		end
-		-- BHS only rewrites the bar when health changes, so put the real value back ourselves
-		if last_pos then
-			real_bar:SetProgressPos(clamp(last_pos, 0, 100))
-		end
+	if real_bar and bhs and bhs.progress_health == bar_proxy then
+		bhs.progress_health = real_bar
 	end
 	real_bar = nil
 end
@@ -59,6 +54,17 @@ local function set_health_gain(gain)
 	end
 end
 
+-- Gameplay Pharmacokinetics shortens the health booster by the tolerance, but only while its effect stacking is on
+local function get_healing_share()
+	if not item_effect_stacking then -- MCM logs an error for options of a missing mod
+		return 1
+	end
+	if ui_mcm and ui_mcm.get("item_effect_stacking/enabled") == false then
+		return 1
+	end
+	return ui_patches_tolerance.get_share(HEALTH_BOOSTER)
+end
+
 -- Instant heal plus everything the health booster restores over its duration.
 -- boost_time is in real seconds, boost_health_restore is per game second.
 local function get_health_gain(section)
@@ -68,7 +74,7 @@ local function get_health_gain(section)
 		return instant
 	end
 	local seconds = ini_sys:r_float_ex(section, "boost_time") or 0
-	return instant + per_second * seconds * level.get_time_factor()
+	return instant + per_second * seconds * get_healing_share() * level.get_time_factor()
 end
 
 local function clear_limbs()

@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
-  <moduleName>UI Patches by Expand 0.5.2</moduleName>
+  <moduleName>UI Patches by Expand 0.5.6</moduleName>
   <requiredInstallFiles>
     <file source="README_EN.txt" destination="README_EN.txt" />
     <file source="README_RU.txt" destination="README_RU.txt" />
     <file source="gamedata\scripts\ui_patches_mcm.script" destination="gamedata\scripts\ui_patches_mcm.script" />
+    <file source="gamedata\scripts\ui_patches_tolerance.script" destination="gamedata\scripts\ui_patches_tolerance.script" />
     <file source="gamedata\configs\text\eng\ui_st_ui_patches.xml" destination="gamedata\configs\text\eng\ui_st_ui_patches.xml" />
     <file source="gamedata\configs\text\eng\ui_st_wearable_slots.xml" destination="gamedata\configs\text\eng\ui_st_wearable_slots.xml" />
     <file source="gamedata\configs\text\eng\ui_st_pharma_tolerance_display.xml" destination="gamedata\configs\text\eng\ui_st_pharma_tolerance_display.xml" />

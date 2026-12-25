@@ -140,6 +140,15 @@ local function setup(o)
 	if o.missing then stubs.wd_slots.mount = nil end
 	env = T.load_script("ui_wearable_slots", stubs)
 	env.on_game_start()
+	-- UI Rework's weight_of_catergory: counts the list it gets, patched in on_game_start after ours
+	local base_parse = class.ParseInventory
+	class.ParseInventory = function(...)
+		local inv = base_parse(...)
+		w.counted = 0
+		for _ in pairs(inv) do w.counted = w.counted + 1 end
+		return inv
+	end
+	if w.callbacks.actor_on_first_update then w.callbacks.actor_on_first_update() end
 	w.stubs, w.gui, w.settings = stubs, gui, settings
 	if not o.missing then
 		gui:InitControls()
@@ -201,6 +210,7 @@ T.test("worn items leave the actor's grid, not another owner's and not the repai
 	local actor = item(0, "actor")
 	local by_id = w.gui:ParseInventory(actor, nil, true)
 	T.eq(by_id[5], nil) T.eq(by_id[6]:id(), 6)
+	T.eq(w.counted, 2) -- the tab weight still counts the worn item
 	T.eq(#w.gui:ParseInventory(actor), 1)
 	T.eq(#w.gui:ParseInventory(item(77, "npc")), 2)
 	w.gui.mode = "repair"

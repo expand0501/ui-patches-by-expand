@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.5.6
+
+- Tolerance Display: turns itself off when Gameplay Pharmacokinetics is not installed, so MCM writes no error lines to the
+  log.
+
+## 0.5.5
+
+- Health Use Preview: no MCM error lines in the log when Gameplay Pharmacokinetics is not installed.
+- PDA Message Background: a long place name in the header of a short message no longer sticks out of the dark panel. Needs
+  PDA Expanded 2.14.5. Not tested in game (offline unit tests only).
+
+## 0.5.4
+
+- Health Use Preview: fixed a possible crash after the Body Health System HUD was switched while the preview was in use.
+- Health Use Preview: healing over time now takes the drug tolerance of Gameplay Pharmacokinetics into account.
+- Mag Slots: Shift+click on a loadout magazine unloads it, as in the backpack grid.
+
+## 0.5.3
+
+- Mag Slots, Wearable Slots: the weight of a sorting tab counts the loadout magazines and worn devices that belong to it.
+
 ## 0.5.2
 
 - Mag Slots: the slots start at the left edge of the grid again, in line with its columns.
@@ -18,7 +39,7 @@ Not tested in game yet.
 
 ## 0.4.0
 
-Not tested in game yet.
+Tested in game automatically on Quark (`docs/history.md`); not yet on the plain modded exes.
 - New patch: PDA Message Background. A soft dark panel behind every PDA message on the HUD, with an on/off switch and
   a strength slider in MCM (10-80 %, default 30 %, the look of UI Rework's "Alternative BHS Style").
 

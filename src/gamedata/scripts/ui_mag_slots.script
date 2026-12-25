@@ -1,4 +1,4 @@
--- UI Patches by Expand 0.5.2
+-- UI Patches by Expand 0.5.6
 -- A strip of slots on top of the backpack grid for the mags in the loadout of the mags mod.
 -- The slots are UI only: no engine slots, nothing is saved. Loadout mags stay in the backpack and leave its grid.
 -- luacheck: globals ui_patches_mcm
@@ -566,15 +566,6 @@ local function patch_inventory()
 		end
 	end
 
-	local ParseInventory = class.ParseInventory
-	class.ParseInventory = function(self, npc, all, id_list, ignore_kind)
-		local inv = ParseInventory(self, npc, all, id_list, ignore_kind)
-		if npc and npc:id() == AC_ID and is_on(self) then
-			return hide_carried(inv, id_list)
-		end
-		return inv
-	end
-
 	-- loadout mags are backpack items: their right-click actions are the ones of the backpack
 	local Cont_Custom = class.Cont_Custom
 	class.Cont_Custom = function(self, obj, bag, temp, i)
@@ -587,6 +578,22 @@ local function patch_inventory()
 			return
 		end
 		return On_CC_DragDrop(self, bag_from, idx_from)
+	end
+
+	-- Shift+click unloads a mag: the mags mod does it for the grids it knows only
+	local On_CC_Mouse1 = class.On_CC_Mouse1
+	class.On_CC_Mouse1 = function(self, bag, idx)
+		On_CC_Mouse1(self, bag, idx)
+		if bag ~= BAG or not magazines_keybinds or not is_on(self) then
+			return
+		end
+		if key_state(DIK_keys.DIK_LSHIFT) == 0 and key_state(DIK_keys.DIK_RSHIFT) == 0 then
+			return
+		end
+		local obj = self.CC[BAG]:GetObj(idx)
+		if obj then
+			magazines.func_unload_ammo(obj)
+		end
 	end
 
 	local On_CC_Mouse1_DB = class.On_CC_Mouse1_DB
@@ -606,12 +613,26 @@ local function patch_inventory()
 	end
 end
 
+-- patched at the first update: UI Rework counts the weight of a sorting tab in its own ParseInventory patch, made in
+-- on_game_start. Ours has to run after it, so that the hidden items still count in the tab they belong to
+local function patch_grid_items()
+	local class = ui_inventory.UIInventory
+	local ParseInventory = class.ParseInventory
+	class.ParseInventory = function(self, npc, all, id_list, ignore_kind)
+		local inv = ParseInventory(self, npc, all, id_list, ignore_kind)
+		if npc and npc:id() == AC_ID and is_on(self) then
+			return hide_carried(inv, id_list)
+		end
+		return inv
+	end
+end
+
 -- everything we call in the other mods; an update that renames one of these turns this patch off instead of crashing
 local function find_missing()
 	local needed = {
 		{ "ui_inventory", ui_inventory, { "UIInventory", "ui_rework_support" } },
 		{ "z_item_icon_info", z_item_icon_info, { "bar_list" } },
-		{ "magazines", magazines, { "loadout_func" } },
+		{ "magazines", magazines, { "loadout_func", "func_unload_ammo" } },
 		{ "magazine_binder", magazine_binder, { "get_carried_mags", "get_loadout_size", "is_carried_mag", "is_magazine", "room_in_pouch" } },
 	}
 	for _, entry in ipairs(needed) do
@@ -641,4 +662,5 @@ function on_game_start()
 	load_settings()
 	patch_inventory()
 	RegisterScriptCallback("on_option_change", load_settings)
+	RegisterScriptCallback("actor_on_first_update", patch_grid_items)
 end

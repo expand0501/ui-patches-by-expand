@@ -1,4 +1,4 @@
--- UI Patches by Expand 0.5.2: dark background behind PDA messages
+-- UI Patches by Expand 0.5.6: dark background behind PDA messages
 -- One soft-edged panel per message, made when the message arrives. It is a direct child of the message, so the engine
 -- fades it together with the text.
 -- This file must run its on_game_start before other mods that add pictures to messages (they are drawn in the order they
@@ -46,9 +46,9 @@ local function add_panel(message, time_text, caption_text, msg_text, icon)
 	end
 end
 
--- Right edge of a text's longest line; a line that wraps fills the whole width of its window.
-local function text_right(wnd, probe)
-	local text, width = wnd:GetText() or "", 0
+-- Width of a text's longest line in the font of wnd.
+local function text_width(text, wnd, probe)
+	local width = 0
 	probe:SetFont(wnd:GetFont())
 	text = text:gsub("%%[cC]%[[^%]]*%]", ""):gsub("\\n", "\n")
 	for line in text:gmatch("[^\n]+") do
@@ -56,7 +56,12 @@ local function text_right(wnd, probe)
 		probe:AdjustWidthToText()
 		width = math.max(width, probe:GetWidth())
 	end
-	return wnd:GetWndPos().x + math.min(width, wnd:GetWidth())
+	return width
+end
+
+-- Right edge of a window's text; a line that wraps fills the whole width of the window.
+local function text_right(wnd, probe)
+	return wnd:GetWndPos().x + math.min(text_width(wnd:GetText() or "", wnd, probe), wnd:GetWidth())
 end
 
 -- Last handler: other mods have moved and resized the message by now.
@@ -70,9 +75,15 @@ local function fit_panel(message, time_text, caption_text, msg_text, icon)
 	local probe = CUITextWnd()
 	local caption_right = text_right(caption_text, probe)
 	if not caption_text:IsShown() then
-		-- PDA Expanded draws the hidden caption again as a second row, after a faction patch about 1.5 text heights wide
-		-- shortcut: its first row (place name) can't be measured, a place longer than name and message sticks out
+		-- PDA Expanded draws the hidden caption again as a second row, after a faction patch about 1.5 text heights wide,
+		-- and the sender's location in the first row, from the caption's x to the message's right edge at most
 		caption_right = caption_right + 1.5 * caption_text:GetHeight()
+		local header = pdax_news_header
+		local place = header and header.sender_place and header.sender_place(caption_text:GetText())	-- since 2.14.5
+		if place then
+			local place_right = caption_text:GetWndPos().x + text_width(place, caption_text, probe)
+			caption_right = math.max(caption_right, math.min(place_right, message:GetWidth()))
+		end
 	end
 	local right = math.max(icon:GetWndPos().x + icon:GetWidth(), text_right(time_text, probe), caption_right,
 		text_right(msg_text, probe))

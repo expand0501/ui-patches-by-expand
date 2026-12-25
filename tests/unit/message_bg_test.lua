@@ -22,12 +22,13 @@ local function wnd(x, y, w, h, text)
 	return o
 end
 
-local function load_patch(strength, on)
+local function load_patch(strength, on, header)
 	local cb, node = {}, nil
 	local env = setmetatable({
 		vector2 = function() return { set = function(_, x, y) return { x = x, y = y } end } end,
 		device = function() return { width = 1024, height = 768 } end,
 		printf = function() end,
+		pdax_news_header = header,
 		CUITextWnd = function() return wnd(0, 0, 0, 0, "") end,
 		CScriptXmlInit = function() return { ParseFile = function() end, InitFrame = function(_, n, parent)
 			node = n
@@ -83,6 +84,21 @@ cb = load_patch(30, false)
 m, time, cap, msg, icon = message("x")
 send(cb, m, time, cap, msg, icon)
 assert(#m.kids == 4 and m.h == 48, "off")
+
+-- 0.5.5: a place name longer than the name and the message stuck out of the panel (PDA Expanded hides the caption)
+local function panel_width(header)
+	local cb = load_patch(30, true, header)
+	local m, time, cap, msg, icon = message("x")
+	cap.shown = false
+	send(cb, m, time, cap, msg, icon)
+	return m.kids[1].w - 20
+end
+local function place(text) return { sender_place = function(caption) assert(caption == "Name") return text end } end
+local second_row = 74 + 4 * 5 + 1.5 * 14
+assert(panel_width(nil) == second_row and panel_width({}) == second_row and panel_width(place(nil)) == second_row, "no place")
+assert(panel_width(place("ab")) == second_row, "short place")
+assert(panel_width(place(("p"):rep(40))) == 74 + 200, "long place")
+assert(panel_width(place(("p"):rep(400))) == 800, "place cut off at the message's edge")
 
 local attr = { x = "15", y = "365", width = "800", height = "270", inverse_dir = "1", vert_interval = "3" }
 cb.on_xml_read[1]([[ui\messages_window.xml]], {

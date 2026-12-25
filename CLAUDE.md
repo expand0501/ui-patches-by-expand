@@ -8,7 +8,8 @@ Fade (Expand, 2026-12-25).
 
 - All game files are in `src/gamedata` (one MO2 live link); `src/fomod/ModuleConfig.xml` picks files per option.
   A new or renamed file must be added there.
-- Always installed: `ui_patches_mcm.script` (MCM page, the only defaults table, `get`) and all text files.
+- Always installed: `ui_patches_mcm.script` (MCM page, the only defaults table, `get`), `ui_patches_tolerance.script` (reads
+  Pharmacokinetics; used by the tolerance display and the health preview) and all text files.
 - `pharma_tolerance_display_mcm.script` and `ui_wearable_slots_mcm.script` are deliberate comment-only files: they
   override the old mods' menus, which crash MCM next to the new scripts. Keep them.
 - MCM shows an option only when its script is installed. Every patch turns itself off without its target mod.
@@ -27,14 +28,15 @@ Fade (Expand, 2026-12-25).
   mode. **Fixed:** strip size, order, letters, poll 200 ms.
 - Camo dot: left of the gun name, above it when there is no room; equipment slots left alone.
 - Grenade names: hidden for `kind = w_explosive` items that are not `WP_*`.
-- Health preview: inventory and quick wheel; wheel check per frame while open, limbs every 250 ms (Expand's OK).
+- Health preview: never writes to the BHS bar itself (BHS deletes it with its HUD); healing over time counts tolerance.
+  Inventory and quick wheel; wheel check per frame while open, limbs every 250 ms (Expand's OK).
   `set_limbs` copies BHS `MedicineUsed`: recheck when BHS changes.
 - Tolerance: data from `item_effect_stacking.tolerance_dump()` only. Other icon packs register pictograms with the
   item key `ptd_pictos`.
 - Fade: `on_before_level_changing` only; out 1 s, in from 3.5 s for 1 s.
 - PDA message background: `modxml_uip_message_bg.script`, event only. One texture per strength, because the engine's fade
   overwrites the alpha. First handler of `on_news_received` adds the panel, the last one sizes it (order = registration
-  order; keep the file name early in the alphabet). Known limit: PDA Expanded's place name row is not measured.
+  order; keep the file name early in the alphabet). PDA Expanded's place name row is measured through its `pdax_news_header.sender_place` (2.14.5+; older: it can stick out).
 - Menu icons: DLTX patch of CMO `menu.ltx`; pictures from `tools/make_icons.py`, new ones at the end of `NAMES`.
 
 ## Tools and tests
@@ -55,7 +57,8 @@ Fade (Expand, 2026-12-25).
 
 ## Open items
 
-- No patch tested in game. Test wearable slots and tolerance lines together (both add tooltip lines).
+- Only the PDA message background is tested in game (autotest `uipmsg`, Quark). Not tested
+  there: the plain modded exes (Expand can't) and the 0.5.5 place name fix. Test wearable slots and tolerance lines together (both add tooltip lines).
 - Before publishing: ask UI Rework's author or credit them for the slot background and stat icons.
 - When the game is closed: live link this mod, disable and unlink the old ones, then retire the old folders after the
   in-game test.

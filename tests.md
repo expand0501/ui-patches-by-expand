@@ -41,3 +41,9 @@ Setup: UI Rework, a Mags Redux version, this patch.
 26. Loot a stash and trade: strip shown, double-click there still moves spare mags, loadout mags cannot be moved or sold.
 27. Repair window, MCM switch off, small icons, another UI Rework style, other resolution: grid at its own size and place.
 28. Together with Wearable Slots. Log: no `[UIMS]` line, no Lua error.
+29. Sorting tabs: the number in brackets counts the loadout mags and worn devices of that tab, and does not change when
+    a mag goes in or out of the loadout. Other tabs do not count them.
+30. Shift+click a loaded mag in a slot: it unloads, the round count follows.
+31. Health preview: hover a medkit, switch the BHS HUD with its key several times (also while hovering), hover and leave
+    again, inventory and wheel: no crash, the bar shows the real health after leaving.
+32. With healing tolerance the preview of the same medkit is smaller than without; stacking off in Pharmacokinetics: full.

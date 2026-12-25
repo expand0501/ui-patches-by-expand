@@ -1,6 +1,6 @@
 {
   "name": "UI Patches by Expand",
-  "version": "0.5.2",
+  "version": "0.5.6",
   "zip": "UI_Patches_by_Expand_{version}",
   "versionFiles": [
     "src/README_EN.txt",
@@ -10,6 +10,7 @@
     "src/gamedata/configs/text/eng/ui_st_ui_patches.xml",
     "src/gamedata/configs/text/rus/ui_st_ui_patches.xml",
     "src/gamedata/scripts/ui_patches_mcm.script",
+    "src/gamedata/scripts/ui_patches_tolerance.script",
     "src/gamedata/scripts/ui_wearable_slots.script",
     "src/gamedata/scripts/ui_mag_slots.script",
     "src/gamedata/scripts/bhs_use_preview.script",

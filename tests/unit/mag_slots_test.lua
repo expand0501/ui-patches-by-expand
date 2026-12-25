@@ -49,7 +49,7 @@ local function setup(o)
 	o = o or {}
 	local w = { inv = {}, carried = {}, cap = { small = 4, medium = 4, large = 1 }, msgs = {}, callbacks = {}, base = {}, now = 1000, refreshed = 0 }
 	local class = {}
-	for _, name in ipairs({ "InitControls", "UpdateSlots", "Update", "On_CC_DragDrop", "On_CC_Mouse1_DB", "On_CC_Hover" }) do
+	for _, name in ipairs({ "InitControls", "UpdateSlots", "Update", "On_CC_DragDrop", "On_CC_Mouse1", "On_CC_Mouse1_DB", "On_CC_Hover" }) do
 		class[name] = function() w.base[name] = (w.base[name] or 0) + 1 end
 	end
 	class.UpdateStyles = function(self) -- remembers what UI Rework finds: the grids must be in their own place
@@ -116,7 +116,9 @@ local function setup(o)
 			is_magazine = function(obj) return MAGS[obj:section()] ~= nil end,
 			room_in_pouch = function() return not w.full end,
 		},
-		magazines = { loadout_func = function(obj)
+		magazines_keybinds = {}, DIK_keys = { DIK_LSHIFT = 42, DIK_RSHIFT = 54 },
+		key_state = function(k) return k == w.key and 1 or 0 end,
+		magazines = { func_unload_ammo = function(obj) w.unloaded = obj:id() end, loadout_func = function(obj)
 			local id = obj:id()
 			w.carried[id] = not w.carried[id] and { loaded = {} } or nil
 		end },
@@ -124,6 +126,15 @@ local function setup(o)
 	if o.missing then stubs.magazine_binder.room_in_pouch = nil end
 	local env = T.load_script("ui_mag_slots", stubs)
 	env.on_game_start()
+	-- UI Rework's weight_of_catergory: counts the list it gets, patched in on_game_start after ours
+	local base_parse = class.ParseInventory
+	class.ParseInventory = function(...)
+		local inv = base_parse(...)
+		w.counted = 0
+		for _ in pairs(inv) do w.counted = w.counted + 1 end
+		return inv
+	end
+	if w.callbacks.actor_on_first_update then w.callbacks.actor_on_first_update() end
 	w.gui = gui
 	w.add = function(id, section, rounds)
 		w.inv[id] = item(id, section)
@@ -223,6 +234,20 @@ T.test("a wide mag that does not fit the end of a row starts the next one", func
 	T.eq(w.cc.cell[14].ID, 11) T.eq(w.cc.cell[14].cell.pos.y, 2 + 64.5) T.eq(w.cc.cell[14].cell.pos.x, 2)
 end)
 
+T.test("Shift+click unloads a mag of the strip only", function()
+	local w = setup()
+	w.add(1, "ak", 30) w.add(2, "ak", nil)
+	w.gui:UpdateSlots()
+	w.gui:On_CC_Mouse1("actor_mags", 1)
+	T.eq(w.unloaded, nil)
+	w.key = 54
+	w.gui:On_CC_Mouse1("actor_mags", 2) -- an empty slot
+	w.gui:On_CC_Mouse1("actor_bag", 1)  -- the mags mod's own
+	T.eq(w.unloaded, nil)
+	w.gui:On_CC_Mouse1("actor_mags", 1)
+	T.eq(w.unloaded, 1) T.eq(w.base.On_CC_Mouse1, 4)
+end)
+
 T.test("the round count sits at the bottom of its slot", function()
 	local w = setup()
 	w.add(1, "ak", 30)
@@ -237,6 +262,7 @@ T.test("loadout mags leave the actor's grid only, and stay in the repair list", 
 	w.add(1, "ak", 30) w.add(2, "ak")
 	local by_id = w.gui:ParseInventory(item(0, "actor"), nil, true)
 	T.eq(by_id[1], nil) T.eq(by_id[2]:id(), 2)
+	T.eq(w.counted, 2) -- the tab weight still counts the loadout mag
 	T.eq(#w.gui:ParseInventory(item(0, "actor")), 1)
 	T.eq(#w.gui:ParseInventory(item(9, "npc")), 2)
 	w.gui.mode = "repair"

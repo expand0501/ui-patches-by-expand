@@ -1,4 +1,4 @@
--- UI Patches by Expand 0.5.2: Pharmacokinetics tolerance display
+-- UI Patches by Expand 0.5.6: Pharmacokinetics tolerance display
 -- Patch for "Gameplay Pharmacokinetics" (ayaneo, scripts item_effect_stacking*):
 --   1. item tooltip + item description: one line per boost effect of the item with how much of its nominal
 --      duration a new dose gets right now (the mod's own "new dose" percentage) and the tolerance value T.
@@ -6,18 +6,16 @@
 --      grey (no tolerance) to blood red (strong).
 --
 -- Data source: the PUBLIC function item_effect_stacking.tolerance_dump() (text "t0(key)=T f=F win=N ..."), parsed
--- here. Nothing of the Pharmacokinetics mod is copied or replaced, so its updates keep working while the line
--- format stays. Nothing runs per frame: the text is built when a tooltip is built, the wheel dots when a wheel cell
+-- in ui_patches_tolerance. Nothing of the Pharmacokinetics mod is copied or replaced, so its updates keep working while
+-- the line format stays. Nothing runs per frame: the text is built when a tooltip is built, the wheel dots when a wheel cell
 -- is drawn.
 
 local pairs, type, tonumber, tostring = pairs, type, tonumber, tostring
 local sfind, smatch, sgmatch, slower = string.find, string.match, string.gmatch, string.lower
 local tconcat = table.concat
-local time_global = time_global
 
 local TAG = "[PTD]"
 local SECTION_HOOK_EVENT = "pharma_tolerance_display_section_hook"
-local DATA_TTL = 250 -- ms the parsed tolerance table stays valid (a tooltip asks several times per hover)
 
 -- Same order as TYPES in item_effect_stacking.script (EBoostParams); the keys are the item ltx line names.
 local BOOST_KEYS = {
@@ -41,14 +39,6 @@ end
 
 local sys_ini = system_ini()
 local types_cache = {}   -- section -> array of boost type numbers (empty table = no boost effects)
-local data = {}          -- type -> { T, f } from the last parse
-local data_at = nil
-local clr = nil
-
-local function pharma()
-	local m = item_effect_stacking
-	if m and type(m.tolerance_dump) == "function" then return m end
-end
 
 local function tolerance_on()
 	local v = ui_mcm and ui_mcm.get and ui_mcm.get("item_effect_stacking/tolerance_enabled")
@@ -76,33 +66,9 @@ local function item_types(sec)
 	return list
 end
 
--- Parse "t0(boost_health_restore)=12.4 f=0.89 win=1 t5(...)=no U_t (no tolerance)": the last kind has no
--- " f=" and is skipped by the pattern. Types not listed have no tolerance (f = 1).
-local function read_data()
-	local now = time_global()
-	if data_at and now - data_at < DATA_TTL then return true end
-	local m = pharma()
-	if not m then return false end
-	local ok, txt = pcall(m.tolerance_dump)
-	if not ok or type(txt) ~= "string" then
-		printf("%s tolerance_dump failed: %s", TAG, tostring(txt))
-		return false
-	end
-	data = {}
-	for t, T, f in sgmatch(txt, "t(%d+)%b()=(%S+) f=(%S+)") do
-		t, T, f = tonumber(t), tonumber(T), tonumber(f)
-		if t and T and f then data[t] = { T = T, f = f } end
-	end
-	data_at = now
-	return true
-end
-
+-- "new dose" percentage
 local function pct_of(t)
-	local d = data[t]
-	if not d then return 100, 0 end
-	local pct = math.floor(d.f * 100 + 0.5)
-	if pct < 0 then pct = 0 elseif pct > 100 then pct = 100 end
-	return pct, d.T
+	return math.floor(ui_patches_tolerance.get_share(t) * 100 + 0.5)
 end
 
 local F_MAX = 0.10       -- "new dose" share = tolerance level 100 % (tol_factor tends to ~0.08..0.1 at heavy abuse)
@@ -122,8 +88,11 @@ local function band(pct)
 	return 4
 end
 
-local function text_colors()
-	if clr then return clr end
+local bullets = nil
+
+-- one colour per band
+local function bullet_colors()
+	if bullets then return bullets end
 	local function c(name, def)
 		if utils_xml and utils_xml.get_color then
 			local ok, v = pcall(utils_xml.get_color, name)
@@ -131,16 +100,13 @@ local function text_colors()
 		end
 		return def
 	end
-	clr = {
-		head = c("pda_yellow", "%c[0,209,209,56]"),
-		name = "%c[0,170,170,170]",
+	bullets = {
 		c("d_green", "%c[0,51,255,102]"),
 		c("yellow", "%c[0,255,255,0]"),
 		c("d_orange", "%c[0,238,153,26]"),
 		c("d_red", "%c[0,204,0,51]"),
-		tail = "%c[default]",
 	}
-	return clr
+	return bullets
 end
 
 local function tr(key, def)
@@ -171,17 +137,12 @@ local function line_colors()
 	clr_val = gcol and gcol("ui_gray_1") or "%c[255,230,230,230]"
 end
 
-local function bullet_colors()
-	local C = text_colors()
-	return C[1], C[2], C[3], C[4]
-end
-
 local function tolerance_lines(sec)
 	if not sec or cfg.tooltip_mode == 0 or not tolerance_on() then return nil end
 	local types = item_types(sec)
-	if #types == 0 or not read_data() then return nil end
+	if #types == 0 or not ui_patches_tolerance.refresh() then return nil end
 	line_colors()
-	local B = { bullet_colors() }
+	local B = bullet_colors()
 	local to = tr("ptd_tt_tolerance", "Tolerance to")
 	local lines
 	for i = 1, #types do
@@ -417,7 +378,7 @@ local function update_dots(opt)
 	local ci = opt:GetCellItem()
 	if not (ci and ci.cell) then return end
 	local types = item_types(opt.section)
-	if #types == 0 or not cfg.wheel_dots or not tolerance_on() or not read_data() then
+	if #types == 0 or not cfg.wheel_dots or not tolerance_on() or not ui_patches_tolerance.refresh() then
 		hide_dots(ci)
 		return
 	end
@@ -525,11 +486,6 @@ end
 ------------------------------------------------------------
 -- Callbacks
 ------------------------------------------------------------
-local function reset_state()
-	data = {}
-	data_at = nil
-end
-
 local function after_actor_spawn()
 	-- Other tooltip mods reinstall their description hooks during the first update; run once after them.
 	CreateTimeEvent(0, SECTION_HOOK_EVENT, 0, refresh_section_hook)
@@ -537,10 +493,12 @@ local function after_actor_spawn()
 end
 
 function on_game_start()
+	if not item_effect_stacking then
+		printf("%s off: item_effect_stacking.script not found (needs Gameplay Pharmacokinetics)", TAG)
+		return
+	end
 	load_settings()
 	install_hooks()
-	patch_wheel()
 	RegisterScriptCallback("on_option_change", load_settings)
 	RegisterScriptCallback("actor_on_first_update", after_actor_spawn)
-	RegisterScriptCallback("actor_on_net_destroy", reset_state)
 end
