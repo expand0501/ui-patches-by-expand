@@ -1,0 +1,642 @@
+-- UI Patches by Expand 0.5.0
+-- A strip of slots on top of the backpack grid for the mags in the loadout of the mags mod.
+-- The slots are UI only: no engine slots, nothing is saved. Loadout mags stay in the backpack and leave its grid.
+-- luacheck: globals ui_patches_mcm
+
+
+local TAG = "[UIMS] "
+local BAG = "actor_mags"          -- id of our cell container in UIInventory.CC
+local MAX_SLOTS = 48              -- cells in the XML; shortcut: more slots than this are not drawn (37 is the most today)
+local ANCHORS = { inventory = "actor_bag", loot = "actor_bag", trade = "actor_trade_bag" } -- grid under the strip per mode
+local POLL_MS = 200               -- capacity check, only while the inventory is open
+
+-- layout, in grid cells
+local ONE_ROW_H, TWO_ROWS_H = 2, 3
+local TWO_ROWS_COLS = 4 / 3       -- two rows: cells of 3/4 size, so this many times more columns
+local MAX_WIDTH = 3               -- widest slot
+local ICON_PAD = 4                -- UI units, both sides together
+
+local SIZES = { "small", "medium", "large" }
+local LETTERS = { "S", "M", "L" }
+local RANK = { small = 1, medium = 2, large = 3 }
+
+local enabled = true -- MCM, read in on_game_start
+local next_poll = 0
+
+local floor, ceil, min, max = math.floor, math.ceil, math.min, math.max
+local gts = game.translate_string
+local CLR_SHADOW = GetARGB(255, 0, 0, 0)
+local CLR_FILLED = GetARGB(255, 190, 195, 195)
+local CLR_EMPTY = GetARGB(255, 100, 105, 105)
+
+
+----------------------------------------------------------------
+-- Loadout of the mags mod
+----------------------------------------------------------------
+local function rank_of(section)
+	return RANK[SYS_GetParam(0, section, "mag_size")] or 1
+end
+
+-- icon size in cells, read like UICellItem:Set does (icon framework first), and the slot width: the icon at two cells
+-- of height
+local function width_of(section)
+	local override = aaa_rax_icon_override_mcm and aaa_rax_icon_override_mcm.icon_override
+	local w, h, scale
+	if override and override:section_exist(section) then
+		w = override:r_float_ex(section, "inv_grid_width")
+		h = override:r_float_ex(section, "inv_grid_height")
+		scale = override:r_float_ex(section, "inv_grid_scale")
+	end
+	w = w or SYS_GetParam(2, section, "inv_grid_width", 1)
+	h = h or SYS_GetParam(2, section, "inv_grid_height", 2)
+	scale = zz_hd_inventory_icons_patches and (scale or SYS_GetParam(2, section, "inv_grid_scale", 1)) or 1
+	w, h = max(w / scale, 1), max(h / scale, 1)
+	return w, h, min(max(ceil(w * min(1, 2 / h) - 0.01), 1), MAX_WIDTH)
+end
+
+local function by_size(a, b)
+	if a.rank ~= b.rank then return a.rank < b.rank end
+	if a.section ~= b.section then return a.section < b.section end
+	if a.rounds ~= b.rounds then return a.rounds > b.rounds end
+	return a.id < b.id
+end
+
+local function collect_mags()
+	local carried, mags = {}, {}
+	magazine_binder.get_carried_mags(carried)
+	for id, data in pairs(carried) do
+		local obj = level.object_by_id(id)
+		-- the mags mod keeps a dropped mag in its loadout list until the next room_in_pouch
+		if obj and utils_item.in_actor_inv(obj) and magazine_binder.is_magazine(obj) then
+			local section = obj:section()
+			local w, h, width = width_of(section)
+			mags[#mags + 1] = { id = id, obj = obj, section = section, rank = rank_of(section),
+				rounds = data.loaded and #data.loaded or 0, icon_w = w, icon_h = h, width = width }
+		end
+	end
+	table.sort(mags, by_size)
+	return mags
+end
+
+-- filled slots first, then the free ones. A mag takes a slot of its size or, when those are full, a larger one:
+-- the rule of the mags mod. slot = { mag = or nil, rank = slot size or nil, width = }
+local function build_slots(mags, capacity)
+	local free = {}
+	for i = 1, #SIZES do
+		free[i] = floor(capacity[SIZES[i]] or 0)
+	end
+	local slots = {}
+	for size = #SIZES, 1, -1 do -- large mags choose first
+		for i = 1, #mags do
+			local mag = mags[i]
+			if mag.rank == size then
+				local rank
+				for r = size, #SIZES do
+					if free[r] > 0 then
+						free[r] = free[r] - 1
+						rank = r
+						break
+					end
+				end
+				slots[i] = { mag = mag, rank = rank, width = mag.width }
+			end
+		end
+	end
+	for r = 1, #SIZES do
+		for _ = 1, free[r] do
+			slots[#slots + 1] = { rank = r, width = 1 }
+		end
+	end
+	for i = #slots, MAX_SLOTS + 1, -1 do
+		slots[i] = nil
+	end
+	return slots
+end
+
+
+----------------------------------------------------------------
+-- Layout
+----------------------------------------------------------------
+-- sets row and col of every slot; false when they do not fit
+local function pack(slots, cols, rows)
+	local row, col = 0, 0
+	for i = 1, #slots do
+		local slot = slots[i]
+		if col + slot.width > cols then
+			row, col = row + 1, 0
+		end
+		if row >= rows or slot.width > cols then
+			return false
+		end
+		slot.row, slot.col = row, col
+		col = col + slot.width
+	end
+	return true
+end
+
+-- returns the number of columns and rows
+local function arrange(slots, grid_cols)
+	if pack(slots, grid_cols, 1) then
+		return grid_cols, 1
+	end
+	local cols = max(floor(grid_cols * TWO_ROWS_COLS), MAX_WIDTH)
+	while not pack(slots, cols, 2) do
+		cols = cols + 1
+	end
+	return cols, 2
+end
+
+-- the ratio UI Rework uses for its cells
+local function cell_ratio()
+	local ratio = utils_xml.screen_ratio()
+	local ratio_1610 = (4 / 3) / (16 / 10)
+	return (ratio > ratio_1610 and ratio < 1) and ratio_1610 or ratio
+end
+
+local function place(win, x, y, w, h)
+	win:SetWndPos(vector2():set(x, y))
+	win:SetWndSize(vector2():set(w, h))
+end
+
+local function set_grid_place(cc, base, cut)
+	local h = base.h - cut
+	place(cc.prof, base.x, base.y + cut, base.w, h)
+	cc.scroll:SetWndSize(vector2():set(base.scroll_w, h))
+	cc.drag_down:SetWndPos(vector2():set(0, base.drag_y - cut))
+	cc:Scroll_Reinit(true)
+end
+
+local function set_cut(gui, anchor_id, cut)
+	local strip = gui.mag_strip
+	for id, base in pairs(strip.base) do
+		local new = id == anchor_id and cut or 0
+		if base.cut ~= new then
+			base.cut = new
+			set_grid_place(gui.CC[id], base, new)
+		end
+	end
+end
+
+local function capture_base(gui)
+	local base = gui.mag_strip.base
+	for _, id in pairs(ANCHORS) do
+		local cc = gui.CC[id]
+		local pos = cc.prof:GetWndPos()
+		base[id] = { x = pos.x, y = pos.y, w = cc.prof:GetWidth(), h = cc.prof:GetHeight(),
+			scroll_w = cc.scroll:GetWidth(), drag_y = cc.drag_down:GetWndPos().y, cut = 0 }
+	end
+end
+
+local function create_strip(gui)
+	local xml = CScriptXmlInit()
+	xml:ParseFile("ui_mag_slots.xml")
+
+	-- frames first: they lie under the icons, the texts over them
+	local back = xml:InitStatic("back", gui.player_dialog)
+	local strip = { back = back, frame = {}, shadow = {}, size = {}, rounds_shadow = {}, rounds = {}, base = {}, slots = {}, on = false }
+	for i = 1, MAX_SLOTS do
+		strip.frame[i] = xml:InitStatic("frame", back)
+	end
+
+	-- a manual container reads its XML from the owner
+	local owner_xml = gui.xml
+	gui.xml = xml
+	local cc = utils_ui.UICellContainer(BAG, gui, "cont_mags", "cont_mags", gui.player_dialog, true)
+	cc.disable_callback["On_CC_Add"] = true
+	cc.disable_callback["On_CC_Remove"] = true
+	cc.disable_bar = true
+	cc.ignore_scroll = true
+	for i = 1, MAX_SLOTS do
+		cc:AddItemManual(nil, nil, i)
+	end
+	cc.ignore_scroll = false
+	cc:Scroll_Reinit(true)
+	gui.xml = owner_xml
+
+	for i = 1, MAX_SLOTS do
+		strip.shadow[i] = xml:InitTextWnd("size", cc.prof)
+		strip.size[i] = xml:InitTextWnd("size", cc.prof)
+		strip.rounds_shadow[i] = xml:InitTextWnd("rounds", cc.prof)
+		strip.rounds[i] = xml:InitTextWnd("rounds", cc.prof)
+		strip.shadow[i]:SetTextColor(CLR_SHADOW)
+		strip.rounds_shadow[i]:SetTextColor(CLR_SHADOW)
+	end
+	back:Show(false)
+	cc:Show(false)
+
+	strip.cc = cc
+	gui.CC[BAG] = cc
+	gui.bag_id[BAG] = EDDListType.iActorBag
+	gui.properties["drop"].cont[BAG] = true
+	gui.mag_strip = strip
+end
+
+
+----------------------------------------------------------------
+-- Strip content
+----------------------------------------------------------------
+local function is_on(gui)
+	return gui.mag_strip and gui.mag_strip.on
+end
+
+local function set_text(win, shadow, text, x, y, w, h, color, ratio)
+	place(shadow, x + ratio, y + 1, w, h)
+	place(win, x, y, w, h)
+	shadow:SetText(text)
+	win:SetText(text)
+	win:SetTextColor(color)
+end
+
+local function rounds_color(mag)
+	local props = z_item_icon_info.bar_list["condition_progess_bar"]
+	local capacity = SYS_GetParam(2, mag.section, "max_mag_size", 0)
+	local fill = capacity > 0 and min(mag.rounds / capacity, 1) or 0
+	return utils_xml.lerp_color(fill, props.min, props.mid, props.max)
+end
+
+local function show_slot(strip, i, slot, x, y, w, h, ratio, grid_size)
+	local cc = strip.cc
+	local ci = cc.cell[i]
+	local frame = strip.frame[i]
+	frame:InitTexture(slot.width > 1 and "ui_mag_slots_slot_wide" or "ui_mag_slots_slot")
+	place(frame, x, y, w, h)
+	place(ci.cell, x, y, w, h)
+	place(ci.hl, x, y, w, h)
+
+	local mag = slot.mag
+	local letter = slot.rank and LETTERS[slot.rank] or ""
+	set_text(strip.size[i], strip.shadow[i], letter, x + 2 * ratio, y, w, h, mag and CLR_FILLED or CLR_EMPTY, ratio)
+	if mag then
+		-- the cell takes the size of its icon from the container's grid size
+		cc.grid_size = min(grid_size, (h - ICON_PAD) / mag.icon_h, (w / ratio - ICON_PAD) / mag.icon_w)
+		cc:AddItemManual(mag.obj, nil, i)
+		set_text(strip.rounds[i], strip.rounds_shadow[i], tostring(mag.rounds), x, y, w - 2 * ratio, h - 1, rounds_color(mag), ratio)
+	end
+	frame:Show(true)
+	strip.size[i]:Show(true)
+	strip.shadow[i]:Show(true)
+	strip.rounds[i]:Show(mag ~= nil)
+	strip.rounds_shadow[i]:Show(mag ~= nil)
+end
+
+local function hide_slot(strip, i)
+	-- a manual cell answers to the cursor even when it is empty: no size, no answer
+	local ci = strip.cc.cell[i]
+	place(ci.cell, 0, 0, 0, 0)
+	place(ci.hl, 0, 0, 0, 0)
+	for _, list in ipairs({ strip.frame, strip.size, strip.shadow, strip.rounds, strip.rounds_shadow }) do
+		list[i]:Show(false)
+	end
+end
+
+local function signature(slots, anchor_id, capacity)
+	local t = { anchor_id, capacity.small, capacity.medium, capacity.large }
+	for i = 1, #slots do
+		local mag = slots[i].mag
+		if not mag then
+			break
+		end
+		t[#t + 1] = mag.id
+		t[#t + 1] = mag.section
+		t[#t + 1] = mag.rounds
+	end
+	return table.concat(t, ",")
+end
+
+local function turn_off(gui)
+	local strip = gui.mag_strip
+	strip.on = false
+	strip.signature = nil
+	strip.back:Show(false)
+	strip.cc:Reset()
+	strip.cc:Show(false)
+	set_cut(gui, nil, 0)
+end
+
+local function update_strip(gui)
+	local strip = gui.mag_strip
+	local anchor_id = enabled and ANCHORS[gui.mode]
+	if not anchor_id or not strip.base[anchor_id] then
+		if strip.on then
+			turn_off(gui)
+		end
+		return
+	end
+
+	local capacity = magazine_binder.get_loadout_size()
+	local slots = build_slots(collect_mags(), capacity)
+	local new = signature(slots, anchor_id, capacity)
+	if strip.on and strip.signature == new then
+		return
+	end
+	strip.on = true
+	strip.signature = new
+	strip.capacity = capacity
+	strip.slots = slots
+	strip.hover_bag, strip.hover_idx = nil, nil
+
+	local anchor, base = gui.CC[anchor_id], strip.base[anchor_id]
+	local grid_size, grid_line = anchor.grid_size, anchor.grid_line
+	local step = grid_size + grid_line
+	local ratio = cell_ratio()
+	local grid_w = gui.player_grid:GetWidth()
+	local grid_cols = max(floor(grid_w / (ratio * step) + 0.05), 1)
+	local cols, rows = arrange(slots, grid_cols)
+	local height = (rows == 1 and ONE_ROW_H or TWO_ROWS_H) * step
+
+	set_cut(gui, anchor_id, height)
+	place(strip.back, base.x, base.y, grid_w + 1, height)
+	local cc = strip.cc
+	place(cc.prof, base.x, base.y, grid_w + 1, height)
+	cc.scroll:SetWndSize(vector2():set(grid_w + 1, height))
+	cc.st:SetWndSize(vector2():set(grid_w + 1, height))
+
+	cc.ignore_scroll = true
+	cc:Reset()
+	cc.grid_line = grid_line
+	local col_step, row_step = grid_cols * step / cols, height / rows
+	for i = 1, MAX_SLOTS do
+		local slot = slots[i]
+		if slot then
+			show_slot(strip, i, slot, (grid_line + slot.col * col_step) * ratio, grid_line + slot.row * row_step,
+				(slot.width * col_step - grid_line) * ratio, row_step - grid_line, ratio, grid_size)
+		else
+			hide_slot(strip, i)
+		end
+	end
+	cc.grid_size = grid_size -- also the size of a dragged icon
+	cc.ignore_scroll = false
+	cc:Scroll_Reinit(true)
+	strip.back:Show(true)
+	cc:Show(true)
+end
+
+local function has_new_capacity(strip)
+	local capacity = magazine_binder.get_loadout_size()
+	for i = 1, #SIZES do
+		if capacity[SIZES[i]] ~= strip.capacity[SIZES[i]] then
+			return true
+		end
+	end
+	return false
+end
+
+-- loadout mags leave the backpack grid
+local function hide_carried(inv, by_id)
+	local result = {}
+	for _, obj in pairs(inv) do
+		local id = obj:id()
+		if not magazine_binder.is_carried_mag(id) then
+			result[by_id and id or #result + 1] = obj
+		end
+	end
+	return result
+end
+
+
+----------------------------------------------------------------
+-- Mouse
+----------------------------------------------------------------
+-- the mags mod's own action: plays its sound and refreshes the inventory
+local function toggle(gui, obj)
+	magazines.loadout_func(obj)
+	gui:On_Item_Update()
+end
+
+local function put_in(gui, obj)
+	local id = obj:id()
+	if magazine_binder.is_carried_mag(id) then
+		return
+	end
+	if not magazine_binder.room_in_pouch(id) then
+		actor_menu.set_msg(1, gts("st_mag_slots_no_room"), 4)
+		return
+	end
+	toggle(gui, obj)
+end
+
+local function take_out(gui, obj)
+	if magazine_binder.is_carried_mag(obj:id()) then
+		toggle(gui, obj)
+	end
+end
+
+-- returns true when the drop is ours; everything else goes to the inventory's own handler
+local function drag_drop(gui, bag_from, idx_from)
+	if not is_on(gui) then
+		return bag_from == BAG
+	end
+	local cc_from = gui.CC[bag_from]
+	local obj = cc_from and cc_from:GetObj(idx_from)
+	if not obj then
+		return bag_from == BAG
+	end
+	if gui.trash:IsShown() and gui.trash:IsCursorOverWindow() then
+		return false
+	end
+
+	local anchor_id = ANCHORS[gui.mode]
+	local over_strip = gui.mag_strip.cc:IsCursorOverWindow()
+	if bag_from == BAG then
+		if over_strip then
+			return true
+		end
+		local anchor = gui.CC[anchor_id]
+		if not anchor:IsCursorOverWindow() then
+			return false
+		end
+		local _, _, target = anchor:GetCell_Focused()
+		if target and IsWeapon(target) then -- the mags mod loads the weapon
+			return false
+		end
+		take_out(gui, obj)
+		return true
+	end
+
+	-- the strip covers a part of the backpack grid: worn items dropped there are taken off, as on the grid
+	if over_strip and (bag_from == "actor_equ" or bag_from == "actor_belt") and gui:Item_On_Mode("to_ruck", bag_from) then
+		gui:Action_UnEquip(obj, bag_from)
+		gui:On_Item_Update()
+		return true
+	end
+	-- rounds dropped on a mag are the mags mod's
+	if not over_strip or not magazine_binder.is_magazine(obj) then
+		return false
+	end
+	if gui:Picker_Ownership(bag_from, idx_from, obj) ~= anchor_id then
+		return false
+	end
+	put_in(gui, obj)
+	return true
+end
+
+local function double_click(gui, bag, idx)
+	if bag == BAG then
+		local obj = is_on(gui) and gui.CC[BAG]:GetObj(idx)
+		if obj then
+			take_out(gui, obj)
+		end
+		return true
+	end
+	-- loot and trade keep their own double-click: it moves the item
+	if gui.mode ~= "inventory" or not is_on(gui) then
+		return false
+	end
+	local obj = gui.CC[bag]:GetObj(idx)
+	if not obj or not magazine_binder.is_magazine(obj) or gui:Picker_Ownership(bag, idx, obj) ~= "actor_bag" then
+		return false
+	end
+	put_in(gui, obj)
+	return true
+end
+
+-- a spare mag under the cursor lights the slot it would take
+local function highlight(gui, bag, idx)
+	local strip = gui.mag_strip
+	if strip.hover_bag == bag and strip.hover_idx == idx then
+		return
+	end
+	strip.hover_bag, strip.hover_idx = bag, idx
+	if not idx or bag ~= ANCHORS[gui.mode] then
+		return
+	end
+	local obj = gui.CC[bag]:GetObj(idx)
+	if not obj or not magazine_binder.is_magazine(obj) then
+		return
+	end
+	local rank = rank_of(obj:section())
+	for i = 1, #strip.slots do
+		local slot = strip.slots[i]
+		if not slot.mag and slot.rank >= rank then
+			strip.cc.cell[i]:Highlight(true, "def")
+			return
+		end
+	end
+end
+
+
+----------------------------------------------------------------
+-- Hooks
+----------------------------------------------------------------
+local function patch_inventory()
+	local class = ui_inventory.UIInventory
+
+	local InitControls = class.InitControls
+	class.InitControls = function(self)
+		InitControls(self)
+		create_strip(self)
+	end
+
+	-- runs each time the inventory opens, before its grids are filled; UI Rework may place the grids again
+	local UpdateStyles = class.UpdateStyles
+	class.UpdateStyles = function(self)
+		set_cut(self, nil, 0)
+		UpdateStyles(self)
+		capture_base(self)
+		self.mag_strip.signature = nil
+		update_strip(self)
+	end
+
+	local UpdateSlots = class.UpdateSlots
+	class.UpdateSlots = function(self)
+		UpdateSlots(self)
+		if is_on(self) then
+			update_strip(self)
+		end
+	end
+
+	local Update = class.Update
+	class.Update = function(self)
+		Update(self)
+		if not is_on(self) then
+			return
+		end
+		if not self.found_cell then
+			self.mag_strip.hover_bag = nil
+		end
+		local now = time_global()
+		if now < next_poll and next_poll - now <= POLL_MS then
+			return
+		end
+		next_poll = now + POLL_MS
+		if has_new_capacity(self.mag_strip) then
+			self:On_Item_Update()
+		end
+	end
+
+	local ParseInventory = class.ParseInventory
+	class.ParseInventory = function(self, npc, all, id_list, ignore_kind)
+		local inv = ParseInventory(self, npc, all, id_list, ignore_kind)
+		if npc and npc:id() == AC_ID and is_on(self) then
+			return hide_carried(inv, id_list)
+		end
+		return inv
+	end
+
+	-- loadout mags are backpack items: their right-click actions are the ones of the backpack
+	local Cont_Custom = class.Cont_Custom
+	class.Cont_Custom = function(self, obj, bag, temp, i)
+		return Cont_Custom(self, obj, bag == BAG and "actor_bag" or bag, temp, i)
+	end
+
+	local On_CC_DragDrop = class.On_CC_DragDrop
+	class.On_CC_DragDrop = function(self, bag_from, idx_from)
+		if drag_drop(self, bag_from, idx_from) then
+			return
+		end
+		return On_CC_DragDrop(self, bag_from, idx_from)
+	end
+
+	local On_CC_Mouse1_DB = class.On_CC_Mouse1_DB
+	class.On_CC_Mouse1_DB = function(self, bag, idx)
+		if double_click(self, bag, idx) then
+			return
+		end
+		return On_CC_Mouse1_DB(self, bag, idx)
+	end
+
+	local On_CC_Hover = class.On_CC_Hover
+	class.On_CC_Hover = function(self, bag, idx)
+		On_CC_Hover(self, bag, idx)
+		if is_on(self) then
+			highlight(self, bag, idx)
+		end
+	end
+end
+
+-- everything we call in the other mods; an update that renames one of these turns this patch off instead of crashing
+local function find_missing()
+	local needed = {
+		{ "ui_inventory", ui_inventory, { "UIInventory", "ui_rework_support" } },
+		{ "z_item_icon_info", z_item_icon_info, { "bar_list" } },
+		{ "magazines", magazines, { "loadout_func" } },
+		{ "magazine_binder", magazine_binder, { "get_carried_mags", "get_loadout_size", "is_carried_mag", "is_magazine", "room_in_pouch" } },
+	}
+	for _, entry in ipairs(needed) do
+		local name, script, fields = entry[1], entry[2], entry[3]
+		if not script then
+			return name .. ".script"
+		end
+		for _, field in ipairs(fields) do
+			if script[field] == nil then
+				return name .. "." .. field
+			end
+		end
+	end
+	return nil
+end
+
+local function load_settings()
+	enabled = ui_patches_mcm.get("mag_slots")
+end
+
+function on_game_start()
+	local missing = find_missing()
+	if missing then
+		printf(TAG .. "off: %s not found (needs UI Rework G.A.M.M.A. Style and a Mags Redux version)", missing)
+		return
+	end
+	load_settings()
+	patch_inventory()
+	RegisterScriptCallback("on_option_change", load_settings)
+end

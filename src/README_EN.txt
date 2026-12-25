@@ -1,9 +1,10 @@
-UI Patches by Expand 0.4.0
+UI Patches by Expand 0.5.0
 
 Small interface patches. Choose them in the installer:
 
 - Wearable Slots: inventory slots for Wearable Devices. Needs UI Rework G.A.M.M.A. Style and WearableDevices 0.10.2.
   Horizontal weapon layout and third inventory style only; other styles stay as they were.
+- Mag Slots: slots for loadout magazines above the backpack grid. Needs UI Rework G.A.M.M.A. Style and a Mags Redux version.
 - No Grenade Names: no names on grenade and mine icons. Needs UI Rework Style or Item UI Improvements.
 - SVUI HD Stat Icons: sharper stat icons in tooltips. Needs UI Rework Style.
 - Camo Dot Position: the 3DSS camouflage dot no longer covers the gun name. Needs 3D Shader Scopes.

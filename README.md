@@ -1,7 +1,7 @@
 # UI Patches by Expand
 
-Small optional interface patches for S.T.A.L.K.E.R. Anomaly G.A.M.M.A.: Wearable Devices inventory slots, health use
-preview, drug tolerance display, camo dot position, grenade names, HD stat icons, context menu icons, transition fade, PDA
+Small optional interface patches for S.T.A.L.K.E.R. Anomaly G.A.M.M.A.: Wearable Devices inventory slots, loadout
+magazine slots, health use preview, drug tolerance display, camo dot position, grenade names, HD stat icons, context menu icons, transition fade, PDA
 message background.
 Test version.
 

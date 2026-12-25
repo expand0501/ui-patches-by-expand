@@ -1,4 +1,4 @@
--- UI Patches by Expand 0.4.0
+-- UI Patches by Expand 0.5.0
 -- A row of cells in the UI Rework inventory that shows and controls what the Wearable Devices mod says is worn.
 -- The cells are UI only: no engine slots, nothing is saved. Worn items stay in the backpack and are hidden from its grid.
 
@@ -383,7 +383,8 @@ local function drag_drop(gui, bag_from, idx_from)
 
 	local _, idx_to = gui.wearable_row.cc:GetCell_Focused()
 	if bag_from == BAG then
-		if not idx_to and gui.CC["actor_bag"]:IsCursorOverWindow() then
+		local mags = gui.CC["actor_mags"] -- our mag strip covers a part of the backpack grid
+		if not idx_to and (gui.CC["actor_bag"]:IsCursorOverWindow() or mags and mags:IsCursorOverWindow()) then
 			take_off(SLOTS[idx_from].id)
 		end
 		return true

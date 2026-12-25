@@ -1,6 +1,6 @@
 {
   "name": "UI Patches by Expand",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "zip": "UI_Patches_by_Expand_{version}",
   "versionFiles": [
     "src/README_EN.txt",
@@ -11,6 +11,7 @@
     "src/gamedata/configs/text/rus/ui_st_ui_patches.xml",
     "src/gamedata/scripts/ui_patches_mcm.script",
     "src/gamedata/scripts/ui_wearable_slots.script",
+    "src/gamedata/scripts/ui_mag_slots.script",
     "src/gamedata/scripts/bhs_use_preview.script",
     "src/gamedata/scripts/pharma_tolerance_display.script",
     "src/gamedata/scripts/transition_hud_fade.script",

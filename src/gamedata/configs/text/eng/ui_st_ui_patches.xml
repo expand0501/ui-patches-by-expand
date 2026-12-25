@@ -7,13 +7,22 @@
 		<text>UI Patches by Expand</text>
 	</string>
 	<string id="ui_mcm_ui_patches_credits">
-		<text>Version 0.4.0, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
+		<text>Version 0.5.0, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_wearable_slots">
 		<text>Show wearable slots</text>
 	</string>
 	<string id="ui_mcm_ui_patches_wearable_slots_desc">
 		<text>Shows a row with bracer, forearm, wrist, side and accessory slots under the weapons. Worn devices leave the backpack grid. Off: the original UI Rework layout, worn devices stay in the grid. Applies the next time you open the inventory.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_mag_slots">
+		<text>Show magazine slots</text>
+	</string>
+	<string id="ui_mcm_ui_patches_mag_slots_desc">
+		<text>Shows a slot above the backpack grid for every magazine your loadout can hold (S, M, L = size). Loadout magazines leave the grid. Off: the original layout, loadout magazines stay in the grid. Applies the next time you open the inventory.</text>
+	</string>
+	<string id="st_mag_slots_no_room">
+		<text>No free slot for this magazine</text>
 	</string>
 	<string id="ui_mcm_ui_patches_tooltip_mode">
 		<text>Tolerance lines in item description</text>

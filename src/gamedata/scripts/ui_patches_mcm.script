@@ -1,9 +1,10 @@
--- UI Patches by Expand 0.4.0: settings of all patches.
+-- UI Patches by Expand 0.5.0: settings of all patches.
 -- Always installed. The page shows only the patches the installer put in.
 
 -- the only defaults table
 DEFAULTS = {
 	wearable_slots = true,
+	mag_slots = true,
 	health_preview = true,
 	tooltip_mode = 1,       -- tolerance lines: 0 = off, 1 = only effects with tolerance, 2 = always
 	wheel_dots = true,      -- tolerance dots in the Quick Action Wheel
@@ -37,6 +38,7 @@ function on_mcm_load()
 	end
 
 	if ui_wearable_slots then check("wearable_slots") end
+	if ui_mag_slots then check("mag_slots") end
 	if bhs_use_preview then check("health_preview") end
 	if pharma_tolerance_display then
 		add({ id = "tooltip_mode", type = "list", val = 2, def = DEFAULTS.tooltip_mode, content = {

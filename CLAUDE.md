@@ -15,12 +15,16 @@ Fade (Expand, 2026-12-25).
 
 ## Decisions
 
-- **MCM** `ui_patches/`: `wearable_slots`, `health_preview`, `camo_dot`, `grenade_names`, `transition_fade` (all on), `message_bg` (on), `message_bg_strength` (10-80, step 5, default 30),
+- **MCM** `ui_patches/`: `wearable_slots`, `mag_slots`, `health_preview`, `camo_dot`, `grenade_names`, `transition_fade` (all on), `message_bg` (on), `message_bg_strength` (10-80, step 5, default 30),
   `tooltip_mode` (0/1/2, default 1), `wheel_dots` (on), `wheel_min_level` (10). Context menu icons and HD stat icons
   have no switch (textures / ltx only). Everything else **fixed**.
 - Wearable slots: UI cells only, nothing saved. Five slots: bracer, forearm (Promin), wrist, side (glowstick),
   accessory. Promin modules show as markers and tooltip lines. Forearm, side, accessory locked without a bracer.
   Only UI Rework style 3 (`_alt_bg`), horizontal; other backgrounds wait for Expand's yes. Poll 200 ms (**fixed**).
+- Mag slots: UI cells only, nothing saved; the strip covers the top rows of the player's grid (inventory, loot, trade; not
+  repair) and works with every UI Rework style. One slot per unit of loadout capacity, filled ones first; two rows
+  instead of scrolling; slot width = icon width at two cells of height. Double-click puts in only in the inventory
+  mode. **Fixed:** strip size, order, letters, poll 200 ms.
 - Camo dot: left of the gun name, above it when there is no room; equipment slots left alone.
 - Grenade names: hidden for `kind = w_explosive` items that are not `WP_*`.
 - Health preview: inventory and quick wheel; wheel check per frame while open, limbs every 250 ms (Expand's OK).
@@ -35,13 +39,15 @@ Fade (Expand, 2026-12-25).
 
 ## Tools and tests
 
-- `tools/make_background.py`, `make_layout.py` (slot art and layout), `make_icons.py`, `make_message_bg.py`, `grip_pictos.py`.
+- `tools/make_background.py`, `make_layout.py` (slot art and layout), `make_mag_slots.py` (mag strip), `make_icons.py`, `make_message_bg.py`, `grip_pictos.py`.
 - `tests/unit/`; in-game list `tests.md`.
 
 ## Related installed mods
 
 - UI Rework G.A.M.M.A. Style: `ui_inventory`, `utils_ui`, `z_item_icon_info`, layout.
 - WearableDevices: `wd_slots`, `d_bracer`, `d_promin`; unlocalizes `zzz_player_injuries` too.
+- GAMMA.Mags.Reloaded: `magazine_binder`, `magazines`, `rax_persistent_highlight`; G.A.M.M.A. Magazine Pouches overrides
+  `magazines.loadout_func`; HD_Inventory_Icons_Framework replaces `UICellItem:Set` (icon size).
 - G.A.M.M.A. Medications Balance: winning `zzz_player_injuries.script`.
 - Gameplay Pharmacokinetics; Quest Item Tooltip (same `ui_item` hooks).
 - PDA Expanded: `on_news_received` and `messages_window.xml` too (portraits, header, frames).

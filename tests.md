@@ -27,3 +27,17 @@ Setup: UI Rework, WearableDevices and this mod enabled (the old separate mods di
     space between two messages is not darker or lighter, no hard edge left or below, they fade with the text.
 20. The same with PDA Expanded's larger portraits, two-row header and "header above the text", and on Quark and the modded exes.
 21. Strength 10, 30, 80 and the switch off: the next message follows without a reload. Messages stand where they stood before.
+
+## Mag slots
+
+Setup: UI Rework, a Mags Redux version, this patch.
+
+22. Inventory: the strip sits over the top of the grid, S/M/L slots match the outfit, backpack and pouches; put on or
+    take off a pouch: the number follows. More than one row of slots: two rows, no overlap, nothing cut off.
+23. Double-click a spare mag, then its slot; the same by drag. Loadout full: message, nothing moves. Sound plays once.
+24. 2x2 drum mag: the slot is two cells wide and normal again after taking it out. Three-high mags fit their slot.
+25. Rounds on each mag match the tooltip, also after reloading and loading rounds by hand. Drop rounds on a slot and a
+    slot on a weapon: they load. Right-click a slot: the mag actions.
+26. Loot a stash and trade: strip shown, double-click there still moves spare mags, loadout mags cannot be moved or sold.
+27. Repair window, MCM switch off, small icons, another UI Rework style, other resolution: grid at its own size and place.
+28. Together with Wearable Slots. Log: no `[UIMS]` line, no Lua error.

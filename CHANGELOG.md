@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+Not tested in game yet.
+- New patch: Mag Slots. A strip above the backpack grid shows one slot per magazine your loadout can hold (S, M, L), with
+  the loaded magazines and their rounds. Loadout magazines leave the grid. Works in the inventory, loot and trade; on/off
+  switch in MCM.
+
 ## 0.4.0
 
 Not tested in game yet.

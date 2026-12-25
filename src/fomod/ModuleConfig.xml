@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
-  <moduleName>UI Patches by Expand 0.4.0</moduleName>
+  <moduleName>UI Patches by Expand 0.5.0</moduleName>
   <requiredInstallFiles>
     <file source="README_EN.txt" destination="README_EN.txt" />
     <file source="README_RU.txt" destination="README_RU.txt" />
@@ -27,6 +27,16 @@
                 <file source="gamedata\configs\ui\ui_wearable_slots_21.xml" destination="gamedata\configs\ui\ui_wearable_slots_21.xml" />
                 <file source="gamedata\configs\ui\textures_descr\ui_wearable_slots_textures.xml" destination="gamedata\configs\ui\textures_descr\ui_wearable_slots_textures.xml" />
                 <file source="gamedata\textures\ui\ui_wearable_slots.dds" destination="gamedata\textures\ui\ui_wearable_slots.dds" />
+              </files>
+              <typeDescriptor><type name="Optional" /></typeDescriptor>
+            </plugin>
+            <plugin name="Mag Slots">
+              <description>Inventory slots for loadout magazines. Requires UI Rework G.A.M.M.A. Style and a Mags Redux version.&#10;&#10;Слоты для магазинов разгрузки в инвентаре. Требуется UI Rework G.A.M.M.A. Style и одна из версий Mags Redux.</description>
+              <files>
+                <file source="gamedata\scripts\ui_mag_slots.script" destination="gamedata\scripts\ui_mag_slots.script" />
+                <file source="gamedata\configs\ui\ui_mag_slots.xml" destination="gamedata\configs\ui\ui_mag_slots.xml" />
+                <file source="gamedata\configs\ui\textures_descr\ui_mag_slots_textures.xml" destination="gamedata\configs\ui\textures_descr\ui_mag_slots_textures.xml" />
+                <file source="gamedata\textures\ui\ui_mag_slots.dds" destination="gamedata\textures\ui\ui_mag_slots.dds" />
               </files>
               <typeDescriptor><type name="Optional" /></typeDescriptor>
             </plugin>
