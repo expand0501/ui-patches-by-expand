@@ -7,7 +7,7 @@
 		<text>UI Patches by Expand</text>
 	</string>
 	<string id="ui_mcm_ui_patches_credits">
-		<text>Версия 0.3.0, автор Expand. Небольшие правки интерфейса. Здесь показаны только правки, выбранные в установщике.</text>
+		<text>Версия 0.4.0, автор Expand. Небольшие правки интерфейса. Здесь показаны только правки, выбранные в установщике.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_wearable_slots">
 		<text>Показывать слоты устройств</text>
@@ -56,6 +56,18 @@
 	</string>
 	<string id="ui_mcm_ui_patches_transition_fade_desc">
 		<text>Экран и интерфейс плавно темнеют во время перехода, вместо интерфейса на застывшем кадре.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_message_bg">
+		<text>Тёмный фон под сообщениями КПК</text>
+	</string>
+	<string id="ui_mcm_ui_patches_message_bg_desc">
+		<text>Мягкая тёмная подложка под каждым сообщением КПК на экране: текст легче читать на светлом фоне. Действует на новые сообщения.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_message_bg_strength">
+		<text>Плотность фона сообщений КПК, %</text>
+	</string>
+	<string id="ui_mcm_ui_patches_message_bg_strength_desc">
+		<text>Насколько тёмная подложка. 30 — как у индикатора здоровья в UI Rework (Alternative BHS Style), больше — темнее. Действует на новые сообщения.</text>
 	</string>
 	<string id="ui_mcm_lst_ptd_tt_off">
 		<text>Выкл</text>

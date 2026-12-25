@@ -15,7 +15,7 @@ Fade (Expand, 2026-12-25).
 
 ## Decisions
 
-- **MCM** `ui_patches/`: `wearable_slots`, `health_preview`, `camo_dot`, `grenade_names`, `transition_fade` (all on),
+- **MCM** `ui_patches/`: `wearable_slots`, `health_preview`, `camo_dot`, `grenade_names`, `transition_fade` (all on), `message_bg` (on), `message_bg_strength` (10-80, step 5, default 30),
   `tooltip_mode` (0/1/2, default 1), `wheel_dots` (on), `wheel_min_level` (10). Context menu icons and HD stat icons
   have no switch (textures / ltx only). Everything else **fixed**.
 - Wearable slots: UI cells only, nothing saved. Five slots: bracer, forearm (Promin), wrist, side (glowstick),
@@ -28,11 +28,14 @@ Fade (Expand, 2026-12-25).
 - Tolerance: data from `item_effect_stacking.tolerance_dump()` only. Other icon packs register pictograms with the
   item key `ptd_pictos`.
 - Fade: `on_before_level_changing` only; out 1 s, in from 3.5 s for 1 s.
+- PDA message background: `modxml_uip_message_bg.script`, event only. One texture per strength, because the engine's fade
+  overwrites the alpha. First handler of `on_news_received` adds the panel, the last one sizes it (order = registration
+  order; keep the file name early in the alphabet). Known limit: PDA Expanded's place name row is not measured.
 - Menu icons: DLTX patch of CMO `menu.ltx`; pictures from `tools/make_icons.py`, new ones at the end of `NAMES`.
 
 ## Tools and tests
 
-- `tools/make_background.py`, `make_layout.py` (slot art and layout), `make_icons.py`, `grip_pictos.py`.
+- `tools/make_background.py`, `make_layout.py` (slot art and layout), `make_icons.py`, `make_message_bg.py`, `grip_pictos.py`.
 - `tests/unit/`; in-game list `tests.md`.
 
 ## Related installed mods
@@ -41,6 +44,7 @@ Fade (Expand, 2026-12-25).
 - WearableDevices: `wd_slots`, `d_bracer`, `d_promin`; unlocalizes `zzz_player_injuries` too.
 - G.A.M.M.A. Medications Balance: winning `zzz_player_injuries.script`.
 - Gameplay Pharmacokinetics; Quest Item Tooltip (same `ui_item` hooks).
+- PDA Expanded: `on_news_received` and `messages_window.xml` too (portraits, header, frames).
 - context-menu-overhaul-1.4.2; 3D Shader Scopes (`z_3dss_gamma_camo_system`).
 
 ## Open items

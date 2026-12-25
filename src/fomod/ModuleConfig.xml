@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
-  <moduleName>UI Patches by Expand 0.3.0</moduleName>
+  <moduleName>UI Patches by Expand 0.4.0</moduleName>
   <requiredInstallFiles>
     <file source="README_EN.txt" destination="README_EN.txt" />
     <file source="README_RU.txt" destination="README_RU.txt" />
@@ -87,6 +87,16 @@
         </group>
         <group name="No requirements / Без требований" type="SelectAny">
           <plugins order="Explicit">
+            <plugin name="PDA Message Background">
+              <description>Dark background behind PDA messages on the HUD.&#10;&#10;Тёмный фон под сообщениями КПК на экране.</description>
+              <files>
+                <file source="gamedata\scripts\modxml_uip_message_bg.script" destination="gamedata\scripts\modxml_uip_message_bg.script" />
+                <file source="gamedata\configs\ui\uip_message_bg.xml" destination="gamedata\configs\ui\uip_message_bg.xml" />
+                <file source="gamedata\configs\ui\textures_descr\uip_message_bg.xml" destination="gamedata\configs\ui\textures_descr\uip_message_bg.xml" />
+                <file source="gamedata\textures\ui\uip_message_bg.dds" destination="gamedata\textures\ui\uip_message_bg.dds" />
+              </files>
+              <typeDescriptor><type name="Optional" /></typeDescriptor>
+            </plugin>
             <plugin name="Transition HUD Fade">
               <description>Fades to black on level changes.&#10;&#10;Затемняет экран при переходах.</description>
               <files>

@@ -7,7 +7,7 @@
 		<text>UI Patches by Expand</text>
 	</string>
 	<string id="ui_mcm_ui_patches_credits">
-		<text>Version 0.3.0, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
+		<text>Version 0.4.0, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_wearable_slots">
 		<text>Show wearable slots</text>
@@ -56,6 +56,18 @@
 	</string>
 	<string id="ui_mcm_ui_patches_transition_fade_desc">
 		<text>The screen and HUD fade to black while you travel, instead of the HUD staying on a frozen frame.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_message_bg">
+		<text>Dark background behind PDA messages</text>
+	</string>
+	<string id="ui_mcm_ui_patches_message_bg_desc">
+		<text>Puts a soft dark panel behind every PDA message on the HUD, so the text stays readable on a bright background. Applies to new messages.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_message_bg_strength">
+		<text>PDA message background strength, %</text>
+	</string>
+	<string id="ui_mcm_ui_patches_message_bg_strength_desc">
+		<text>How dark the panel is. 30 matches the health display of UI Rework (Alternative BHS Style), higher values are darker. Applies to new messages.</text>
 	</string>
 	<string id="ui_mcm_lst_ptd_tt_off">
 		<text>Off</text>

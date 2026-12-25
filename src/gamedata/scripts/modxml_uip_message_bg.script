@@ -1,0 +1,119 @@
+-- UI Patches by Expand 0.4.0: dark background behind PDA messages
+-- One soft-edged panel per message, made when the message arrives. It is a direct child of the message, so the engine
+-- fades it together with the text.
+-- This file must run its on_game_start before other mods that add pictures to messages (they are drawn in the order they
+-- were added): the name starts with "modxml", which also lets it change messages_window.xml.
+
+local EDGE_PX = 14		-- soft edge of the texture in screen pixels (tools/make_message_bg.py)
+local MARGIN = 3		-- half of the gap between two messages, UI units
+-- The list cuts off what sticks out of it: extra space for the soft edge, UI units
+local ROOM = 12			-- left of the messages
+local FOOT = 5			-- below: the list always ends at its last message, so every message gets higher by this and the
+				-- gap between messages smaller by the same. shortcut: under 1080 lines the edge is cut slightly
+local STRENGTH_MIN, STRENGTH_MAX, STRENGTH_STEP = 10, 80, 5	-- one texture per step
+
+local LIST_FILES = {
+	[ [[ui\messages_window.xml]] ]    = true,
+	[ [[ui\messages_window_16.xml]] ] = true,
+	[ [[ui\messages_window_21.xml]] ] = true,
+}
+
+local xml
+local enabled, node
+local panel		-- of the message that is arriving now, only between the two handlers
+
+local function load_settings()
+	enabled = ui_patches_mcm.get("message_bg")
+	local step = math.floor(ui_patches_mcm.get("message_bg_strength") / STRENGTH_STEP + 0.5) * STRENGTH_STEP
+	node = "strength_" .. math.max(STRENGTH_MIN, math.min(STRENGTH_MAX, step))
+end
+
+-- First handler: adds the panel and moves the game's own icon and texts above it.
+local function add_panel(message, time_text, caption_text, msg_text, icon)
+	panel = nil
+	if not (enabled and message and time_text and caption_text and msg_text and icon) then return end
+	if not xml then
+		xml = CScriptXmlInit()
+		xml:ParseFile("uip_message_bg.xml")
+	end
+	panel = xml:InitFrame(node, message)
+	panel:Show(false)
+	-- these four belong to the engine: AttachChild of the modded exes would hand them to Lua's adopt, Quark has only AttachChild
+	local attach = message.AttachChildKeepOwner or message.AttachChild
+	for _, wnd in ipairs({ icon, time_text, caption_text, msg_text }) do
+		message:DetachChild(wnd)
+		attach(message, wnd)
+	end
+end
+
+-- Right edge of a text's longest line; a line that wraps fills the whole width of its window.
+local function text_right(wnd, probe)
+	local text, width = wnd:GetText() or "", 0
+	probe:SetFont(wnd:GetFont())
+	text = text:gsub("%%[cC]%[[^%]]*%]", ""):gsub("\\n", "\n")
+	for line in text:gmatch("[^\n]+") do
+		probe:SetText(line)
+		probe:AdjustWidthToText()
+		width = math.max(width, probe:GetWidth())
+	end
+	return wnd:GetWndPos().x + math.min(width, wnd:GetWidth())
+end
+
+-- Last handler: other mods have moved and resized the message by now.
+local function fit_panel(message, time_text, caption_text, msg_text, icon)
+	local wnd = panel
+	panel = nil
+	if not message then return end
+	local height = message:GetHeight()
+	message:SetWndSize(vector2():set(message:GetWidth(), height + FOOT))	-- also without a panel: the gap is smaller for all
+	if not wnd then return end
+	local probe = CUITextWnd()
+	local caption_right = text_right(caption_text, probe)
+	if not caption_text:IsShown() then
+		-- PDA Expanded draws the hidden caption again as a second row, after a faction patch about 1.5 text heights wide
+		-- shortcut: its first row (place name) can't be measured, a place longer than name and message sticks out
+		caption_right = caption_right + 1.5 * caption_text:GetHeight()
+	end
+	local right = math.max(icon:GetWndPos().x + icon:GetWidth(), text_right(time_text, probe), caption_right,
+		text_right(msg_text, probe))
+
+	local dev = device()
+	local pad_x = MARGIN + EDGE_PX / 2 * 1024 / dev.width
+	local pad_y = MARGIN + EDGE_PX / 2 * 768 / dev.height
+	local pad_bottom = pad_y - MARGIN	-- the message's height already includes a margin of 3
+	wnd:SetWndPos(vector2():set(-pad_x, -pad_y))
+	wnd:SetWndSize(vector2():set(right + 2 * pad_x, height + pad_y + pad_bottom))
+	wnd:Show(true)
+end
+
+function on_game_start()
+	RegisterScriptCallback("on_option_change", load_settings)
+	RegisterScriptCallback("on_news_received", add_panel)
+	-- handlers run in the order they were registered
+	RegisterScriptCallback("actor_on_first_update", function()
+		load_settings()
+		RegisterScriptCallback("on_news_received", fit_panel)
+	end)
+end
+
+-- The messages stay where they are; only the list around them grows.
+function on_xml_read()
+	RegisterScriptCallback("on_xml_read", function(xml_file_name, xml_obj)
+		if not LIST_FILES[xml_file_name] then return end
+		local res = xml_obj:query("sp_log_list")
+		local el = res and res[1]
+		local a = el and xml_obj:getElementAttr(el)
+		local x, w, h = tonumber(a and a.x), tonumber(a and a.width), tonumber(a and a.height)
+		if not (x and w and h and tonumber(a.inverse_dir) == 1) then
+			printf("! [UIP] sp_log_list of %s has changed, message background may be cut off", xml_file_name)
+			return
+		end
+		xml_obj:setElementAttr(el, {
+			x = x - ROOM,
+			width = w + ROOM,
+			right_ident = (tonumber(a.right_ident) or 0) + ROOM,	-- the engine uses it as the left indent
+			height = h + FOOT,
+			vert_interval = (tonumber(a.vert_interval) or 0) - FOOT,
+		})
+	end)
+end

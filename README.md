@@ -1,7 +1,8 @@
 # UI Patches by Expand
 
 Small optional interface patches for S.T.A.L.K.E.R. Anomaly G.A.M.M.A.: Wearable Devices inventory slots, health use
-preview, drug tolerance display, camo dot position, grenade names, HD stat icons, context menu icons, transition fade.
+preview, drug tolerance display, camo dot position, grenade names, HD stat icons, context menu icons, transition fade, PDA
+message background.
 Test version.
 
 Pick the patches in the installer; each needs its own target mod. Settings are in MCM. It can be added or removed

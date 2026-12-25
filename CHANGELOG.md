@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+Not tested in game yet.
+- New patch: PDA Message Background. A soft dark panel behind every PDA message on the HUD, with an on/off switch and
+  a strength slider in MCM (10-80 %, default 30 %, the look of UI Rework's "Alternative BHS Style").
+
 ## 0.3.0
 
 Not tested in game yet.

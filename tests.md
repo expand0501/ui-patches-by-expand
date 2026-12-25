@@ -23,3 +23,7 @@ Setup: UI Rework, WearableDevices and this mod enabled (the old separate mods di
 16. Level change: screen fades to black and back; switched off: as before.
 17. Tolerance lines and wheel dots after using a medicine twice; with the worn Promin's tooltip too.
 18. Context menu: entries of installed mods have icons.
+19. PDA message background: one short and one long message at once. Panels cover icon and text, text is not dimmed, the
+    space between two messages is not darker or lighter, no hard edge left or below, they fade with the text.
+20. The same with PDA Expanded's larger portraits, two-row header and "header above the text", and on Quark and the modded exes.
+21. Strength 10, 30, 80 and the switch off: the next message follows without a reload. Messages stand where they stood before.

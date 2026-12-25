@@ -1,6 +1,6 @@
 {
   "name": "UI Patches by Expand",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "zip": "UI_Patches_by_Expand_{version}",
   "versionFiles": [
     "src/README_EN.txt",
@@ -14,6 +14,7 @@
     "src/gamedata/scripts/bhs_use_preview.script",
     "src/gamedata/scripts/pharma_tolerance_display.script",
     "src/gamedata/scripts/transition_hud_fade.script",
+    "src/gamedata/scripts/modxml_uip_message_bg.script",
     "src/gamedata/scripts/zzz_xp_camo_icon_pos.script",
     "src/gamedata/scripts/zzz_xp_no_grenade_names.script"
   ]
