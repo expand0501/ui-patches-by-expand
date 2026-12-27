@@ -71,7 +71,7 @@ local function setup(o)
 	class.Cont_Custom = function(_, _, bag) return bag == "actor_bag" end
 	class.On_Item_Update = function() w.refreshed = (w.refreshed or 0) + 1 end
 	class.DB_Custom = function() return false end
-	class.Picker_Ownership = function(_, bag, idx) return bag, idx end
+	class.Picker_Ownership = function(_, bag, idx) if bag == "picker" then return w.picker_of, 1 end return bag, idx end
 	class.IsShown = function() return true end
 
 	local settings = { use_alt_inv = o.style or 3, use_inv_vert = o.vert or false, use_alt_blockers = 1, slot_colors = true }
@@ -412,6 +412,7 @@ T.test("hover: the slot area doesn't clear a hovered wearable cell; matching cel
 	w.gui.CC.actor_bag.objs[1] = w.add(5, "wd_vektor")
 	w.gui:On_CC_Hover("actor_bag", 1) w.gui:On_CC_Hover("actor_bag", 1)
 	T.eq(w.row.cell[3].lit, 1)
+	T.eq(w.gui.highlight_set, true) -- else SortingPlus never puts it out
 end)
 
 T.test("hover: the matching cell lights up again after the cursor left the grid", function()
@@ -520,6 +521,18 @@ T.test("the arrows of Artefacts Belt Scroller move with the belt and back", func
 		open()
 		T.eq(w.gui.scroll_next.pos.y, 500)
 	end
+end)
+
+T.test("double click in the picker of a stack: like in the grid it belongs to", function()
+	local w = setup()
+	w.gui.CC.picker = container("picker")
+	w.gui.CC.picker.objs[2] = w.add(5, "wd_vektor")
+	w.picker_of = "npc_bag"
+	w.gui:On_CC_Mouse1_DB("picker", 2)
+	T.eq(w.worn.wrist, nil) T.eq(w.base.On_CC_Mouse1_DB, 1)
+	w.picker_of = "actor_bag"
+	w.gui:On_CC_Mouse1_DB("picker", 2)
+	T.eq(w.worn.wrist:id(), 5) T.eq(w.base.On_CC_Mouse1_DB, 1)
 end)
 
 return T.run()

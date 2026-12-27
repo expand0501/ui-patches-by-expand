@@ -1,6 +1,6 @@
 local T = require("harness")
 
-local function setup(pharma, pictos)
+local function setup(pharma, pictos, level, share)
 	local w = { cb = {}, asked = 0, log = {}, dots = {}, wheel = { UpdateItemCell = function() end } }
 	w.ui_item = {
 		item_description = function() return "text" end,
@@ -19,8 +19,8 @@ local function setup(pharma, pictos)
 		system_ini = function() return ini end,
 		game = { translate_string = function(key) return key end },
 		printf = function(...) w.log[#w.log + 1] = string.format(...) end,
-		ui_patches_mcm = { get = function(key) return ({ tooltip_mode = 1, wheel_dots = true, wheel_min_level = 10 })[key] end },
-		ui_patches_tolerance = { refresh = function() return true end, get_share = function() return 0.55 end },
+		ui_patches_mcm = { get = function(key) return ({ tooltip_mode = 1, wheel_dots = true, wheel_min_level = level or 10 })[key] end },
+		ui_patches_tolerance = { refresh = function() return true end, get_share = function() return share or 0.55 end },
 		ui_mcm = { get = function() w.asked = w.asked + 1 end },
 		utils_xml = { get_color = function() return "" end, screen_ratio = function() return 1 end },
 		CreateTimeEvent = function(_, _, _, f) w.event = f end,
@@ -85,6 +85,16 @@ T.test("wheel dots: under the pictogram of the effect, else in a row under the c
 	T.eq(dot_of(nil).x, 84) T.eq(dot_of(nil).y, 100.5)                      -- GRIP medkit: red cross at 85.5
 	T.eq(dot_of("ui_grip, c20 h40 h60").x, 38.5)                            -- the white plus wins, the first of two
 	T.eq(dot_of("ui_grip, t20").y, 101) T.eq(dot_of("ui_grip, t20").x, 48.5) -- no pictogram for it
+end)
+
+T.test("wheel dots: a dot at full tolerance with every level, also with the 100 older versions allowed", function()
+	for _, level in ipairs({ 0, 99, 100 }) do
+		local w = setup(true, nil, level, 0.1)
+		w.cb.actor_on_first_update()
+		local cell = { GetWidth = function() return 100 end, GetHeight = function() return 100 end, AttachChild = function() end }
+		w.wheel.UpdateItemCell({ section = "medkit", GetCellItem = function() return { cell = cell } end })
+		T.eq(w.dots[1].shown, true, level)
+	end
 end)
 
 return T.run()

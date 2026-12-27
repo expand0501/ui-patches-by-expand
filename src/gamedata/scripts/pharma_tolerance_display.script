@@ -1,4 +1,4 @@
--- UI Patches by Expand 0.8.0: Pharmacokinetics tolerance display
+-- UI Patches by Expand 0.8.1: Pharmacokinetics tolerance display
 -- Patch for "Gameplay Pharmacokinetics" (ayaneo, scripts item_effect_stacking*):
 --   1. item tooltip + item description: one line per boost effect of the item with how much of its nominal
 --      duration a new dose gets right now (the mod's own "new dose" percentage) and the tolerance value T.
@@ -34,6 +34,7 @@ local function load_settings()
 	for i = 1, #SETTINGS do
 		cfg[SETTINGS[i]] = ui_patches_mcm.get(SETTINGS[i])
 	end
+	cfg.wheel_min_level = math.min(cfg.wheel_min_level, 99) -- up to 0.8.0 the option went to 100, where no dot can appear
 end
 
 local sys_ini = system_ini()

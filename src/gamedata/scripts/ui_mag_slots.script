@@ -1,4 +1,4 @@
--- UI Patches by Expand 0.8.0
+-- UI Patches by Expand 0.8.1
 -- A strip of slots on top of the backpack grid for the mags in the loadout of the mags mod.
 -- Works in UI Rework G.A.M.M.A. Style and in the default inventory (plain Anomaly and GAMMA).
 -- The slots are UI only: no engine slots, nothing is saved. Loadout mags stay in the backpack and leave its grid.
@@ -346,8 +346,9 @@ local function show_slot(strip, i, slot, x, y, w, h, ratio, grid_size)
 	local letter = slot.rank and LETTERS[slot.rank] or ""
 	set_text(strip.size[i], strip.shadow[i], letter, x + 2 * ratio, y, w, h, mag and CLR_FILLED or CLR_EMPTY, ratio)
 	if mag then
-		-- the cell takes the size of its icon from the container's grid size
+		-- the icon size; a cell copies the container's only when it is made, Item UI Improvements reads the container's
 		cc.grid_size = min(grid_size, (h - ICON_PAD) / mag.icon_h, (w / ratio - ICON_PAD) / mag.icon_w)
+		ci.grid_size = cc.grid_size
 		cc:AddItemManual(mag.obj, nil, i)
 		set_text(strip.rounds[i], strip.rounds_shadow[i], tostring(mag.rounds), x, y + h - ROUNDS_H, w - 2 * ratio, ROUNDS_H, rounds_color(mag), ratio)
 	end
@@ -403,7 +404,11 @@ local function update_strip(gui)
 	end
 
 	local capacity = magazine_binder.get_loadout_size()
-	local slots = build_slots(collect_mags(), capacity)
+	local mags = collect_mags()
+	for i = 1, #mags do -- back in, also by hand: taken out by hand it stays out
+		thrown_out[mags[i].id] = nil
+	end
+	local slots = build_slots(mags, capacity)
 	local new = signature(slots, anchor_id, capacity)
 	if strip.on and strip.signature == new then
 		return
@@ -594,6 +599,7 @@ local function highlight(gui, bag, idx)
 		local slot = strip.slots[i]
 		if not slot.mag and slot.rank >= rank then
 			strip.cc.cell[i]:Highlight(true, "def")
+			gui.highlight_set = true -- without it SortingPlus skips the next UnHighlight_All
 			return
 		end
 	end
@@ -675,11 +681,11 @@ local function patch_inventory()
 		return On_CC_DragDrop(self, bag_from, idx_from)
 	end
 
-	-- Shift+click unloads a mag: the mags mod does it for the grids it knows only
+	-- Shift+click unloads a mag: the mags mod does it for the grids it knows only, and never in a trade
 	local On_CC_Mouse1 = class.On_CC_Mouse1
 	class.On_CC_Mouse1 = function(self, bag, idx)
 		On_CC_Mouse1(self, bag, idx)
-		if bag ~= BAG or not magazines_keybinds or not is_on(self) then
+		if bag ~= BAG or self.mode == "trade" or not magazines_keybinds or not is_on(self) then
 			return
 		end
 		if key_state(DIK_keys.DIK_LSHIFT) == 0 and key_state(DIK_keys.DIK_RSHIFT) == 0 then
@@ -738,6 +744,9 @@ end
 
 local function load_settings()
 	enabled = ui_patches_mcm.get("mag_slots")
+	if not enabled then
+		thrown_out = {}
+	end
 end
 
 function on_game_start()
@@ -747,6 +756,7 @@ function on_game_start()
 		printf(TAG .. "off: %s not found (needs a Mags Redux version)", missing)
 		return
 	end
+	thrown_out = {} -- with -keep_lua the ids are from another save
 	load_settings()
 	-- the mark is on the game's script: with -keep_lua both survive a load, and a second patch would do everything twice
 	if not ui_inventory.uip_patched_mag_slots then

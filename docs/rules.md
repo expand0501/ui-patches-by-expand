@@ -1,0 +1,8 @@
+# Rules: what must always be true
+
+From the review of 2026-12-28, kept since 0.8.1. Numbers: `reviews/2026-12-28-full-review-0.8.0.md`.
+
+- A cell we light outside its own container goes out on the next hover change, with SortingPlus too | `light_cell`, `highlight` in `ui_mag_slots` (`gui.highlight_set`) | 1
+- After changing a container's `grid_size`, its existing cells get it before they are filled | `show_slot` | 2
+- The health preview follows the item under the cursor, not the inventory's focus events | `check_hover` | 3
+- `thrown_out` holds only mags that are out since the last suit change; a mag seen in the loadout leaves it | `update_strip`, `load_settings`, `on_game_start` | 6

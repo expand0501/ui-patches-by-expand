@@ -14,7 +14,7 @@ local function setup(share, stacking)
 	local w = { cb = {}, now = 1000, share = share or 1, inventory = {} }
 	local function register(n, f) w.cb[n] = f end
 	w.bhs = { progress_health = new_bar(), preview = { health = {}, bonus = {} }, health = {}, timedhp = {}, maxhp = {} }
-	local items = { medkit = { eat_health = 0.1, boost_health_restore = 0.001, boost_time = 10 }, vodka = {} }
+	local items = { medkit = { eat_health = 0.1, boost_health_restore = 0.001, boost_time = 10 }, bandage = { eat_health = 0.05 }, vodka = {} }
 	local tolerance = T.load_script("ui_patches_tolerance", {
 		time_global = function() return w.now end, printf = function(...) w.log = string.format(...) end,
 		item_effect_stacking = share and { tolerance_dump = function()
@@ -24,7 +24,7 @@ local function setup(share, stacking)
 	})
 	local env = T.load_script("bhs_use_preview", {
 		ui_inventory = w.inventory, zzz_player_injuries = w.bhs, ui_patches_tolerance = tolerance, RegisterScriptCallback = register,
-		ui_patches_mcm = { get = function() return true end },
+		ui_patches_mcm = { get = function() return w.enabled ~= false end },
 		item_effect_stacking = share and {} or false,
 		ui_mcm = { get = function(path) w.asked = true if path == "item_effect_stacking/enabled" then return stacking end end },
 		ini_sys = { r_float_ex = function(_, s, k) return items[s][k] end },
@@ -59,7 +59,7 @@ T.test("no lost focus from the inventory: the preview stops off the item and com
 	local other = { id = function() return 8 end, section = function() return "vodka" end }
 	local cells = { actor_bag = { [3] = w.item }, actor_mags = { [3] = other } }
 	for _, cc in pairs(cells) do cc.GetObj = function(self, i) return self[i] end end
-	w.inventory.GUI = { found_cell = true, hover = { bag = "actor_bag", idx = 3 }, CC = cells, IsShown = function() return true end }
+	w.inventory.GUI = { found_cell = true, hover = { bag = "actor_bag", idx = 3 }, CC = cells, IsShown = function() return w.shown ~= false end }
 	local function shows(pos)
 		w.now = w.now + 250
 		w.cb.actor_on_update()
@@ -76,7 +76,28 @@ T.test("no lost focus from the inventory: the preview stops off the item and com
 	shows(50)
 	w.inventory.GUI.hover.bag = "actor_bag"
 	shows(70)
-	w.cb.actor_on_item_use() -- used: the real health from now on
+	cells.actor_mags[3] = { id = function() return 9 end, section = function() return "bandage" end }
+	w.inventory.GUI.hover.bag = "actor_mags" -- the inventory reports nothing: same cell number
+	shows(55)
+	w.inventory.GUI.hover.bag = "actor_bag"
+	shows(70)
+	w.cb.actor_on_item_use() -- used: the real health at once
+	w.hud_update(0.5)
+	near(bar.pos, 50)
+	cells.actor_bag[3] = { id = function() return 10 end, section = w.item.section } -- the next one of the stack
+	shows(70)
+	bar.dead = true -- BHS rebuilt its display
+	bar = new_bar()
+	w.bhs.progress_health = bar
+	shows(70)
+	w.enabled = false
+	w.cb.on_option_change()
+	shows(50)
+	w.enabled = true
+	w.cb.on_option_change()
+	shows(70)
+	w.shown = false -- closed: ActorMenu_on_mode_changed ends the preview, nothing brings it back
+	w.cb.ActorMenu_on_mode_changed()
 	shows(50)
 end)
 

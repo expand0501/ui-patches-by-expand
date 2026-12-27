@@ -1,4 +1,4 @@
--- UI Patches by Expand 0.8.0: settings of all patches, and what several of them share.
+-- UI Patches by Expand 0.8.1: settings of all patches, and what several of them share.
 -- Always installed. The page shows only the patches the installer put in.
 
 -- the only defaults table
@@ -68,7 +68,7 @@ function on_mcm_load()
 			{ 2, "ptd_tt_always" },
 		} })
 		check("wheel_dots")
-		add({ id = "wheel_min_level", type = "track", val = 2, def = DEFAULTS.wheel_min_level, min = 0, max = 100, step = 1, prec = 0 })
+		add({ id = "wheel_min_level", type = "track", val = 2, def = DEFAULTS.wheel_min_level, min = 0, max = 99, step = 1, prec = 0 })
 	end
 	if zzz_xp_camo_icon_pos then check("camo_dot") end
 	if zzz_xp_no_grenade_names then check("grenade_names") end

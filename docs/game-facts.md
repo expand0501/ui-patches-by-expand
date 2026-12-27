@@ -1,0 +1,14 @@
+# Checked facts about game code
+
+fact | source | mirror | date
+
+- With SortingPlus, `UnHighlight_All` does nothing unless `UIInventory:Highlight` ran | `zzz_rax_sortingplus_mcm.script:655-668` | gamma-main, dev2 | 2026-12-28
+- Item focus events depend on the cell number only, not on the container | `ui_inventory.script:3176-3189` | anomaly-1.5.3 | 2026-12-28
+- `UICellItem` copies `grid_size` only in `__init` | `utils_ui.script:506` | anomaly-1.5.3 | 2026-12-28
+- Double-click and drag both send ruck(old), then slot(new) | `script_game_object_inventory_owner.cpp:476-500` | xray-monolith-baseline | 2026-12-28
+- Taking a suit off empties the belt into the backpack | `ui_inventory.script:2919` | anomaly-1.5.3 | 2026-12-28
+- Cells filled by hand take the condition bar's place from the XML | `utils_ui.script:717-745` | anomaly-1.5.3 | 2026-12-28
+- `ChangeLevel` sends `on_before_level_changing` only with `anim` | `_g.script:427-435` | anomaly-1.5.3 | 2026-12-28
+- Callbacks run in the order they were registered | `axr_main.script:609-622` | xray-monolith-baseline | 2026-12-28
+- `-keep_lua` skips the restart of the script engine | `alife_simulator.cpp:30` | xray-monolith-baseline | 2026-12-28
+- The item picker opens only for stacks of weapons, outfits, headgear, ammo or items with `use_condition` (of the wearables: the Promin) | `ui_inventory.script:1931-1936` | anomaly-1.5.3 | 2026-12-28

@@ -1,4 +1,4 @@
--- UI Patches by Expand 0.8.0
+-- UI Patches by Expand 0.8.1
 -- A row of cells in the inventory that shows and controls what the Wearable Devices mod says is worn.
 -- Two layouts: UI Rework G.A.M.M.A. Style and the default inventory (plain Anomaly and GAMMA).
 -- The cells are UI only: no engine slots, nothing is saved. Worn items stay in the backpack and are hidden from its grid.
@@ -596,12 +596,14 @@ local function double_click(gui, bag, idx)
 		end
 		return true
 	end
-	if bag ~= "actor_bag" or gui.mode ~= "inventory" or not is_row_on(gui) then
+	if gui.mode ~= "inventory" or not is_row_on(gui) then
 		return false
 	end
 	local obj = gui.CC[bag]:GetObj(idx)
-	local section = obj and obj:section()
-	local slot_id = section and slot_of(section)
+	if not obj or gui:Picker_Ownership(bag, idx, obj) ~= "actor_bag" then
+		return false
+	end
+	local slot_id = slot_of(obj:section())
 	-- also the glowstick: its game slot (detector) is still reached by drag
 	if not slot_id then
 		return false
@@ -613,6 +615,7 @@ end
 local function light_cell(gui, idx)
 	local ci = gui.CC[BAG].cell[idx]
 	ci:Highlight(true, "def", true)
+	gui.highlight_set = true -- without it SortingPlus skips the next UnHighlight_All
 	if not rework then
 		return
 	end

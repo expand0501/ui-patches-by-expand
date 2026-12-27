@@ -25,7 +25,7 @@ Fade (Expand, 2026-12-25).
   quick slots 28 and belt 10 lower. Our picture covers the panel's slots only; the stats part stays the game's. A mod that
   moves the slots turns the wearable row off (`has_game_layout`).
 - **MCM** `ui_patches/`: `wearable_slots`, `mag_slots`, `health_preview`, `camo_dot`, `grenade_names`, `transition_fade` (all on), `message_bg` (on), `message_bg_align` (on), `message_bg_strength` (10-80, step 5, default 30),
-  `tooltip_mode` (0/1/2, default 1), `wheel_dots` (on), `wheel_min_level` (10). Context menu icons and HD stat icons
+  `tooltip_mode` (0/1/2, default 1), `wheel_dots` (on), `wheel_min_level` (0-99, default 10). Context menu icons and HD stat icons
   have no switch (textures / ltx only). Everything else **fixed**.
 - Wearable slots: UI cells only, nothing saved. Five slots: bracer, forearm (Promin), wrist, side (glowstick),
   patch (label only; text id and layout name stay `accessory`). Promin modules show as markers and tooltip lines. Forearm, side, patch locked without a bracer.
@@ -77,13 +77,16 @@ Fade (Expand, 2026-12-25).
 
 ## Open items
 
+- Full review of 0.8.0 (2026-12-28): findings 1-7 fixed in 0.8.1; 8-12 are known limits:
+  `docs/reviews/2026-12-28-full-review-0.8.0.md`. Not in game: 2, 4, 6, 7.
+- Belt mag carriers go to the backpack on a suit change and their mags stay out: kept as is unless Expand decides otherwise.
 - Only the PDA message background is tested in game (autotest `uipmsg`, Quark). Not tested
   there: the plain modded exes (Expand can't) and the 0.5.5 place name fix. Test wearable slots and tolerance lines together (both add tooltip lines).
 - 0.7.0 slot row autotested (`uiws`, 2026-12-26); glowstick double-click checked by hand by Expand (works; the run's
   `worn_side` fail is the test's, cause unknown).
 - 0.8.0 (default inventory; includes the unreleased 0.7.1: trade grid, suit change): autotest 2026-12-26: default inventory layout, trade, loot, repair pass;
-  `mouse`: only double-click on the watch (on, off) still unproven, cursor was moved during the run. In-game tests 35-40, 45-48 open; the code cleanup of 2026-12-26 (after the autotest) is only tested offline.
-  Not built, not committed. Default inventory tests: profile `Claude Test without UI rework`, save
+  `mouse` passes in UI Rework (2026-12-28). In-game tests 35-40, 45-48 open; the code cleanup of 2026-12-26 (after the autotest) is only tested offline.
+  Default inventory tests: profile `Claude Test without UI rework`, save
   `claude_test_without_ui_rework`. Without UI Rework, HD_Inventory_Icons_Framework.19 needs its option 060 GAMMA (070 needs momopate's Accurate
   Stats, 080 needs UI Rework: both crash the item tooltip).
 - Art credit: naming Sota in the readmes is enough, no permission request (Expand, 2026-12-26; done).

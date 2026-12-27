@@ -1,5 +1,12 @@
 # History
 
+## 2026-12-28: autotest `uiws` (`fixes`, `mouse`), code of 0.8.1
+
+Run 20261228-005152, profile `Claude Test` (UI Rework, SortingPlus), save `claude_test`, Quark, live link. PASS: `fixes` (17), `mouse` (37).
+- Proven in game: a wearable slot goes dark off the grid; the health preview is back after using one of a stack without moving the
+  cursor; double-click on a stacked Promin in the item picker. Double-click on the watch, on and off, open since 0.8.0, works too.
+- Offline only: icon size without Item UI Improvements, Shift+click in trade, forgotten mags, dot level.
+
 ## 2026-12-26: autotest `uiws`, 0.8.0 (default inventory, mouse, loot, trade, repair)
 
 Run 20261226-142436, profile `Claude Test without UI rework`, save `claude_test_without_ui_rework`, Quark 1.5.5, live link, 1920x1080.

@@ -26,11 +26,11 @@ local function container(id, y, h)
 	function cc:AddItemManual(obj, _, i)
 		local c = self.cell[i]
 		if not c then
-			c = { cell = win(), hl = win(), lit = 0 }
+			c = { cell = win(), hl = win(), lit = 0, grid_size = self.grid_size } -- the game copies the size only here
 			function c:Highlight(v) if v then self.lit = self.lit + 1 end end
 			self.cell[i] = c
 		end
-		if obj then c.ID, c.size, self.objs[i] = obj:id(), self.grid_size, obj end
+		if obj then c.ID, c.size, self.objs[i] = obj:id(), c.grid_size, obj end
 	end
 	function cc:Reset() self.resets = self.resets + 1 self.objs = {} for _, c in pairs(self.cell) do c.ID = nil end end
 	function cc:GetObj(i) return self.objs[i] end
@@ -153,7 +153,7 @@ local function setup(o)
 	end
 	if w.callbacks.actor_on_first_update then w.callbacks.actor_on_first_update() end
 	w.gui = gui
-	w.env, w.binder = env, stubs.magazine_binder
+	w.env, w.binder, w.stubs = env, stubs.magazine_binder, stubs
 	w.validate = function(room, no_suit) w.room, w.no_suit = room, no_suit stubs.magazine_binder.validate_loadout() end
 	w.add = function(id, section, rounds)
 		w.inv[id] = item(id, section)
@@ -280,6 +280,9 @@ T.test("Shift+click unloads a mag of the strip only", function()
 	T.eq(w.unloaded, nil)
 	w.gui:On_CC_Mouse1("actor_mags", 1)
 	T.eq(w.unloaded, 1) T.eq(w.base.On_CC_Mouse1, 4)
+	w.unloaded, w.gui.mode = nil, "trade" -- the mags mod unloads nothing in a trade
+	w.gui:On_CC_Mouse1("actor_mags", 1)
+	T.eq(w.unloaded, nil)
 end)
 
 T.test("the round count sits at the bottom of its slot", function()
@@ -423,6 +426,7 @@ T.test("hovering a spare mag lights the slot it would take, once", function()
 	w.gui.CC.actor_bag.objs[1] = w.add(1, "ak")
 	w.gui:On_CC_Hover("actor_bag", 1) w.gui:On_CC_Hover("actor_bag", 1)
 	T.eq(w.cc.cell[5].lit, 1) T.eq(w.cc.cell[1].lit, 0)
+	T.eq(w.gui.highlight_set, true) -- else SortingPlus never puts it out
 	w.gui.found_cell = false
 	w.gui:Update()
 	w.gui:On_CC_Hover("actor_bag", 1)
@@ -537,6 +541,27 @@ T.test("default inventory: the strip is as wide as the grid's columns and in pla
 	w.callbacks.on_option_change()
 	w.gui:Reset()
 	T.eq(w.gui.CC.actor_bag.prof.pos.y, 121) T.eq(w.gui.CC.actor_bag.prof.h, 602)
+end)
+
+T.test("thrown out mags are forgotten: option off and on, another game, taken out by hand", function()
+	for _, how in ipairs({ "option", "load", "hand" }) do
+		local w = setup()
+		for id = 1, 2 do w.add(id, "ak", 5) end
+		w.validate(0, true)
+		if how == "option" then
+			w.mcm = false w.callbacks.on_option_change()
+			w.mcm = true w.callbacks.on_option_change()
+		elseif how == "load" then
+			w.env.on_game_start()
+		else
+			for _ = 1, 2 do -- in, then out again
+				for id = 1, 2 do w.stubs.magazines.loadout_func(w.inv[id]) end
+				w.gui:UpdateSlots()
+			end
+		end
+		w.validate(4)
+		T.eq(count(w.carried), 0, how)
+	end
 end)
 
 return T.run()

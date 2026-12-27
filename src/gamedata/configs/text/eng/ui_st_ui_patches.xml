@@ -7,7 +7,7 @@
 		<text>UI Patches by Expand</text>
 	</string>
 	<string id="ui_mcm_ui_patches_credits">
-		<text>Version 0.8.0, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
+		<text>Version 0.8.1, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_wearable_slots">
 		<text>Show wearable slots</text>
@@ -37,7 +37,7 @@
 		<text>Shows a tiny round dot under a medicine in the Quick Action Wheel for every effect you have tolerance to. Grey = little tolerance, blood red = maximum.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_wheel_min_level">
-		<text>Show dot from tolerance level, %</text>
+		<text>Show dot above tolerance level, %</text>
 	</string>
 	<string id="ui_mcm_ui_patches_wheel_min_level_desc">
 		<text>A dot appears only when the tolerance to its effect is above this level (maximum = 100). 0 shows any tolerance, higher values hide weak tolerance.</text>

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.1
+
+- Wearable Slots, Mag Slots: with SortingPlus (part of GAMMA) a slot no longer stays lit after the cursor leaves the item.
+- Wearable Slots: double-click in the item picker also works for stacked wearables, such as the Promin.
+- Mag Slots: magazine icons keep to their slots in Anomaly without Item UI Improvements.
+- Mag Slots: Shift+click no longer unloads a magazine during a trade.
+- Mag Slots: magazines that fell out on a suit change are forgotten when you switch the option off, load another save or
+  take them out by hand. Before, they could go back into the loadout much later.
+- Health Preview: also shows for the next item of a stack, for an item in another container and after the health display is rebuilt.
+- Tolerance Display: the MCM option is now called "Show dot above tolerance level" and goes up to 99. At 100 no dot could ever appear.
+
 ## 0.8.0
 
 - Wearable Slots and Mag Slots now also work in the default inventory (plain Anomaly and GAMMA), not only in UI Rework
