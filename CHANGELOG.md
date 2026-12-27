@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.8.0
+
+- Wearable Slots and Mag Slots now also work in the default inventory (plain Anomaly and GAMMA), not only in UI Rework
+  G.A.M.M.A. Style. The mod sees by itself which one you use. In the default inventory the weapon and body armor slots are a bit
+  shorter to make room for the wearable row.
+- New installer option Trade Grid Fix (UI Rework only): the grid lines no longer run on above and below the row of the buy and
+  sell buttons.
+- New installer option Pistol Icon Size (GAMMA Overhaul for Attachable Tacticoolness only): the icons of the Colt M1911 Anarchy
+  and the Korth are no longer twice as big as those of the other pistols.
+- Wearable Slots: the arrows of Artefacts Belt Scroller move with the artefact slots.
+- SVUI HD Stat Icons: also for GAMMA without UI Rework.
+- Mag Slots: magazines stay in their slots when you change to another suit that has room for them. They used to fall into
+  the backpack, because the mags mod counts the slots while no suit is worn. If the new suit has fewer slots, the magazines with the
+  most rounds go in first.
+- PDA Message Background: messages stay aligned with the health display after a change of resolution or language.
+- Wearable Slots: the tooltip of the worn Promin always lists its current modules.
+- Corrected the English hint of the MCM option "Show dot from tolerance level".
+- Tolerance Display: with D.O.G.M.A. installed, the tolerance lines no longer disappear from some tooltips after the pause menu.
+- Wearable Slots: a change refreshes the inventory once, not twice.
+
 ## 0.7.0
 
 - Wearable Slots: now work with all three UI Rework inventory styles, with horizontal and vertical weapons. With vertical
@@ -98,7 +118,7 @@ First delivered test version, not tested in game.
 ## 0.1.0
 
 Internal build, not delivered.
-- Row of five slots (bracer, forearm, wrist, side, accessory) between the weapons and the quick slots.
+- Row of five slots (bracer, forearm, wrist, side, patch) between the weapons and the quick slots.
 - Drag and drop and double-click to put on and take off; worn items leave the backpack grid.
 - Lock on slots that need the bracer; markers and tooltip lines for the Promin's module bays; modules install by drag.
 - MCM switch "Show wearable slots".

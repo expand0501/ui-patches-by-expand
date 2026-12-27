@@ -2,7 +2,7 @@
 
 Writes src/gamedata: textures/ui/uip_message_bg.dds, configs/ui/textures_descr/uip_message_bg.xml, configs/ui/uip_message_bg.xml
 The engine fades a message by overwriting the alpha of its pictures, so the strength has to be in the texture.
-EDGE must match EDGE_PX, STEPS must match STRENGTH_* in modxml_uip_message_bg.script.
+EDGE must match EDGE_PX in modxml_uip_message_bg.script, STEPS must match STRENGTH_* in ui_patches_mcm.script.
 """
 import math
 import subprocess

@@ -1,7 +1,7 @@
 local T = require("harness")
 
-local function setup(pharma)
-	local w = { cb = {}, asked = 0, log = {} }
+local function setup(pharma, pictos)
+	local w = { cb = {}, asked = 0, log = {}, dots = {}, wheel = { UpdateItemCell = function() end } }
 	w.ui_item = {
 		item_description = function() return "text" end,
 		build_desc_footer = function(_, _, str) return str .. " \\n" end,
@@ -10,8 +10,9 @@ local function setup(pharma)
 	w.base = { w.ui_item.item_description, w.ui_item.build_desc_footer, w.ui_item.get_sec_desc }
 	local ini = {
 		section_exist = function() return true end,
-		line_exist = function(_, _, key) return key == "boost_time" or key == "boost_health_restore" end,
-		r_float_ex = function() return 10 end,
+		line_exist = function(_, _, key) return key == "icons_texture" or key == "boost_time" or key == "boost_health_restore" or key == "ptd_pictos" and pictos ~= nil end,
+		r_string_ex = function(_, _, key) return key == "icons_texture" and "ui\\\\ui_grip_meds" or pictos end,
+		r_float_ex = function(_, _, key) return (key == "boost_time" or key == "boost_health_restore") and 10 or nil end,
 	}
 	local env = T.load_script("pharma_tolerance_display", {
 		item_effect_stacking = pharma and {} or false, ui_item = w.ui_item,
@@ -21,7 +22,13 @@ local function setup(pharma)
 		ui_patches_mcm = { get = function(key) return ({ tooltip_mode = 1, wheel_dots = true, wheel_min_level = 10 })[key] end },
 		ui_patches_tolerance = { refresh = function() return true end, get_share = function() return 0.55 end },
 		ui_mcm = { get = function() w.asked = w.asked + 1 end },
-		utils_xml = { get_color = function() return "" end },
+		utils_xml = { get_color = function() return "" end, screen_ratio = function() return 1 end },
+		CreateTimeEvent = function(_, _, _, f) w.event = f end,
+		vector2 = function() return { set = function(_, x, y) return { x = x, y = y } end } end,
+		GetARGB = function() return 0 end,
+		CUIStatic = function() local s = {} for _, n in ipairs({ "InitTexture", "SetStretchTexture", "SetTextureColor", "SetWndSize" }) do s[n] = function() end end
+			s.Show = function(o, v) o.shown = v end s.SetWndPos = function(o, p) o.pos = p end w.dots[#w.dots + 1] = s return s end,
+		haru_quick_action_wheel_mcm = { QConsumableWheelOption = w.wheel },
 		RegisterScriptCallback = function(name, f) w.cb[name] = f end,
 	})
 	env.on_game_start()
@@ -41,9 +48,43 @@ end)
 T.test("with it a medicine gets its tolerance line", function()
 	local w = setup(true)
 	local text = w.ui_item.item_description(w.item)
-	T.ok(text:find("Tolerance to boost_health_restore: ", 1, true) and text:find("50%", 1, true), text)
+	T.ok(text:find("ptd_tt_tolerance ptd_name_0: ", 1, true) and text:find("50%", 1, true), text)
 	T.ok(w.cb.actor_on_first_update, "first update")
 	T.eq(#w.log, 0)
+end)
+
+-- 0.8.0 before release: D.O.G.M.A. puts its function back at every pause menu, on top of our first hook only
+T.test("section tooltips keep one tolerance line when another mod reinstalls its hook", function()
+	local w = setup(true)
+	local ui = w.ui_item
+	local base = ui.get_sec_desc
+	local function other(sec) return "header " .. base(sec) end
+	local function check(when)
+		local _, n = ui.get_sec_desc("medkit"):gsub("ptd_name_0", "")
+		T.eq(n, 1, when)
+	end
+	check("at game start")
+	ui.get_sec_desc = other
+	w.cb.actor_on_first_update()
+	T.eq(w.event(), true)
+	check("after the first update")
+	ui.get_sec_desc = other
+	check("after the pause menu")
+end)
+
+T.test("wheel dots: under the pictogram of the effect, else in a row under the cell", function()
+	local function dot_of(pictos)
+		local w = setup(true, pictos)
+		w.cb.actor_on_first_update()
+		local cell = { GetWidth = function() return 100 end, GetHeight = function() return 100 end, AttachChild = function() end }
+		w.wheel.UpdateItemCell({ section = "medkit", GetCellItem = function() return { cell = cell } end })
+		T.eq(#w.log, 1, w.log[2]) -- "patched"
+		T.eq(#w.dots, 1) T.eq(w.dots[1].shown, true)
+		return w.dots[1].pos
+	end
+	T.eq(dot_of(nil).x, 84) T.eq(dot_of(nil).y, 100.5)                      -- GRIP medkit: red cross at 85.5
+	T.eq(dot_of("ui_grip, c20 h40 h60").x, 38.5)                            -- the white plus wins, the first of two
+	T.eq(dot_of("ui_grip, t20").y, 101) T.eq(dot_of("ui_grip, t20").x, 48.5) -- no pictogram for it
 end)
 
 return T.run()

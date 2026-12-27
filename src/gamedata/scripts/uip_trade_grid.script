@@ -1,0 +1,90 @@
+-- UI Patches by Expand 0.8.0: trade window grid
+-- UI Rework draws one grid behind each side of the trade window, so its lines run on around the row of the trade
+-- button. In trade the grid is cut in two: the rows of the deal above the button, the rows of the item list below it.
+
+
+local TAG = "[UITG] "
+local SIDES = { "player", "npc" }
+
+local floor = math.floor
+
+
+local function set_part(win, h, x1, y1, x2, y2)
+	win:SetWndSize(vector2():set(win:GetWidth(), h))
+	win:SetTextureRect(Frect():set(x1, y1, x2, y2))
+end
+
+local function join(gui, side)
+	local parts = gui.uip_grid[side]
+	local full = parts.full
+	if not full then
+		return
+	end
+	parts.full = nil
+	parts.lower:Show(false)
+	set_part(gui[side .. "_grid"], full.h, full.x1, full.y1, full.x2, full.y2)
+end
+
+local function split(gui, side)
+	local grid = gui[side .. "_grid"]
+	if not grid:IsShown() then -- UI Rework's style without a grid
+		return
+	end
+	local parts = gui.uip_grid[side]
+	if not parts.lower then
+		-- a child of the grid: it stays under the items
+		parts.lower = gui.xml:InitStatic(side .. ":grid", grid)
+	end
+	local lower = parts.lower
+
+	-- the trader's lists for both sides: same places, and the mag slots strip never moves them
+	local deal, list = gui.CC["npc_trade"], gui.CC["npc_trade_bag"]
+	local step = list.grid_size + list.grid_line
+	local line = list.grid_line / 2
+	local function rows(units)
+		return floor(units / step + 0.5) * step
+	end
+	local top = rows(list.prof:GetWndPos().y - grid:GetWndPos().y)
+	local h, w = grid:GetHeight(), grid:GetWidth()
+	local rect = grid:GetTextureRect()
+	local x1, y1, x2, y2 = rect.x1, rect.y1, rect.x2, rect.y2
+	local scale = (y2 - y1) / h
+	local deal_h = rows(deal.prof:GetHeight()) + line
+	local list_h = math.min(rows(list.prof:GetHeight()) + line, h - top)
+
+	parts.full = { h = h, x1 = x1, y1 = y1, x2 = x2, y2 = y2 }
+	-- any texture of the same file: the rect picks the part
+	lower:InitTexture("ui_inGame2_actor_menu_grid" .. (ui_inventory.color_settings.use_small_icons and "_small" or ""))
+	lower:SetWndPos(vector2():set(0, top))
+	lower:SetWndSize(vector2():set(w, list_h))
+	set_part(lower, list_h, x1, y1 + top * scale, x2, y1 + (top + list_h) * scale)
+	set_part(grid, deal_h, x1, y1, x2, y1 + deal_h * scale)
+	lower:Show(true)
+end
+
+function on_game_start()
+	local class = ui_inventory and ui_inventory.UIInventory
+	if not (class and class.UpdateStyles and ui_inventory.color_settings) then
+		printf(TAG .. "off: needs UI Rework G.A.M.M.A. Style")
+		return
+	end
+	-- the mark is on the game's script: with -keep_lua both survive a load, and a second patch would do everything twice
+	if ui_inventory.uip_patched_trade_grid then
+		return
+	end
+	ui_inventory.uip_patched_trade_grid = true
+	-- a patch, because UI Rework has no callback after it sets the grids; it runs each time the window opens
+	local UpdateStyles = class.UpdateStyles
+	class.UpdateStyles = function(self)
+		self.uip_grid = self.uip_grid or { player = {}, npc = {} }
+		for _, side in ipairs(SIDES) do
+			join(self, side)
+		end
+		UpdateStyles(self)
+		if self.mode == "trade" then
+			for _, side in ipairs(SIDES) do
+				split(self, side)
+			end
+		end
+	end
+end

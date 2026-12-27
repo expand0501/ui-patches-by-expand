@@ -7,13 +7,13 @@
 		<text>UI Patches by Expand</text>
 	</string>
 	<string id="ui_mcm_ui_patches_credits">
-		<text>Version 0.7.0, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
+		<text>Version 0.8.0, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_wearable_slots">
 		<text>Show wearable slots</text>
 	</string>
 	<string id="ui_mcm_ui_patches_wearable_slots_desc">
-		<text>Shows a row with bracer, forearm, wrist, side and accessory slots under the weapons. Worn devices leave the backpack grid. Off: the original UI Rework layout, worn devices stay in the grid. Applies the next time you open the inventory.</text>
+		<text>Shows a row with bracer, forearm, wrist, side and patch slots under the weapons. Worn devices leave the backpack grid. Off: the original layout, worn devices stay in the grid. Applies the next time you open the inventory.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_mag_slots">
 		<text>Show magazine slots</text>
@@ -40,7 +40,7 @@
 		<text>Show dot from tolerance level, %</text>
 	</string>
 	<string id="ui_mcm_ui_patches_wheel_min_level_desc">
-		<text>A dot appears only when the tolerance to its effect is above this level (0 = maximum tolerance is 100). 0 shows any tolerance, higher values hide weak tolerance.</text>
+		<text>A dot appears only when the tolerance to its effect is above this level (maximum = 100). 0 shows any tolerance, higher values hide weak tolerance.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_health_preview">
 		<text>Preview healing on the health display</text>

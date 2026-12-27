@@ -12,15 +12,23 @@ Fade (Expand, 2026-12-25).
   Pharmacokinetics; used by the tolerance display and the health preview) and all text files.
 - `pharma_tolerance_display_mcm.script` and `ui_wearable_slots_mcm.script` are deliberate comment-only files: they
   override the old mods' menus, which crash MCM next to the new scripts. Keep them.
+- `ui_patches_mcm.script` also holds what patches share: `find_missing` and the strength limits of the message background.
+- `ui_inventory.uip_patched_*` marks: patched once even with `-keep_lua`. Never name a mark like a script: a missing field is looked
+  up as a global, which finds the script.
 - MCM shows an option only when its script is installed. Every patch turns itself off without its target mod.
 
 ## Decisions
 
+- Two inventories (Expand, 2026-12-26): the slots work in UI Rework and in the default inventory (plain Anomaly, GAMMA), detected by
+  `ui_inventory.ui_rework_support`; hooks: `UpdateStyles` there, `Reset` here. Only the trade grid needs UI Rework: own installer
+  option, no MCM switch. Default inventory (**fixed**): weapons and armor cell 25 units shorter, the cells under them 25 higher,
+  quick slots 28 and belt 10 lower. Our picture covers the panel's slots only; the stats part stays the game's. A mod that
+  moves the slots turns the wearable row off (`has_game_layout`).
 - **MCM** `ui_patches/`: `wearable_slots`, `mag_slots`, `health_preview`, `camo_dot`, `grenade_names`, `transition_fade` (all on), `message_bg` (on), `message_bg_align` (on), `message_bg_strength` (10-80, step 5, default 30),
   `tooltip_mode` (0/1/2, default 1), `wheel_dots` (on), `wheel_min_level` (10). Context menu icons and HD stat icons
   have no switch (textures / ltx only). Everything else **fixed**.
 - Wearable slots: UI cells only, nothing saved. Five slots: bracer, forearm (Promin), wrist, side (glowstick),
-  accessory. Promin modules show as markers and tooltip lines. Forearm, side, accessory locked without a bracer.
+  patch (label only; text id and layout name stay `accessory`). Promin modules show as markers and tooltip lines. Forearm, side, patch locked without a bracer.
   All three UI Rework styles, horizontal and vertical weapons (Expand, 2026-12-26). Vertical: weapons and armor cell 20
   units shorter, the cells under them 20 higher (**fixed**). Style 1: equipment and belt panels merge. One cell container
   per weapon layout. Poll 200 ms (**fixed**).
@@ -28,6 +36,13 @@ Fade (Expand, 2026-12-25).
   repair) and works with every UI Rework style. One slot per unit of loadout capacity, filled ones first; two rows
   instead of scrolling; slot width = icon width at two cells of height. Double-click puts in only in the inventory
   mode. **Fixed:** strip size, order, letters, poll 200 ms.
+- Suit change (Expand, 2026-12-26; part of the mag slots, same switch): mags the mags mod throws out while no suit is worn
+  go back in at the first loadout check with room, most rounds first (Expand, 2026-12-26); what does not fit the new suit is
+  forgotten (a suit without any slots makes no check, so nothing is forgotten then). Kept in memory only.
+- Trade grid (**fixed**, installer option, no MCM switch, Expand, 2026-12-26): in trade UI Rework's grid is cut around the button row; the lower part
+  is a child of the grid, so it stays under the items.
+- Pistol icon size (**fixed**, installer option, no MCM switch): `mod_system_uip_pistol_icon_size.ltx` adds the missing
+  `inv_grid_scale = 2`; only right with GAMMA Overhaul for Attachable Tacticoolness (its 2x2 icons).
 - Camo dot: left of the gun name, above it when there is no room; equipment slots left alone.
 - Grenade names: hidden for `kind = w_explosive` items that are not `WP_*`.
 - Health preview: never writes to the BHS bar itself (BHS deletes it with its HUD); healing over time counts tolerance.
@@ -45,11 +60,12 @@ Fade (Expand, 2026-12-25).
 
 ## Tools and tests
 
-- `tools/make_background.py`, `make_layout.py` (slot art and layout), `make_mag_slots.py` (mag strip), `make_icons.py`, `make_message_bg.py`, `grip_pictos.py`.
+- `tools/make_background.py` (UI Rework), `make_background_game.py` (default inventory), `make_layout.py` (slot art and layout), `make_mag_slots.py` (mag strip), `make_icons.py`, `make_message_bg.py`, `grip_pictos.py`.
 - `tests/unit/`; in-game list `tests.md`.
 
 ## Related installed mods
 
+- G.A.M.M.A. Accurate Defense Values: the default `ui_inventory.script`, its layout and `ui_actor_menu.dds`.
 - UI Rework G.A.M.M.A. Style: `ui_inventory`, `utils_ui`, `z_item_icon_info`, layout.
 - WearableDevices: `wd_slots`, `d_bracer`, `d_promin`; unlocalizes `zzz_player_injuries` too.
 - GAMMA.Mags.Reloaded: `magazine_binder`, `magazines`, `rax_persistent_highlight`; G.A.M.M.A. Magazine Pouches overrides
@@ -63,6 +79,13 @@ Fade (Expand, 2026-12-25).
 
 - Only the PDA message background is tested in game (autotest `uipmsg`, Quark). Not tested
   there: the plain modded exes (Expand can't) and the 0.5.5 place name fix. Test wearable slots and tolerance lines together (both add tooltip lines).
-- Before publishing: ask UI Rework's author or credit them for the slot background and stat icons.
+- 0.7.0 slot row autotested (`uiws`, 2026-12-26); glowstick double-click checked by hand by Expand (works; the run's
+  `worn_side` fail is the test's, cause unknown).
+- 0.8.0 (default inventory; includes the unreleased 0.7.1: trade grid, suit change): autotest 2026-12-26: default inventory layout, trade, loot, repair pass;
+  `mouse`: only double-click on the watch (on, off) still unproven, cursor was moved during the run. In-game tests 35-40, 45-48 open; the code cleanup of 2026-12-26 (after the autotest) is only tested offline.
+  Not built, not committed. Default inventory tests: profile `Claude Test without UI rework`, save
+  `claude_test_without_ui_rework`. Without UI Rework, HD_Inventory_Icons_Framework.19 needs its option 060 GAMMA (070 needs momopate's Accurate
+  Stats, 080 needs UI Rework: both crash the item tooltip).
+- Art credit: naming Sota in the readmes is enough, no permission request (Expand, 2026-12-26; done).
 - When the game is closed: live link this mod, disable and unlink the old ones, then retire the old folders after the
   in-game test.

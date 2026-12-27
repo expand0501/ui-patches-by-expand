@@ -12,6 +12,8 @@ local function win(x, y, w, h)
 	function o:IsShown() return self.shown end
 	function o:InitTexture(t) self.texture = t end
 	function o:SetTextureColor() end
+	function o:GetTextureRect() return { x1 = 1620, y1 = 0, x2 = 2304, y2 = 1536 } end
+	function o:SetTextureRect(r) self.rect = r end
 	function o:IsCursorOverWindow() return self.cursor or false end
 	return o
 end
@@ -91,6 +93,21 @@ local function setup(o)
 	gui.CC.actor_equ.cell[4].cell.pos.y = 433
 	gui.CC.actor_belt.prof.pos.y, gui.CC.actor_belt.prof.h = 510, 58
 	class.UpdateStyles(gui)
+	if o.game then -- the default inventory: one slot layout, no styles, Reset runs at every opening
+		class.UpdateStyles, gui.actor_equ_def, gui.actor_equ_vert, gui.blocker_bkpk_vert = nil, nil, nil, nil
+		class.Reset = function(_, obj) w.reset = obj w.y_at_reset = gui.CC.actor_quick.prof.pos.y return "done" end
+		gui.CC.actor_equ, gui.CC.actor_quick, gui.CC.actor_belt = container("actor_equ"), container("actor_quick"), container("actor_belt")
+		for i = 1, 13 do gui.CC.actor_equ:AddItemManual(nil, nil, i) end
+		for i, p in pairs({ [2] = { 74, 233 }, [3] = { 74, 233 }, [4] = { 323, 41 }, [7] = { 132, 173 }, [9] = { 376, 36 }, [13] = { 322, 91 } }) do
+			local c = gui.CC.actor_equ.cell[i]
+			c.cell, c.hl = win(0, p[1], 70, p[2]), win(0, p[1], 70, p[2])
+		end
+		gui.CC.actor_quick.prof, gui.CC.actor_belt.prof = win(10, 430, 253, 54), win(0, o.moved and 540 or 510, 273, 50)
+		for i = 1, 5 do gui.CC.actor_belt:AddItemManual(nil, nil, i) gui.blocker_arty[i] = win(7, -10, 48, 61) end
+		gui.equ_background = win(0, 0, o.width or 273, 768)
+		gui.blocker_bkpk = win(90, 320, 91, 103)
+		settings = nil
+	end
 
 	local env
 	local stubs = {
@@ -99,14 +116,15 @@ local function setup(o)
 		db = { actor = { alive = function() return true end, object_id = function(_, id) return w.inv[id] end } },
 		time_global = function() return w.now end,
 		vector2 = function() return { set = function(_, x, y) return { x = x, y = y } end } end,
-		CScriptXmlInit = function() return { ParseFile = function() end, InitStatic = function() return win() end, InitTextWnd = function() return win() end } end,
+		Frect = function() return { set = function(_, x1, y1, x2, y2) return { x1 = x1, y1 = y1, x2 = x2, y2 = y2 } end } end,
+		CScriptXmlInit = function() return { ParseFile = function(_, f) w.file = f end, InitStatic = function() return win() end, InitTextWnd = function() return win() end } end,
 		utils_ui = { UICellContainer = function(id) return container(id) end },
 		utils_xml = { get_color = function() return "" end },
-		ui_inventory = { UIInventory = class, GUI = gui, color_settings = settings, slot_colors = { [9] = 9 },
-			ui_rework_support = { str_blocker_lst = { "_lock" } } },
+		ui_inventory = o.game and { UIInventory = class, GUI = gui } or { UIInventory = class, GUI = gui, color_settings = settings,
+			slot_colors = { [9] = 9 }, ui_rework_support = { str_blocker_lst = { "_lock" } } },
 		actor_menu = { set_msg = function(_, s) w.msgs[#w.msgs + 1] = s end },
-		ui_patches_mcm = { get = function() return w.mcm ~= false end },
-		ui_item = { build_desc_footer = function() return "base" end, get_sec_name = function(s) return s end },
+		ui_patches_mcm = { get = function() return w.mcm ~= false end, find_missing = T.load_script("ui_patches_mcm", {}).find_missing },
+		ui_item = { item_description = function() return "base" end, get_sec_name = function(s) return s end },
 		SYS_GetParam = function(_, s) return s == "glowstick" and 8 or nil end,
 		RegisterScriptCallback = function(n, f) w.callbacks[n] = f end,
 		printf = function(s, a) w.log = s:format(a) end,
@@ -160,10 +178,12 @@ local function setup(o)
 		return inv
 	end
 	if w.callbacks.actor_on_first_update then w.callbacks.actor_on_first_update() end
+	w.env = env
 	w.stubs, w.gui, w.settings = stubs, gui, settings
 	if not o.missing then
 		gui:InitControls()
-		gui:UpdateStyles()
+		gui.scroll_prev, gui.scroll_next = win(0, 500, 10, 48), win(200, 500, 10, 48) -- Artefacts Belt Scroller, after ours
+		if o.game then gui:Reset() else gui:UpdateStyles() end
 		w.row = gui.CC.actor_wear
 	end
 	w.add = function(id, section) w.inv[id] = item(id, section) return w.inv[id] end
@@ -362,6 +382,27 @@ T.test("a change made elsewhere refreshes once", function()
 	T.eq(w.refreshed, before + 1)
 end)
 
+-- 0.8.0 before release: the refresh that had just shown a change was followed by a second one
+T.test("a change the inventory has already shown is not refreshed again", function()
+	local w = setup()
+	w.gui:UpdateSlots()
+	w.now = 5000 w.gui:Update()
+	T.eq(w.refreshed, nil, "after opening")
+	w.worn.wrist = w.add(5, "wd_vektor")
+	w.gui:UpdateSlots()
+	w.now = 6000 w.gui:Update()
+	T.eq(w.refreshed, nil, "after a change")
+end)
+
+T.test("scripts that survive a load (-keep_lua) patch the inventory once", function()
+	local w = setup()
+	local init, update = w.gui.InitControls, w.gui.Update
+	w.env.on_game_start()
+	local parse = w.gui.ParseInventory
+	w.callbacks.actor_on_first_update()
+	T.eq(w.gui.InitControls, init) T.eq(w.gui.Update, update) T.eq(w.gui.ParseInventory, parse)
+end)
+
 T.test("hover: the slot area doesn't clear a hovered wearable cell; matching cell lights up once", function()
 	local w = setup()
 	w.row.cursor = true
@@ -389,11 +430,17 @@ T.test("tooltip lists bays only for the worn Promin", function()
 	local w = setup()
 	w.worn.forearm = w.add(2, "wd_promin_2")
 	w.modules = { "mod_map" }
-	local text = w.stubs.ui_item.build_desc_footer(w.inv[2], "wd_promin_2", "")
+	local text = w.stubs.ui_item.item_description(w.inv[2], "")
 	T.eq(text:find("mod_map", 1, true) ~= nil, true)
 	local _, free = text:gsub("bay_free", "")
 	T.eq(free, 2)
-	T.eq(w.stubs.ui_item.build_desc_footer(w.add(3, "wd_promin"), "wd_promin", ""), "base")
+	T.eq(w.stubs.ui_item.item_description(w.add(3, "wd_promin"), ""), "base")
+	T.eq(w.stubs.ui_item.item_description(w.add(4, "wd_other"), ""), "base")
+	-- the text of the last item is kept by the game: our lines still follow the modules and what is worn
+	w.modules = {}
+	T.eq(w.stubs.ui_item.item_description(w.inv[2], ""):find("mod_map", 1, true), nil)
+	w.worn.forearm = nil
+	T.eq(w.stubs.ui_item.item_description(w.inv[2], ""), "base")
 end)
 
 T.test("a renamed function in Wearable Devices turns the patch off", function()
@@ -417,6 +464,62 @@ T.test("weapon bars follow the shorter weapon cells", function()
 	w.callbacks.on_option_change()
 	w.gui:UpdateStyles()
 	T.eq(bar.pos.y, 103)
+end)
+
+T.test("default inventory: our picture above the stats, slots moved before Reset fills them, all restored", function()
+	local w = setup({ game = true })
+	local gui = w.gui
+	local equ = gui.CC.actor_equ
+	T.eq(gui:Reset("npc"), "done") T.eq(w.reset, "npc") T.eq(w.y_at_reset, 458)
+	T.eq(w.file, "ui_wearable_slots_game.xml")
+	T.eq(gui.equ_background.texture, "ui_wearable_slots_back_game") T.eq(gui.equ_background.h, 565)
+	local rest = gui.wearable_rest.win
+	T.eq(rest.shown, true) T.eq(rest.pos.y, 565) T.eq(rest.h, 203) T.eq(rest.rect.y1, 1130) T.eq(rest.rect.y2, 1536)
+	T.eq(equ.cell[2].cell.h, 208) T.eq(equ.cell[3].hl.h, 208) T.eq(equ.cell[2].cell.pos.y, 74)
+	T.eq(equ.cell[7].cell.h, 148) T.eq(equ.cell[4].cell.pos.y, 298) T.eq(equ.cell[13].cell.pos.y, 297)
+	T.eq(gui.blocker_bkpk.pos.y, 295) T.eq(gui.CC.actor_belt.prof.pos.y, 520)
+	T.eq(gui.blocker_arty[5].pos.y, -3) T.eq(gui.blocker_arty[5].h, 48)
+	w.mcm = false
+	w.callbacks.on_option_change()
+	gui:Reset()
+	T.eq(gui.equ_background.texture, "ui_inGame2_inventory_back") T.eq(gui.equ_background.h, 768) T.eq(rest.shown, false)
+	T.eq(equ.cell[2].cell.h, 233) T.eq(equ.cell[4].cell.pos.y, 323) T.eq(gui.CC.actor_quick.prof.pos.y, 430)
+	T.eq(gui.blocker_arty[1].h, 61) T.eq(w.row.prof.shown, false)
+end)
+
+T.test("default inventory: drag, hover, locks and the backpack grid work without UI Rework's settings", function()
+	local w = setup({ game = true })
+	w.gui.CC.actor_bag.objs[1] = w.add(5, "wd_vektor")
+	w.gui:On_CC_Hover("actor_bag", 1)
+	T.eq(w.row.cell[3].lit, 1)
+	w.drag(5, 3)
+	T.eq(w.worn.wrist:id(), 5)
+	w.gui:UpdateSlots()
+	T.eq(w.row.cell[3].ID, 5) T.eq(w.gui.wearable_row.lock[2].shown, true)
+	T.eq(#w.gui:ParseInventory(item(0, "actor")), 0)
+end)
+
+T.test("default inventory: 4:3 has its own layout file; slots moved by another mod turn the row off", function()
+	T.eq(setup({ game = true, width = 341 }).file, "ui_wearable_slots_game_43.xml")
+	local w = setup({ game = true, moved = true })
+	T.eq(w.gui.CC.actor_wear, nil) T.eq(w.gui.equ_background.texture, nil)
+	w.worn.wrist = w.add(5, "wd_vektor")
+	w.gui:UpdateSlots() w.gui:Update()
+	w.gui:On_CC_Hover("actor_bag", 1) w.gui:On_CC_DragDrop("actor_bag", 1) w.gui:On_CC_Mouse1_DB("actor_bag", 1)
+	T.eq(#w.gui:ParseInventory(item(0, "actor")), 1) -- still in the grid
+end)
+
+T.test("the arrows of Artefacts Belt Scroller move with the belt and back", function()
+	for _, c in ipairs({ { { game = true }, 510 }, { {}, 506 }, { { vert = true }, 506 } }) do
+		local w = setup(c[1])
+		local open = function() if c[1].game then w.gui:Reset() else w.gui:UpdateStyles() end end
+		open()
+		T.eq(w.gui.scroll_prev.pos.y, c[2]) T.eq(w.gui.scroll_next.pos.y, c[2])
+		w.mcm = false
+		w.callbacks.on_option_change()
+		open()
+		T.eq(w.gui.scroll_next.pos.y, 500)
+	end
 end)
 
 return T.run()

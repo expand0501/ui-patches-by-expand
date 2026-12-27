@@ -1,5 +1,6 @@
--- UI Patches by Expand 0.7.0
+-- UI Patches by Expand 0.8.0
 -- A strip of slots on top of the backpack grid for the mags in the loadout of the mags mod.
+-- Works in UI Rework G.A.M.M.A. Style and in the default inventory (plain Anomaly and GAMMA).
 -- The slots are UI only: no engine slots, nothing is saved. Loadout mags stay in the backpack and leave its grid.
 -- luacheck: globals ui_patches_mcm
 
@@ -22,6 +23,7 @@ local SIZES = { "small", "medium", "large" }
 local LETTERS = { "S", "M", "L" }
 local RANK = { small = 1, medium = 2, large = 3 }
 
+local rework = false -- UI Rework runs, set in on_game_start
 local enabled = true -- MCM, read in on_game_start
 local next_poll = 0
 
@@ -30,6 +32,8 @@ local gts = game.translate_string
 local CLR_SHADOW = GetARGB(255, 0, 0, 0)
 local CLR_FILLED = GetARGB(255, 190, 195, 195)
 local CLR_EMPTY = GetARGB(255, 100, 105, 105)
+-- round count from empty to full, for utils_xml.lerp_color; UI Rework and Item UI Improvements bring their own colors
+local ROUNDS_COLORS = { min = { 255, 196, 18, 18, 0 }, mid = { 255, 255, 255, 118, 0.5 }, max = { 255, 107, 207, 119, 1 } }
 
 
 ----------------------------------------------------------------
@@ -113,6 +117,78 @@ local function build_slots(mags, capacity)
 		slots[i] = nil
 	end
 	return slots
+end
+
+
+-- changing a suit: the mags mod checks the loadout while no suit is worn and throws out what does not fit. Those mags
+-- go back in as soon as something with room for them is worn
+local thrown_out = {} -- id -> section
+
+local function in_backpack(id)
+	local obj = level.object_by_id(id)
+	return obj and utils_item.in_actor_inv(obj) and obj or nil
+end
+
+local function by_rounds(a, b)
+	if a.rounds ~= b.rounds then return a.rounds > b.rounds end
+	return a.id < b.id
+end
+
+-- mags with the most rounds go first, in case there is not enough room for all
+local function put_back()
+	local waiting = {}
+	for id, section in pairs(thrown_out) do
+		local obj = in_backpack(id)
+		if obj and obj:section() == section and not magazine_binder.is_carried_mag(id) then
+			local data = magazine_binder.get_data(id)
+			waiting[#waiting + 1] = { id = id, rounds = data and data.loaded and #data.loaded or 0 }
+		else
+			thrown_out[id] = nil
+		end
+	end
+	if #waiting == 0 then
+		return
+	end
+	table.sort(waiting, by_rounds)
+	local done = false
+	for i = 1, #waiting do
+		if magazine_binder.toggle_carried_mag(waiting[i].id) then
+			thrown_out[waiting[i].id] = nil
+			done = true
+		end
+	end
+	if db.actor:item_in_slot(7) then -- the rest has no room in the new suit: it stays in the backpack for good
+		thrown_out = {}
+	end
+	if done then
+		magazines.inventory_refresh()
+	end
+end
+
+-- a patch, because the mags mod has no callback for mags it throws out
+local function patch_loadout()
+	local validate_loadout = magazine_binder.validate_loadout
+	magazine_binder.validate_loadout = function(...)
+		if not enabled then
+			return validate_loadout(...)
+		end
+		local before, lost = {}, false
+		magazine_binder.get_carried_mags(before)
+		local result = validate_loadout(...)
+		-- with a suit on, a carrier was taken off on purpose: those mags stay out
+		local no_suit = not db.actor:item_in_slot(7)
+		for id in pairs(before) do
+			local obj = no_suit and not magazine_binder.is_carried_mag(id) and in_backpack(id)
+			if obj then
+				thrown_out[id] = obj:section()
+				lost = true
+			end
+		end
+		if not lost then
+			put_back()
+		end
+		return result
+	end
 end
 
 
@@ -250,7 +326,8 @@ local function set_text(win, shadow, text, x, y, w, h, color, ratio)
 end
 
 local function rounds_color(mag)
-	local props = z_item_icon_info.bar_list["condition_progess_bar"]
+	local bars = z_item_icon_info and z_item_icon_info.bar_list
+	local props = bars and bars["condition_progess_bar"] or ROUNDS_COLORS
 	local capacity = SYS_GetParam(2, mag.section, "max_mag_size", 0)
 	local fill = capacity > 0 and min(mag.rounds / capacity, 1) or 0
 	return utils_xml.lerp_color(fill, props.min, props.mid, props.max)
@@ -318,7 +395,7 @@ end
 local function update_strip(gui)
 	local strip = gui.mag_strip
 	local anchor_id = enabled and ANCHORS[gui.mode]
-	if not anchor_id or not strip.base[anchor_id] then
+	if not anchor_id then
 		if strip.on then
 			turn_off(gui)
 		end
@@ -341,8 +418,14 @@ local function update_strip(gui)
 	local grid_size, grid_line = anchor.grid_size, anchor.grid_line
 	local step = grid_size + grid_line
 	local ratio = cell_ratio()
-	local grid_w = gui.player_grid:GetWidth()
-	local grid_cols = max(floor(grid_w / (ratio * step) + 0.05), 1)
+	local grid_w, grid_cols
+	if rework then
+		grid_w = gui.player_grid:GetWidth()
+		grid_cols = max(floor(grid_w / (ratio * step) + 0.05), 1)
+	else
+		grid_cols = max(anchor.cols, 1)
+		grid_w = grid_cols * step * ratio
+	end
 	local cols, rows = arrange(slots, grid_cols)
 	local height = (rows == 1 and ONE_ROW_H or TWO_ROWS_H) * step
 
@@ -527,16 +610,28 @@ local function patch_inventory()
 	class.InitControls = function(self)
 		InitControls(self)
 		create_strip(self)
+		if not rework then
+			capture_base(self)
+		end
 	end
 
-	-- runs each time the inventory opens, before its grids are filled; UI Rework may place the grids again
-	local UpdateStyles = class.UpdateStyles
-	class.UpdateStyles = function(self)
-		set_cut(self, nil, 0)
-		UpdateStyles(self)
-		capture_base(self)
-		self.mag_strip.signature = nil
-		update_strip(self)
+	-- both run each time the inventory opens, before its grids are filled
+	if rework then
+		local UpdateStyles = class.UpdateStyles
+		class.UpdateStyles = function(self)
+			set_cut(self, nil, 0)
+			UpdateStyles(self) -- may place the grids again
+			capture_base(self)
+			self.mag_strip.signature = nil
+			update_strip(self)
+		end
+	else
+		local Reset = class.Reset
+		class.Reset = function(self, ...)
+			self.mag_strip.signature = nil
+			update_strip(self)
+			return Reset(self, ...)
+		end
 	end
 
 	local UpdateSlots = class.UpdateSlots
@@ -616,6 +711,10 @@ end
 -- patched at the first update: UI Rework counts the weight of a sorting tab in its own ParseInventory patch, made in
 -- on_game_start. Ours has to run after it, so that the hidden items still count in the tab they belong to
 local function patch_grid_items()
+	if ui_inventory.uip_patched_mag_slots_grid then
+		return
+	end
+	ui_inventory.uip_patched_mag_slots_grid = true
 	local class = ui_inventory.UIInventory
 	local ParseInventory = class.ParseInventory
 	class.ParseInventory = function(self, npc, all, id_list, ignore_kind)
@@ -627,26 +726,14 @@ local function patch_grid_items()
 	end
 end
 
--- everything we call in the other mods; an update that renames one of these turns this patch off instead of crashing
+-- everything we call in the other mods
 local function find_missing()
-	local needed = {
-		{ "ui_inventory", ui_inventory, { "UIInventory", "ui_rework_support" } },
-		{ "z_item_icon_info", z_item_icon_info, { "bar_list" } },
-		{ "magazines", magazines, { "loadout_func", "func_unload_ammo" } },
-		{ "magazine_binder", magazine_binder, { "get_carried_mags", "get_loadout_size", "is_carried_mag", "is_magazine", "room_in_pouch" } },
-	}
-	for _, entry in ipairs(needed) do
-		local name, script, fields = entry[1], entry[2], entry[3]
-		if not script then
-			return name .. ".script"
-		end
-		for _, field in ipairs(fields) do
-			if script[field] == nil then
-				return name .. "." .. field
-			end
-		end
-	end
-	return nil
+	return ui_patches_mcm.find_missing({
+		{ "ui_inventory", ui_inventory, { "UIInventory" } },
+		{ "magazines", magazines, { "loadout_func", "func_unload_ammo", "inventory_refresh" } },
+		{ "magazine_binder", magazine_binder, { "get_carried_mags", "get_data", "get_loadout_size", "is_carried_mag", "is_magazine", "room_in_pouch",
+			"toggle_carried_mag", "validate_loadout" } },
+	})
 end
 
 local function load_settings()
@@ -654,13 +741,19 @@ local function load_settings()
 end
 
 function on_game_start()
+	rework = ui_inventory ~= nil and ui_inventory.ui_rework_support ~= nil
 	local missing = find_missing()
 	if missing then
-		printf(TAG .. "off: %s not found (needs UI Rework G.A.M.M.A. Style and a Mags Redux version)", missing)
+		printf(TAG .. "off: %s not found (needs a Mags Redux version)", missing)
 		return
 	end
 	load_settings()
-	patch_inventory()
+	-- the mark is on the game's script: with -keep_lua both survive a load, and a second patch would do everything twice
+	if not ui_inventory.uip_patched_mag_slots then
+		ui_inventory.uip_patched_mag_slots = true
+		patch_inventory()
+		patch_loadout()
+	end
 	RegisterScriptCallback("on_option_change", load_settings)
 	RegisterScriptCallback("actor_on_first_update", patch_grid_items)
 end

@@ -1,4 +1,4 @@
--- UI Patches by Expand 0.7.0: Pharmacokinetics tolerance display
+-- UI Patches by Expand 0.8.0: Pharmacokinetics tolerance display
 -- Patch for "Gameplay Pharmacokinetics" (ayaneo, scripts item_effect_stacking*):
 --   1. item tooltip + item description: one line per boost effect of the item with how much of its nominal
 --      duration a new dose gets right now (the mod's own "new dose" percentage) and the tolerance value T.
@@ -10,9 +10,10 @@
 -- the line format stays. Nothing runs per frame: the text is built when a tooltip is built, the wheel dots when a wheel cell
 -- is drawn.
 
-local pairs, type, tonumber, tostring = pairs, type, tonumber, tostring
-local sfind, smatch, sgmatch, slower = string.find, string.match, string.gmatch, string.lower
+local sfind, smatch, sgmatch, slower, ssub = string.find, string.match, string.gmatch, string.lower, string.sub
 local tconcat = table.concat
+
+local gts = game.translate_string
 
 local TAG = "[PTD]"
 local SECTION_HOOK_EVENT = "pharma_tolerance_display_section_hook"
@@ -25,8 +26,6 @@ local BOOST_KEYS = {
 	"boost_chemburn_immunity", "boost_explosion_immunity", "boost_strike_immunity", "boost_fire_wound_immunity",
 	"boost_wound_immunity",
 }
-local BOOST_LAST = 16
-
 
 local SETTINGS = { "tooltip_mode", "wheel_dots", "wheel_min_level" } -- defaults: ui_patches_mcm
 local cfg = {}
@@ -50,16 +49,9 @@ local function item_types(sec)
 	local list = types_cache[sec]
 	if list then return list end
 	list = {}
-	if sec and sys_ini:section_exist(sec) and sys_ini:line_exist(sec, "boost_time") then
-		local time = sys_ini:r_float_ex(sec, "boost_time")
-		if time and time > 0 then
-			for t = 0, BOOST_LAST do
-				local key = BOOST_KEYS[t]
-				if sys_ini:line_exist(sec, key) then
-					local v = sys_ini:r_float_ex(sec, key)
-					if v and v > 0 then list[#list + 1] = t end
-				end
-			end
+	if (sys_ini:r_float_ex(sec, "boost_time") or 0) > 0 then
+		for t = 0, #BOOST_KEYS do
+			if (sys_ini:r_float_ex(sec, BOOST_KEYS[t]) or 0) > 0 then list[#list + 1] = t end
 		end
 	end
 	types_cache[sec] = list
@@ -88,33 +80,6 @@ local function band(pct)
 	return 4
 end
 
-local bullets = nil
-
--- one colour per band
-local function bullet_colors()
-	if bullets then return bullets end
-	local function c(name, def)
-		if utils_xml and utils_xml.get_color then
-			local ok, v = pcall(utils_xml.get_color, name)
-			if ok and type(v) == "string" and v ~= "" then return v end
-		end
-		return def
-	end
-	bullets = {
-		c("d_green", "%c[0,51,255,102]"),
-		c("yellow", "%c[0,255,255,0]"),
-		c("d_orange", "%c[0,238,153,26]"),
-		c("d_red", "%c[0,204,0,51]"),
-	}
-	return bullets
-end
-
-local function tr(key, def)
-	local v = game.translate_string(key)
-	if not v or v == key then return def end
-	return v
-end
-
 ------------------------------------------------------------
 -- Tooltip / description: bullet lines in the item's property list ("Features"), like S.T.I.M.
 ------------------------------------------------------------
@@ -125,37 +90,38 @@ end
 -- uncached description hooks insert the current lines there (same scheme as S.T.I.M.; unknown layout = at the end).
 local HEADS_MAX = 8
 local heads, heads_nl, heads_pos = {}, {}, 0
-local ssub = string.sub
 
 local BULLET = "  \149 "
-local clr_text, clr_val = nil, nil
+local colors -- one per band, then text and value
 
-local function line_colors()
-	if clr_text then return end
-	local gcol = utils_xml and utils_xml.get_color
-	clr_text = gcol and gcol("ui_gray_2") or "%c[255,170,170,170]"
-	clr_val = gcol and gcol("ui_gray_1") or "%c[255,230,230,230]"
+local function get_colors()
+	if not colors then
+		local get = utils_xml.get_color
+		colors = { get("d_green"), get("yellow"), get("d_orange"), get("d_red"), text = get("ui_gray_2"), value = get("ui_gray_1") }
+	end
+	return colors
+end
+
+-- what every line has after the color of its bullet
+local function line_start()
+	return BULLET .. get_colors().text .. gts("ptd_tt_tolerance") .. " "
 end
 
 local function tolerance_lines(sec)
 	if not sec or cfg.tooltip_mode == 0 or not tolerance_on() then return nil end
 	local types = item_types(sec)
 	if #types == 0 or not ui_patches_tolerance.refresh() then return nil end
-	line_colors()
-	local B = bullet_colors()
-	local to = tr("ptd_tt_tolerance", "Tolerance to")
-	local lines
+	local clr, start = get_colors(), line_start()
+	local lines = {}
 	for i = 1, #types do
 		local t = types[i]
 		local pct = pct_of(t)
 		local level = math.floor(level_of(pct) * 100 + 0.5)
 		if level > 0 or cfg.tooltip_mode == 2 then
-			lines = lines or {}
-			lines[#lines + 1] = B[band(pct)] .. BULLET .. clr_text .. to .. " " .. tr("ptd_name_" .. t, BOOST_KEYS[t])
-				.. ": " .. clr_val .. level .. "%" .. " \\n"
+			lines[#lines + 1] = clr[band(pct)] .. start .. gts("ptd_name_" .. t) .. ": " .. clr.value .. level .. "% \\n"
 		end
 	end
-	return lines and tconcat(lines)
+	return #lines > 0 and tconcat(lines) or nil
 end
 
 local function remember_head(head)
@@ -215,7 +181,6 @@ local function append_block(res, sec)
 end
 
 local base_item_description
-local section_hook
 
 local function item_description(obj, ...)
 	local description = base_item_description(obj, ...)
@@ -223,43 +188,28 @@ local function item_description(obj, ...)
 	return append_block(description, obj:section())
 end
 
-local function install_section_hook()
-	local base_sec_desc = ui_item and ui_item.get_sec_desc
-	if type(base_sec_desc) ~= "function" or base_sec_desc == section_hook then return end
-
-	local function get_sec_desc(sec, ...)
-		local description = base_sec_desc(sec, ...)
-		-- An outer wrapper can still call an older copy of this hook. Append only once.
-		if section_hook ~= get_sec_desc then return description end
-		return append_block(description, sec)
+-- Tooltips of an item section. Other tooltip mods put their own function back over ours (D.O.G.M.A. at every pause menu),
+-- and it may call an older hook of ours: every hook works, but only the first one to run adds the lines.
+local section_hook
+local function hook_sections()
+	local base = ui_item.get_sec_desc
+	if base ~= section_hook then
+		section_hook = function(sec, ...)
+			local description = base(sec, ...)
+			if type(description) == "string" and sfind(description, line_start(), 1, true) then return description end
+			return append_block(description, sec)
+		end
+		ui_item.get_sec_desc = section_hook
 	end
-	section_hook = get_sec_desc
-	ui_item.get_sec_desc = get_sec_desc
+	return true -- ends the time event
 end
 
 local function install_hooks()
 	if not base_item_description then
-		if ui_item and type(ui_item.item_description) == "function" then
-			base_item_description = ui_item.item_description
-			ui_item.item_description = item_description
-		else
-			printf("%s ui_item.item_description not found", TAG)
-		end
+		base_item_description, ui_item.item_description = ui_item.item_description, item_description
+		orig_footer, ui_item.build_desc_footer = ui_item.build_desc_footer, ptd_footer
 	end
-	if not orig_footer then
-		if ui_item and type(ui_item.build_desc_footer) == "function" then
-			orig_footer = ui_item.build_desc_footer
-			ui_item.build_desc_footer = ptd_footer
-		else
-			printf("%s ui_item.build_desc_footer not found: tooltip lines go to the end", TAG)
-		end
-	end
-	install_section_hook()
-end
-
-local function refresh_section_hook()
-	install_section_hook()
-	return true
+	hook_sections()
 end
 
 ------------------------------------------------------------
@@ -302,7 +252,7 @@ local PICTOS_KEY = "ptd_pictos"
 local TYPE_PICTO = { [0] = "hc", "l", "t", "d", "w", "t", "p", "b", "v", "v", "t", "p", "b", "v", "v", "v", "v" }
 local DOT_Y, ICON_PX = 102, 100
 
--- pictograms of the item icon as { {letter, centre x}, ... }, or nil when the icon has no known pictogram row
+-- pictograms of the item icon as { letter = centre x }, or nil when the icon has no known pictogram row
 local pic_cache = {}
 local function item_pictos(sec)
 	local v = pic_cache[sec]
@@ -324,8 +274,7 @@ local function item_pictos(sec)
 		end
 		if def then
 			v = {}
-			for letter, x in sgmatch(def, "(%a)([%d%.]+)") do v[#v + 1] = { letter, tonumber(x) } end
-			if #v == 0 then v = false end
+			for letter, x in sgmatch(def, "(%a)([%d%.]+)") do v[letter] = v[letter] or tonumber(x) end
 		end
 	end
 	pic_cache[sec] = v
@@ -413,30 +362,21 @@ local function update_dots(opt)
 		local w, h = DOT_SIZE * ratio, DOT_SIZE
 		-- under its own baked pictogram (several dots of one pictogram side by side); an effect without a
 		-- pictogram on the icon (or an icon without a known pictogram row) gets its dot in a row under the cell
-		local pics = item_pictos(opt.section)
+		local pics = item_pictos(opt.section) or {}
 		local per_slot, loose = {}, {}
 		for i = 1, #vis do
 			local d = vis[i]
-			local pic
-			if pics then
-				local want = TYPE_PICTO[d.t]
-				for k = 1, #want do
-					local letter = ssub(want, k, k)
-					for n = 1, #pics do
-						if pics[n][1] == letter then pic = pics[n]; break end
-					end
-					if pic then break end
-				end
-			end
-			if pic then
-				per_slot[pic] = per_slot[pic] or {}
-				per_slot[pic][#per_slot[pic] + 1] = d
+			local x
+			for letter in sgmatch(TYPE_PICTO[d.t], "%a") do x = x or pics[letter] end
+			if x then
+				per_slot[x] = per_slot[x] or {}
+				per_slot[x][#per_slot[x] + 1] = d
 			else
 				loose[#loose + 1] = d
 			end
 		end
-		for pic, list in pairs(per_slot) do
-			local cx = pic[2] / ICON_PX * cw
+		for pic_x, list in pairs(per_slot) do
+			local cx = pic_x / ICON_PX * cw
 			for k = 1, #list do
 				local x = cx + (k - (#list + 1) / 2) * (w + DOT_GAP) - w / 2
 				list[k].back:SetWndPos(vector2():set(x, DOT_Y / ICON_PX * ch - h / 2))
@@ -488,7 +428,7 @@ end
 ------------------------------------------------------------
 local function after_actor_spawn()
 	-- Other tooltip mods reinstall their description hooks during the first update; run once after them.
-	CreateTimeEvent(0, SECTION_HOOK_EVENT, 0, refresh_section_hook)
+	CreateTimeEvent(0, SECTION_HOOK_EVENT, 0, hook_sections)
 	patch_wheel()
 end
 

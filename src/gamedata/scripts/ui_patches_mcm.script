@@ -1,4 +1,4 @@
--- UI Patches by Expand 0.7.0: settings of all patches.
+-- UI Patches by Expand 0.8.0: settings of all patches, and what several of them share.
 -- Always installed. The page shows only the patches the installer put in.
 
 -- the only defaults table
@@ -17,6 +17,9 @@ DEFAULTS = {
 	message_bg_strength = 30,   -- %, as the health panel of UI Rework's "Alternative BHS Style"
 }
 
+-- strength of the message background, %: one texture per step (STEPS in tools/make_message_bg.py)
+STRENGTH_MIN, STRENGTH_MAX, STRENGTH_STEP = 10, 80, 5
+
 -- MCM value, or the default without MCM. Not to be called during script load or on_mcm_load.
 function get(key)
 	local value = ui_mcm and ui_mcm.get("ui_patches/" .. key)
@@ -24,6 +27,23 @@ function get(key)
 		value = DEFAULTS[key]
 	end
 	return value
+end
+
+-- needed = list of { script name, script, names of the fields a patch uses }. Returns the first one that is missing: a mod
+-- update that renames something turns the patch off instead of crashing
+function find_missing(needed)
+	for _, entry in ipairs(needed) do
+		local name, script, fields = entry[1], entry[2], entry[3]
+		if not script then
+			return name .. ".script"
+		end
+		for _, field in ipairs(fields) do
+			if script[field] == nil then
+				return name .. "." .. field
+			end
+		end
+	end
+	return nil
 end
 
 function on_mcm_load()
@@ -56,7 +76,7 @@ function on_mcm_load()
 	if modxml_uip_message_bg then
 		check("message_bg")
 		check("message_bg_align")
-		add({ id = "message_bg_strength", type = "track", val = 2, def = DEFAULTS.message_bg_strength, min = 10, max = 80, step = 5, prec = 0 })
+		add({ id = "message_bg_strength", type = "track", val = 2, def = DEFAULTS.message_bg_strength, min = STRENGTH_MIN, max = STRENGTH_MAX, step = STRENGTH_STEP, prec = 0 })
 	end
 
 	return { id = "ui_patches", sh = true, gr = page }

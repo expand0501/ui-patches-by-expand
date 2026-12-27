@@ -19,4 +19,8 @@
 	<file name="ui\ui_wearable_slots_vert_3">
 		<texture id="ui_wearable_slots_back_vert_3" x="0" y="0" width="694" height="1536" />
 	</file>
+	<file name="ui\ui_wearable_slots_game">
+		<texture id="ui_wearable_slots_back_game" x="0" y="0" width="684" height="1130" />
+		<texture id="ui_wearable_slots_game_lock" x="720" y="0" width="72" height="72" />
+	</file>
 </w>

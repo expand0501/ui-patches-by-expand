@@ -1,12 +1,15 @@
-UI Patches by Expand 0.7.0
+UI Patches by Expand 0.8.0
 
 Небольшие правки интерфейса. Выбираются в установщике:
 
-- Wearable Slots: слоты для Wearable Devices в инвентаре. Нужны UI Rework G.A.M.M.A. Style и WearableDevices 0.10.2.
-  Все три стиля инвентаря, горизонтальное и вертикальное оружие (при вертикальном слоты оружия и брони чуть ниже).
-- Mag Slots: слоты для магазинов разгрузки над сеткой рюкзака. Нужны UI Rework G.A.M.M.A. Style и одна из версий Mags Redux.
+- Wearable Slots: слоты для Wearable Devices в инвентаре. Нужен WearableDevices 0.10.2. Работает в обычном инвентаре
+  (слоты оружия и брони чуть короче) и в UI Rework G.A.M.M.A. Style (все три стиля, горизонтальное и вертикальное оружие).
+- Mag Slots: слоты для магазинов разгрузки над сеткой рюкзака. Нужна одна из версий Mags Redux.
+  Работает в обычном инвентаре и в UI Rework.
 - No Grenade Names: без названий на значках гранат и мин. Нужен UI Rework Style или Item UI Improvements.
-- SVUI HD Stat Icons: чёткие значки характеристик в подсказках. Нужен UI Rework Style.
+- SVUI HD Stat Icons: чёткие значки характеристик в подсказках. Нужна GAMMA; работает и с UI Rework.
+- Trade Grid Fix: нет линий сетки вокруг кнопок торговли. Нужен UI Rework G.A.M.M.A. Style.
+- Pistol Icon Size: обычный размер иконок Colt M1911 Anarchy и Korth. Нужен GAMMA Overhaul for Attachable Tacticoolness.
 - Camo Dot Position: точка камуфляжа 3DSS не закрывает название оружия. Нужен 3D Shader Scopes.
 - Health Use Preview: здоровье после применения лекарства при наведении. Нужен Body Health System.
 - Pharmacokinetics Tolerance: привыкание к препаратам в подсказках и колесе. Нужен Gameplay Pharmacokinetics.
@@ -18,4 +21,4 @@ UI Patches by Expand 0.7.0
 Настройки: MCM > UI Patches by Expand.
 Можно ставить и удалять по ходу игры, в сохранение ничего не пишется.
 
-Рамки слотов и значки характеристик сделаны на основе графики UI Rework G.A.M.M.A. Style.
+Рамки слотов и значки характеристик сделаны на основе графики UI Rework G.A.M.M.A. Style (автор Sota) и G.A.M.M.A.

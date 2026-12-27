@@ -42,7 +42,7 @@ local function load_patch(strength, on, header, align, ratio)
 			return f
 		end } end,
 		RegisterScriptCallback = function(n, f) cb[n] = cb[n] or {} table.insert(cb[n], f) end,
-		ui_patches_mcm = { get = function(k) if k == "message_bg" then return on end if k == "message_bg_align" then return align end return strength end },
+		ui_patches_mcm = { STRENGTH_MIN = 10, STRENGTH_MAX = 80, STRENGTH_STEP = 5, get = function(k) if k == "message_bg" then return on end if k == "message_bg_align" then return align end return strength end },
 	}, { __index = _G })
 	local chunk = assert(loadfile("mods/ui-patches-by-expand/src/gamedata/scripts/modxml_uip_message_bg.script"))
 	setfenv(chunk, env)
@@ -130,8 +130,15 @@ T.test("messages aligned with the health display", function()
 	on = false
 	cb.on_option_change[1]()
 	assert(live.x == 0, "moves back at once")
-	env.db.actor = nil
 	on = true
+	cb.on_option_change[1]()
+	local aligned = live.x
+	assert(aligned < 0, "moves left again")
+	live.x = 0 -- a new window after a resolution change
+	cb.on_screen_resolution_changed[1]()
+	assert(live.x == aligned, "aligned again after a resolution change")
+	live.x = 0
+	env.db.actor = nil
 	cb.on_option_change[1]()
 	assert(live.x == 0, "no level: window untouched")
 end)

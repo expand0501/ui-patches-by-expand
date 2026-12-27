@@ -73,9 +73,9 @@ def draw(out, parts, box):
     out[y0:y1, x0:x1] = np.dstack([g, g, g, a])
 
 
-def load(suffix):
+def load(suffix, src=SRC):
     """Uncompressed BGRA sheet -> RGBA array (PIL takes minutes on these)."""
-    raw = (SRC / f'ui_actor_menu{suffix}.dds').read_bytes()
+    raw = (src / f'ui_actor_menu{suffix}.dds').read_bytes()
     h, w = struct.unpack('<II', raw[12:20])
     assert struct.unpack('<I', raw[88:92])[0] == 32, 'not a 32-bit DDS'
     return np.frombuffer(raw, np.uint8, h * w * 4, 128).reshape(h, w, 4)[:, :, [2, 1, 0, 3]]
@@ -113,6 +113,7 @@ def vertical(a):
 
 def write(sheet, name):
     work = ROOT / 'reports/wearable-slots-mockup'
+    work.mkdir(parents=True, exist_ok=True)
     png = work / (name + '.png')
     Image.fromarray(sheet).save(png)
     dst = MOD / 'src/gamedata/textures/ui'
@@ -143,4 +144,5 @@ def main():
             view.crop((0, 0, 694, 1180)).save(ROOT / f'reports/wearable-slots-mockup/bg_{name}.png')
 
 
-main()
+if __name__ == '__main__':
+    main()

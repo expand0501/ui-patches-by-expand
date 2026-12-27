@@ -1,4 +1,4 @@
--- UI Patches by Expand 0.7.0: dark background behind PDA messages
+-- UI Patches by Expand 0.8.0: dark background behind PDA messages
 -- One soft-edged panel per message, made when the message arrives. It is a direct child of the message, so the engine
 -- fades it together with the text.
 -- This file must run its on_game_start before other mods that add pictures to messages (they are drawn in the order they
@@ -10,7 +10,6 @@ local MARGIN = 3		-- half of the gap between two messages, UI units
 local ROOM = 12			-- left of the messages
 local FOOT = 5			-- below: the list always ends at its last message, so every message gets higher by this and the
 				-- gap between messages smaller by the same. shortcut: under 1080 lines the edge is cut slightly
-local STRENGTH_MIN, STRENGTH_MAX, STRENGTH_STEP = 10, 80, 5	-- one texture per step
 
 -- UI units from the screen's left edge to where a shadow reaches half strength
 local PANEL_EDGE = 15 - MARGIN	-- ours: the game's messages start at 15
@@ -41,8 +40,9 @@ end
 
 local function load_settings()
 	enabled = ui_patches_mcm.get("message_bg")
-	local step = math.floor(ui_patches_mcm.get("message_bg_strength") / STRENGTH_STEP + 0.5) * STRENGTH_STEP
-	node = "strength_" .. math.max(STRENGTH_MIN, math.min(STRENGTH_MAX, step))
+	local mcm = ui_patches_mcm
+	local strength = math.floor(mcm.get("message_bg_strength") / mcm.STRENGTH_STEP + 0.5) * mcm.STRENGTH_STEP
+	node = "strength_" .. math.max(mcm.STRENGTH_MIN, math.min(mcm.STRENGTH_MAX, strength))
 	align_messages()
 end
 
@@ -117,6 +117,8 @@ end
 
 function on_game_start()
 	RegisterScriptCallback("on_option_change", load_settings)
+	-- the engine makes a new messages window then, also after a language change
+	RegisterScriptCallback("on_screen_resolution_changed", align_messages)
 	RegisterScriptCallback("on_news_received", add_panel)
 	-- handlers run in the order they were registered
 	RegisterScriptCallback("actor_on_first_update", function()

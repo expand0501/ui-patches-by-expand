@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
-  <moduleName>UI Patches by Expand 0.7.0</moduleName>
+  <moduleName>UI Patches by Expand 0.8.0</moduleName>
   <requiredInstallFiles>
     <file source="README_EN.txt" destination="README_EN.txt" />
     <file source="README_RU.txt" destination="README_RU.txt" />
@@ -16,19 +16,22 @@
   <installSteps order="Explicit">
     <installStep name="Patches / Правки">
       <optionalFileGroups order="Explicit">
-        <group name="UI Rework G.A.M.M.A. Style" type="SelectAny">
+        <group name="Inventory / Инвентарь" type="SelectAny">
           <plugins order="Explicit">
             <plugin name="Wearable Slots">
-              <description>Inventory slots for Wearable Devices. Requires UI Rework G.A.M.M.A. Style and WearableDevices 0.10.2.&#10;&#10;Слоты для Wearable Devices в инвентаре. Требуется UI Rework G.A.M.M.A. Style и WearableDevices 0.10.2.</description>
+              <description>Inventory slots for Wearable Devices. Default inventory or UI Rework. Requires WearableDevices 0.10.2.&#10;&#10;Слоты для Wearable Devices в инвентаре. Обычный инвентарь или UI Rework. Требуется WearableDevices 0.10.2.</description>
               <files>
                 <file source="gamedata\scripts\ui_wearable_slots.script" destination="gamedata\scripts\ui_wearable_slots.script" />
                 <file source="gamedata\scripts\ui_wearable_slots_mcm.script" destination="gamedata\scripts\ui_wearable_slots_mcm.script" />
                 <file source="gamedata\configs\ui\ui_wearable_slots.xml" destination="gamedata\configs\ui\ui_wearable_slots.xml" />
                 <file source="gamedata\configs\ui\ui_wearable_slots_16.xml" destination="gamedata\configs\ui\ui_wearable_slots_16.xml" />
                 <file source="gamedata\configs\ui\ui_wearable_slots_21.xml" destination="gamedata\configs\ui\ui_wearable_slots_21.xml" />
+                <file source="gamedata\configs\ui\ui_wearable_slots_game.xml" destination="gamedata\configs\ui\ui_wearable_slots_game.xml" />
+                <file source="gamedata\configs\ui\ui_wearable_slots_game_43.xml" destination="gamedata\configs\ui\ui_wearable_slots_game_43.xml" />
                 <file source="gamedata\configs\ui\textures_descr\ui_wearable_slots_textures.xml" destination="gamedata\configs\ui\textures_descr\ui_wearable_slots_textures.xml" />
                 <file source="gamedata\textures\ui\ui_wearable_slots.dds" destination="gamedata\textures\ui\ui_wearable_slots.dds" />
                 <file source="gamedata\textures\ui\ui_wearable_slots_1.dds" destination="gamedata\textures\ui\ui_wearable_slots_1.dds" />
+                <file source="gamedata\textures\ui\ui_wearable_slots_game.dds" destination="gamedata\textures\ui\ui_wearable_slots_game.dds" />
                 <file source="gamedata\textures\ui\ui_wearable_slots_2.dds" destination="gamedata\textures\ui\ui_wearable_slots_2.dds" />
                 <file source="gamedata\textures\ui\ui_wearable_slots_vert_1.dds" destination="gamedata\textures\ui\ui_wearable_slots_vert_1.dds" />
                 <file source="gamedata\textures\ui\ui_wearable_slots_vert_2.dds" destination="gamedata\textures\ui\ui_wearable_slots_vert_2.dds" />
@@ -37,7 +40,7 @@
               <typeDescriptor><type name="Optional" /></typeDescriptor>
             </plugin>
             <plugin name="Mag Slots">
-              <description>Inventory slots for loadout magazines. Requires UI Rework G.A.M.M.A. Style and a Mags Redux version.&#10;&#10;Слоты для магазинов разгрузки в инвентаре. Требуется UI Rework G.A.M.M.A. Style и одна из версий Mags Redux.</description>
+              <description>Inventory slots for loadout magazines. Default inventory or UI Rework. Requires a Mags Redux version.&#10;&#10;Слоты для магазинов разгрузки в инвентаре. Обычный инвентарь или UI Rework. Требуется одна из версий Mags Redux.</description>
               <files>
                 <file source="gamedata\scripts\ui_mag_slots.script" destination="gamedata\scripts\ui_mag_slots.script" />
                 <file source="gamedata\configs\ui\ui_mag_slots.xml" destination="gamedata\configs\ui\ui_mag_slots.xml" />
@@ -54,7 +57,7 @@
               <typeDescriptor><type name="Optional" /></typeDescriptor>
             </plugin>
             <plugin name="SVUI HD Stat Icons">
-              <description>Sharper stat icons in item tooltips. Requires UI Rework G.A.M.M.A. Style.&#10;&#10;Чёткие значки характеристик в подсказках. Требуется UI Rework G.A.M.M.A. Style.</description>
+              <description>Sharper stat icons in item tooltips. Requires GAMMA; works with UI Rework too.&#10;&#10;Чёткие значки характеристик в подсказках. Требуется GAMMA; работает и с UI Rework.</description>
               <files>
                 <file source="gamedata\configs\ui\textures_descr\zz_ui_svui_stats_hd.xml" destination="gamedata\configs\ui\textures_descr\zz_ui_svui_stats_hd.xml" />
                 <file source="gamedata\textures\ui\ui_svui_stats_hd.dds" destination="gamedata\textures\ui\ui_svui_stats_hd.dds" />
@@ -63,8 +66,26 @@
             </plugin>
           </plugins>
         </group>
+        <group name="UI Rework G.A.M.M.A. Style" type="SelectAny">
+          <plugins order="Explicit">
+            <plugin name="Trade Grid Fix">
+              <description>No grid lines around the trade buttons. Requires UI Rework G.A.M.M.A. Style.&#10;&#10;Убирает линии сетки вокруг кнопок торговли. Требуется UI Rework G.A.M.M.A. Style.</description>
+              <files>
+                <file source="gamedata\scripts\uip_trade_grid.script" destination="gamedata\scripts\uip_trade_grid.script" />
+              </files>
+              <typeDescriptor><type name="Optional" /></typeDescriptor>
+            </plugin>
+          </plugins>
+        </group>
         <group name="Other mods / Другие моды" type="SelectAny">
           <plugins order="Explicit">
+            <plugin name="Pistol Icon Size">
+              <description>Normal icon size for the Colt M1911 Anarchy and the Korth. Requires GAMMA Overhaul for Attachable Tacticoolness.&#10;&#10;Обычный размер иконок Colt M1911 Anarchy и Korth. Требуется GAMMA Overhaul for Attachable Tacticoolness.</description>
+              <files>
+                <file source="gamedata\configs\mod_system_uip_pistol_icon_size.ltx" destination="gamedata\configs\mod_system_uip_pistol_icon_size.ltx" />
+              </files>
+              <typeDescriptor><type name="Optional" /></typeDescriptor>
+            </plugin>
             <plugin name="Camo Dot Position">
               <description>Moves the 3DSS camo dot off the gun name. Requires 3D Shader Scopes.&#10;&#10;Убирает точку камуфляжа 3DSS с названия оружия. Требуется 3D Shader Scopes.</description>
               <files>

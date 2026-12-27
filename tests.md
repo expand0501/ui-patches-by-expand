@@ -4,7 +4,7 @@ Setup: UI Rework, WearableDevices and this mod enabled (the old separate mods di
 
 1. Open the inventory: row under the weapons, frames match the cells, nothing overlaps the F1-F4 row, belt or stats.
 2. Bolt and grenade slots (moved down): click, drag, hover.
-3. No bracer: locks on forearm, side, accessory. Drag the Promin there: "Wear the bracer first".
+3. No bracer: locks on forearm, side, patch. Drag the Promin there: "Wear the bracer first".
 4. Put on and take off each device by drag and by double-click; it leaves and returns to the grid; the arm shows it.
 5. Right-click on worn devices: WD's own actions (detach, customize, battery, remove module).
 6. Promin: markers, tooltip, install a module by drag, remove it by right-click.
@@ -53,3 +53,32 @@ Setup: UI Rework, a Mags Redux version, this patch.
 33. Health preview: hover a medicine at the edge of the grid, move straight out: the bar shows the real health within a
     moment; back on the same medicine: the preview returns. The limbs may keep their preview (BHS does that).
 34. Hover a wearable device in the backpack, leave the grid straight from it, return: its slot lights up again.
+
+## 0.7.1: trade grid and suit change
+
+Restart the game first (new script file).
+
+35. Trade: no grid lines between the deal rows, the buy / sell row and the item list, on both sides; then inventory and
+    loot: the whole grid is back. The same with small icons.
+36. Loadout with medium mags, change to another suit with enough medium slots: the mags are in their slots, also with the
+    dressing animation. Then take the suit off and put it on again.
+37. Change to a suit with fewer slots, with full and empty mags in the loadout: the ones with the most rounds are in, the rest
+    is in the backpack and stays there when a pouch is put on later.
+38. Change the resolution with a save loaded, then get a PDA message: its background starts where the health display's does.
+39. Suit on, loadout full: take a pouch off and put it on again: its mags stay in the backpack.
+40. Raise the arm with the Promin, open the inventory, put a module in: move the cursor off the Promin and back: its tooltip
+    lists the module. Take the Promin off: no module lines in the tooltip.
+
+## Default inventory (0.8.0; profile `Claude Test without UI rework`)
+
+41. Open the inventory: wearable row between the lower slots and the quick slots; icons, bars, labels and highlights sit in
+    their frames; artefact slots (with more than 5: the scroll arrows beside them), locks and stats look right; no seam above the stats.
+42. Repeat 2-9 and 12: drag, double-click, right-click, locks, Promin markers, glowstick, loot, trade, repair.
+43. Mag slots: strip above the grid in inventory, loot and trade; as wide as the grid; none in repair. Drag and double-click.
+44. MCM "Show wearable slots" and "Show magazine slots" off and on, reopen each time. Off: the game's own layout and picture.
+45. Item tooltips: all stat icons sharp. Grenades without names, camo dot beside the gun name.
+46. Enable UI Rework again (restart): tests 1 and 10, both slot patches as before.
+47. Restart the game. Debug spawn menu, pistols, and the inventory: the Colt M1911 Anarchy and the Korth are as big as the other
+    pistols (one cell), picture not cut off.
+48. After the cleanup, with a little tolerance to a medicine: its tooltip in the inventory has the tolerance line and the quick wheel
+    its dot under the pictogram. Open and close the pause menu, look again: the same, in the inventory and in tooltips outside it.

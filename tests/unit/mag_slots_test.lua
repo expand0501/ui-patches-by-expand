@@ -75,6 +75,11 @@ local function setup(o)
 	gui.CC.actor_bag = container("actor_bag", 121, 602)
 	gui.CC.actor_trade_bag = container("actor_trade_bag", 379, 344)
 	gui.CC.npc_bag = container("npc_bag", 121, 602)
+	if o.game then -- the default inventory: no grid pictures, no styles, Reset runs at every opening
+		class.UpdateStyles, gui.player_grid = nil, nil
+		gui.CC.actor_bag.cols, gui.CC.actor_trade_bag.cols = 10, 10
+		class.Reset = function(self, obj) w.y_at_reset = self.CC.actor_bag.prof.pos.y return obj end
+	end
 
 	local data = function(id) return w.carried[id] end
 	local stubs = {
@@ -84,6 +89,7 @@ local function setup(o)
 		zz_hd_inventory_icons_patches = {},
 		aaa_rax_icon_override_mcm = { icon_override = { section_exist = function(_, s) return s == "drum" end,
 			r_float_ex = function(_, _, key) return key == "inv_grid_scale" and 4 or 8 end } }, -- 2x2 at scale 4
+		db = { actor = { item_in_slot = function() return not w.no_suit and {} or nil end } },
 		level = { object_by_id = function(id) return w.inv[id] end },
 		time_global = function() return w.now end,
 		vector2 = function() return { set = function(_, x, y) return { x = x, y = y } end } end,
@@ -91,12 +97,12 @@ local function setup(o)
 		utils_ui = { UICellContainer = function(id) return container(id, 0, 84) end },
 		utils_xml = {
 			screen_ratio = function() return 1 end,
-			lerp_color = function(v) return v end,
+			lerp_color = function(v, lo, mid, hi) w.colors = { lo, mid, hi } return v end,
 		},
-		z_item_icon_info = { bar_list = { condition_progess_bar = {} } },
-		ui_inventory = { UIInventory = class, GUI = gui, ui_rework_support = {} },
+		z_item_icon_info = not o.plain and { bar_list = { condition_progess_bar = { min = "lo", mid = "mid", max = "hi" } } } or false, -- nil would become a stub
+		ui_inventory = { UIInventory = class, GUI = gui, ui_rework_support = not o.game and {} or nil },
 		actor_menu = { set_msg = function(_, s) w.msgs[#w.msgs + 1] = s end },
-		ui_patches_mcm = { get = function() return w.mcm ~= false end },
+		ui_patches_mcm = { get = function() return w.mcm ~= false end, find_missing = T.load_script("ui_patches_mcm", {}).find_missing },
 		utils_item = { in_actor_inv = function(obj) return obj:id() ~= w.on_ground end },
 		IsWeapon = function(obj) return obj:section() == "wpn" end,
 		SYS_GetParam = function(_, s, key, def)
@@ -111,14 +117,25 @@ local function setup(o)
 		printf = function(s, a) w.log = s:format(a) end,
 		magazine_binder = {
 			get_carried_mags = function(t) for id, d in pairs(w.carried) do t[id] = d end end,
+			get_data = function(id) return w.data and w.data[id] end,
 			get_loadout_size = function() return { small = w.cap.small, medium = w.cap.medium, large = w.cap.large } end,
 			is_carried_mag = function(id) return data(id) ~= nil end,
 			is_magazine = function(obj) return MAGS[obj:section()] ~= nil end,
 			room_in_pouch = function() return not w.full end,
+			toggle_carried_mag = function(id)
+				if w.carried[id] then w.carried[id] = nil return false end
+				local n = 0
+				for _ in pairs(w.carried) do n = n + 1 end
+				if n < w.room then w.carried[id] = { loaded = {} } return true end
+			end,
+			validate_loadout = function()
+				local n = 0
+				for id in pairs(w.carried) do n = n + 1 if n > w.room then w.carried[id] = nil end end
+			end,
 		},
 		magazines_keybinds = {}, DIK_keys = { DIK_LSHIFT = 42, DIK_RSHIFT = 54 },
 		key_state = function(k) return k == w.key and 1 or 0 end,
-		magazines = { func_unload_ammo = function(obj) w.unloaded = obj:id() end, loadout_func = function(obj)
+		magazines = { inventory_refresh = function() w.mags_refreshed = (w.mags_refreshed or 0) + 1 end, func_unload_ammo = function(obj) w.unloaded = obj:id() end, loadout_func = function(obj)
 			local id = obj:id()
 			w.carried[id] = not w.carried[id] and { loaded = {} } or nil
 		end },
@@ -136,6 +153,8 @@ local function setup(o)
 	end
 	if w.callbacks.actor_on_first_update then w.callbacks.actor_on_first_update() end
 	w.gui = gui
+	w.env, w.binder = env, stubs.magazine_binder
+	w.validate = function(room, no_suit) w.room, w.no_suit = room, no_suit stubs.magazine_binder.validate_loadout() end
 	w.add = function(id, section, rounds)
 		w.inv[id] = item(id, section)
 		if rounds then
@@ -147,7 +166,7 @@ local function setup(o)
 	end
 	if not o.missing then
 		gui:InitControls()
-		gui:UpdateStyles()
+		if o.game then gui:Reset() else gui:UpdateStyles() end
 		w.cc, w.strip = gui.CC.actor_mags, gui.mag_strip
 	end
 	return w
@@ -179,6 +198,21 @@ T.test("filled slots first, by size; a full size overflows into the next one", f
 	T.eq(letters(w), "S2 M3 M1 L4")
 	T.eq(w.strip.rounds[1].text, "8") T.eq(w.strip.rounds[2].text, "3") T.eq(w.strip.rounds[1].color, 1)
 	T.eq(w.strip.rounds[4].text, "75")
+end)
+
+-- 0.8.0: the strip stayed off in plain Anomaly, where no mod brings z_item_icon_info
+T.test("round count colors: the ones of the item icon mod, or our own without it", function()
+	local w = setup()
+	w.add(1, "ak", 15)
+	w.gui:UpdateSlots()
+	T.eq(table.concat(w.colors, " "), "lo mid hi")
+	w = setup({ game = true, plain = true })
+	T.eq(w.log, nil)
+	w.add(1, "ak", 15)
+	w.gui:UpdateSlots()
+	T.eq(w.strip.rounds[1].text, "15") T.eq(w.strip.rounds[1].color, 0.5)
+	-- lerp_color wants alpha, red, green, blue and the share the color belongs to
+	for i, share in ipairs({ 0, 0.5, 1 }) do T.eq(#w.colors[i], 5) T.eq(w.colors[i][5], share) end
 end)
 
 T.test("a mag over the capacity is still shown, without a letter", function()
@@ -402,6 +436,107 @@ T.test("right-click actions are the backpack's; a missing function turns the pat
 	w = setup({ missing = true })
 	T.ok(w.log:find("magazine_binder.room_in_pouch", 1, true))
 	T.eq(w.gui:Cont_Custom(nil, "actor_mags"), false)
+end)
+
+local function count(t) local n = 0 for _ in pairs(t) do n = n + 1 end return n end
+
+T.test("suit change: thrown out mags go back in, once, and only those still carried", function()
+	local w = setup()
+	for id = 1, 4 do w.add(id, "ak", 5) end
+	w.validate(1, true) -- suit off
+	T.eq(count(w.carried), 1)
+	w.validate(1, true) -- something else is put on, still no room
+	T.eq(count(w.carried), 1)
+	w.validate(4)
+	T.eq(count(w.carried), 4) T.eq(w.mags_refreshed, 1)
+	w.validate(0, true)
+	w.on_ground = 2
+	w.validate(4)
+	T.eq(count(w.carried), 3) T.eq(w.carried[2], nil)
+end)
+
+T.test("a smaller suit takes what fits; the rest is forgotten", function()
+	local w = setup()
+	for id = 1, 4 do w.add(id, "ak", 5) end
+	w.validate(0, true) w.validate(2)
+	T.eq(count(w.carried), 2)
+	w.validate(4)
+	T.eq(count(w.carried), 2)
+end)
+
+T.test("a suit without room for any: all are forgotten", function()
+	local w = setup()
+	for id = 1, 4 do w.add(id, "ak", 5) end
+	w.validate(0, true)
+	w.validate(0) w.validate(4)
+	T.eq(count(w.carried), 0)
+end)
+
+T.test("a backpack or pouch taken off with a suit on: its mags stay out", function()
+	local w = setup()
+	for id = 1, 4 do w.add(id, "ak", 5) end
+	w.validate(2) w.validate(4)
+	T.eq(count(w.carried), 2)
+end)
+
+T.test("a smaller suit takes the mags with the most rounds", function()
+	for _, full in ipairs({ { 1, 2 }, { 3, 4 }, { 1, 4 }, { 2, 3 } }) do
+		local w = setup()
+		w.data = {}
+		for id = 1, 4 do
+			w.add(id, "ak", 0)
+			w.data[id] = { loaded = {} }
+		end
+		for _, id in ipairs(full) do w.data[id].loaded = { "a", "a" } end
+		w.validate(0, true) w.validate(2)
+		T.eq(count(w.carried), 2)
+		for _, id in ipairs(full) do T.eq(w.carried[id] ~= nil, true) end
+	end
+end)
+
+T.test("a backpack or pouch worn before the suit takes some; the suit still gets the rest", function()
+	local w = setup()
+	for id = 1, 4 do w.add(id, "ak", 5) end
+	w.validate(0, true) w.validate(1, true)
+	T.eq(count(w.carried), 1)
+	w.validate(4)
+	T.eq(count(w.carried), 4)
+end)
+
+T.test("switched off: the mags mod is left alone", function()
+	local w = setup()
+	w.mcm = false
+	w.callbacks.on_option_change()
+	w.add(1, "ak", 5)
+	w.validate(0, true) w.validate(4)
+	T.eq(count(w.carried), 0)
+end)
+
+T.test("scripts that survive a load (-keep_lua) patch the inventory and the mags mod once", function()
+	local w = setup()
+	local init, parse = w.gui.InitControls, w.gui.ParseInventory
+	local validate = w.binder.validate_loadout
+	w.env.on_game_start()
+	w.callbacks.actor_on_first_update()
+	T.eq(w.gui.InitControls, init) T.eq(w.gui.ParseInventory, parse) T.eq(w.binder.validate_loadout, validate)
+end)
+
+T.test("default inventory: the strip is as wide as the grid's columns and in place before Reset fills the grid", function()
+	local w = setup({ game = true })
+	T.eq(letters(w), "S S S S M M M M L")
+	T.eq(w.gui:Reset("x"), "x") T.eq(w.y_at_reset, 121 + 86)
+	T.eq(w.cc.prof.w, 431)
+	w.gui.mode = "trade"
+	w.gui:Reset()
+	T.eq(w.gui.CC.actor_bag.prof.pos.y, 121) T.eq(w.gui.CC.actor_trade_bag.prof.pos.y, 379 + 86)
+	w.gui.mode = "repair"
+	w.gui:Reset()
+	T.eq(w.gui.CC.actor_trade_bag.prof.pos.y, 379) T.eq(w.cc.prof.shown, false)
+	w.gui.mode = "inventory"
+	w.mcm = false
+	w.callbacks.on_option_change()
+	w.gui:Reset()
+	T.eq(w.gui.CC.actor_bag.prof.pos.y, 121) T.eq(w.gui.CC.actor_bag.prof.h, 602)
 end)
 
 return T.run()

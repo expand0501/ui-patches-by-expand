@@ -1,4 +1,4 @@
--- UI Patches by Expand 0.7.0: transition fade
+-- UI Patches by Expand 0.8.0: transition fade
 -- Fades the whole screen, HUD included, to black while a level change or scripted travel is prepared.
 
 local FADE_OUT_MS = 1000
@@ -36,9 +36,6 @@ function transition_hud_fade_window:__init() super()
 	self.alpha = 0
 	self.elapsed = 0
 	self.last = time_global()
-end
-
-function transition_hud_fade_window:__finalize()
 end
 
 -- another transition while this one is running: go back to black from the current opacity

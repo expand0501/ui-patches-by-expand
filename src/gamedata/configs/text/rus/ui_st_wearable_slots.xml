@@ -7,7 +7,7 @@
 		<text>свободный отсек</text>
 	</string>
 	<string id="st_wearable_slots_bracer">
-		<text>Наруч</text>
+		<text>Нарукавник</text>
 	</string>
 	<string id="st_wearable_slots_forearm">
 		<text>Предплечье</text>
@@ -19,6 +19,6 @@
 		<text>Бок</text>
 	</string>
 	<string id="st_wearable_slots_accessory">
-		<text>Аксессуар</text>
+		<text>Нашивка</text>
 	</string>
 </string_table>

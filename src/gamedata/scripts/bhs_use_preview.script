@@ -1,4 +1,4 @@
--- UI Patches by Expand 0.7.0: health use preview
+-- UI Patches by Expand 0.8.0: health use preview
 -- While an item is hovered, the Body Health System bars show the state after using it.
 -- Overall health: inventory and quick action wheel (picture HUD).
 -- Limbs: quick action wheel only; in the inventory BHS already previews them itself.
@@ -179,7 +179,7 @@ end
 -- Safety net: if the wheel closed without GUI_on_hide reaching us, drop the preview.
 local safety_next = 0
 local function actor_on_update()
-	if not (focused_id or wheel_section or real_bar or (zzz_player_injuries and zzz_player_injuries.preview and zzz_player_injuries.preview.health == limb_health)) then
+	if not (focused_id or wheel_section) then -- there is no preview without one of them
 		return
 	end
 	local now = time_global()

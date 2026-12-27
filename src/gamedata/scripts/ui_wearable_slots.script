@@ -1,5 +1,6 @@
--- UI Patches by Expand 0.7.0
--- A row of cells in the UI Rework inventory that shows and controls what the Wearable Devices mod says is worn.
+-- UI Patches by Expand 0.8.0
+-- A row of cells in the inventory that shows and controls what the Wearable Devices mod says is worn.
+-- Two layouts: UI Rework G.A.M.M.A. Style and the default inventory (plain Anomaly and GAMMA).
 -- The cells are UI only: no engine slots, nothing is saved. Worn items stay in the backpack and are hidden from its grid.
 
 
@@ -32,6 +33,16 @@ local VERT_LOWER = { 1, 5, 8, 9, 13 } -- cells under them, moved up by VERT_H
 local QUICK_Y = 28
 local BELT_Y, BELT_H, BELT_CELL_Y = 12, -12, -6
 
+-- the default inventory, matched to tools/make_background_game.py; quick slots move by QUICK_Y too
+local GAME_BACK = "ui_inGame2_inventory_back"
+local GAME_BACK_OURS = "ui_wearable_slots_back_game"
+local GAME_BACK_SHARE = 1130 / 1536   -- part of the panel height our picture covers; the stats below it stay the game's
+local GAME_VERT_H = -25
+local GAME_LOWER = { 1, 4, 6, 8, 9, 13 }
+local GAME_BELT_Y, GAME_LOCK_Y, GAME_LOCK_H = 10, 7, -13
+local GAME_WIDE = 300                 -- panel width: 273 in the 16:9 layout, 341 in the 4:3 layout
+
+local rework = false -- UI Rework runs, set in on_game_start
 local enabled = true -- MCM, read in on_game_start
 local next_poll = 0
 
@@ -155,6 +166,9 @@ end
 -- Layout
 ----------------------------------------------------------------
 local function background()
+	if not rework then
+		return enabled and GAME_BACK_OURS or nil
+	end
 	local settings = ui_inventory.color_settings
 	return enabled and BACKGROUNDS[settings.use_inv_vert and true or false][settings.use_alt_inv]
 end
@@ -199,6 +213,24 @@ local function collect_changes(gui, equ, vert)
 	return list
 end
 
+local function collect_game_changes(gui, equ)
+	local list = {}
+	add_container(list, equ, 0, QUICK_Y)
+	add_container(list, gui.CC["actor_quick"], QUICK_Y, 0)
+	add_container(list, gui.CC["actor_belt"], GAME_BELT_Y, 0)
+	for i = 1, #gui.blocker_arty do
+		add_change(list, gui.blocker_arty[i], GAME_LOCK_Y, GAME_LOCK_H)
+	end
+	add_change(list, equ.cell[VERT_ARMOUR].cell, 0, GAME_VERT_H)
+	add_change(list, equ.cell[VERT_ARMOUR].hl, 0, GAME_VERT_H)
+	for _, i in ipairs(GAME_LOWER) do
+		add_change(list, equ.cell[i].cell, GAME_VERT_H, 0)
+		add_change(list, equ.cell[i].hl, GAME_VERT_H, 0)
+	end
+	add_change(list, gui.blocker_bkpk, GAME_VERT_H, 0) -- lies over cell 13
+	return list
+end
+
 local function place_weapon(ci, height, second_y, on)
 	local pos = ci.cell:GetWndPos()
 	local x, y = pos.x, pos.y
@@ -239,12 +271,49 @@ local function set_changes(row, on)
 	end
 end
 
+-- our picture on the slots, the game's own one on the stats below them
+local function set_game_background(gui, texture)
+	local back, rest = gui.equ_background, gui.wearable_rest
+	if rest.win:IsShown() == (texture ~= nil) then
+		return
+	end
+	back:InitTexture(texture or GAME_BACK)
+	back:SetWndSize(vector2():set(back:GetWidth(), texture and rest.top or rest.top + rest.win:GetHeight()))
+	rest.win:Show(texture ~= nil)
+end
+
+local function set_rework_look(gui, row, texture)
+	gui.equ_background:InitTexture(texture)
+	local settings = ui_inventory.color_settings
+	local lock = "ui_inGame2_artefact_blocker" .. ui_inventory.ui_rework_support.str_blocker_lst[settings.use_alt_blockers]
+	for i = 1, #SLOTS do
+		row.lock[i]:InitTexture(lock)
+		row.label[i]:Show(settings.use_inv_labels and true or false)
+	end
+end
+
+-- the arrows of Artefacts Belt Scroller stand beside the belt but are not part of it; that mod makes them after our rows
+local function add_belt_arrows(gui)
+	if gui.wearable_arrows then
+		return
+	end
+	gui.wearable_arrows = true
+	local dy = rework and BELT_Y + BELT_CELL_Y or GAME_BELT_Y
+	for _, name in ipairs({ "scroll_prev", "scroll_next" }) do
+		if gui[name] then
+			for _, row in pairs(gui.wearable_rows) do
+				add_change(row.changes, gui[name], dy, 0)
+			end
+		end
+	end
+end
+
 local function apply_layout(gui)
 	if not gui.wearable_rows then
 		return
 	end
-	local settings = ui_inventory.color_settings
-	local row = gui.wearable_rows[settings.use_inv_vert and true or false]
+	add_belt_arrows(gui)
+	local row = gui.wearable_rows[rework and ui_inventory.color_settings.use_inv_vert and true or false]
 	local texture = background()
 	local on = texture and true or false
 
@@ -255,13 +324,12 @@ local function apply_layout(gui)
 	for i = 2, 3 do
 		place_weapon(row.equ.cell[i], row.weapon_h + (on and row.cell_dh or 0), row.second_y, on)
 	end
+	if not rework then
+		set_game_background(gui, texture)
+	elseif texture then
+		set_rework_look(gui, row, texture)
+	end
 	if texture then
-		gui.equ_background:InitTexture(texture)
-		local lock = "ui_inGame2_artefact_blocker" .. ui_inventory.ui_rework_support.str_blocker_lst[ui_inventory.color_settings.use_alt_blockers]
-		for i = 1, #SLOTS do
-			row.lock[i]:InitTexture(lock)
-			row.label[i]:Show(ui_inventory.color_settings.use_inv_labels and true or false)
-		end
 		row.cc:SetGridSpecs(row.equ.grid_size, row.equ.grid_line)
 	end
 	row.on = on
@@ -281,9 +349,7 @@ local function apply_layout(gui)
 	gui.wearable_applied = want
 end
 
-local function create_row(gui, equ, vert)
-	local xml = CScriptXmlInit()
-	xml:ParseFile("ui_wearable_slots.xml")
+local function create_row(gui, xml, equ, vert)
 
 	-- a manual container reads its XML from the owner; the parent is the slot area, so the item picker stays on top
 	local owner_xml = gui.xml
@@ -296,7 +362,7 @@ local function create_row(gui, equ, vert)
 	end
 	cc:Scroll_Reinit(true)
 	gui.xml = owner_xml
-	if vert then
+	if rework and vert then
 		-- the vertical slot area starts further left than the horizontal one
 		local pos = cc.prof:GetWndPos()
 		local dx = gui.actor_equ_def.prof:GetWndPos().x - equ.prof:GetWndPos().x
@@ -314,24 +380,73 @@ local function create_row(gui, equ, vert)
 		row.mark[i]:Show(false)
 	end
 	row.weapon_h = equ.cell[2].cell:GetHeight()
-	row.cell_dh = vert and VERT_H or WEAPON_H
+	row.cell_dh = not rework and GAME_VERT_H or vert and VERT_H or WEAPON_H
 	row.bars = vert and { 2, 3, VERT_ARMOUR } or { 2, 3 }
 	if not vert then
 		row.second_y = math.max(equ.cell[2].cell:GetWndPos().y, equ.cell[3].cell:GetWndPos().y)
 	end
-	row.changes = collect_changes(gui, equ, vert)
+	row.changes = rework and collect_changes(gui, equ, vert) or collect_game_changes(gui, equ)
 	return row
 end
 
-local function create_rows(gui)
+local function create_rework_rows(gui)
 	if not (gui.actor_equ_def and gui.actor_equ_vert) then
 		printf(TAG .. "off: UI Rework's two slot layouts not found")
+		return nil
+	end
+	local xml = CScriptXmlInit()
+	xml:ParseFile("ui_wearable_slots.xml")
+	return {
+		[false] = create_row(gui, xml, gui.actor_equ_def, false),
+		[true] = create_row(gui, xml, gui.actor_equ_vert, true),
+	}
+end
+
+-- our picture only fits the slots where the game puts them; a mod that moves them turns the row off
+local function has_game_layout(gui)
+	local equ, quick, belt = gui.CC["actor_equ"], gui.CC["actor_quick"], gui.CC["actor_belt"]
+	if not (equ and quick and belt and gui.equ_background and gui.blocker_arty and gui.blocker_bkpk and equ.cell[13]) then
+		return false
+	end
+	local function is_at(win, y, h)
+		return math.abs(win:GetWndPos().y - y) < 1 and math.abs(win:GetHeight() - h) < 1
+	end
+	return is_at(gui.equ_background, 0, 768) and is_at(equ.cell[2].cell, 74, 233) and is_at(equ.cell[3].cell, 74, 233)
+		and is_at(equ.cell[7].cell, 132, 173) and is_at(equ.cell[13].cell, 322, 91) and is_at(equ.cell[9].cell, 376, 36)
+		and is_at(quick.prof, 430, 54) and is_at(belt.prof, 510, 50)
+end
+
+local function create_game_rows(gui)
+	if not has_game_layout(gui) then
+		printf(TAG .. "off: another mod changed the slot layout of the inventory")
+		return nil
+	end
+	local back = gui.equ_background
+	local width, height = back:GetWidth(), back:GetHeight()
+	local xml = CScriptXmlInit()
+	xml:ParseFile(width > GAME_WIDE and "ui_wearable_slots_game_43.xml" or "ui_wearable_slots_game.xml")
+
+	-- a child of the panel: it stays under the slots
+	local win = xml:InitStatic("panel_rest", back)
+	local rect = win:GetTextureRect()
+	local top = height * GAME_BACK_SHARE
+	win:SetTextureRect(Frect():set(rect.x1, rect.y1 + (rect.y2 - rect.y1) * GAME_BACK_SHARE, rect.x2, rect.y2))
+	win:SetWndPos(vector2():set(0, top))
+	win:SetWndSize(vector2():set(width, height - top))
+	win:Show(false)
+	gui.wearable_rest = { win = win, top = top }
+	return { [false] = create_row(gui, xml, gui.CC["actor_equ"], true) }
+end
+
+local function create_rows(gui)
+	if rework then
+		gui.wearable_rows = create_rework_rows(gui)
+	else
+		gui.wearable_rows = create_game_rows(gui)
+	end
+	if not gui.wearable_rows then
 		return
 	end
-	gui.wearable_rows = {
-		[false] = create_row(gui, gui.actor_equ_def, false),
-		[true] = create_row(gui, gui.actor_equ_vert, true),
-	}
 	gui.wearable_row = gui.wearable_rows[false]
 	gui.CC[BAG] = gui.wearable_row.cc
 	gui.bag_id[BAG] = EDDListType.iActorSlot
@@ -346,8 +461,29 @@ local function is_row_on(gui)
 	return gui.wearable_row and gui.wearable_row.on
 end
 
+-- true when something was put on, taken off or installed since the last call (any way: menu, key, other window)
+local function has_changed(row)
+	local changed = false
+	local seen = row.seen
+	for i = 1, #SLOTS do
+		local obj = worn_object(SLOTS[i].id)
+		local id = obj and obj:id() or false
+		if seen[i] ~= id then
+			seen[i] = id
+			changed = true
+		end
+	end
+	local modules = table.concat(d_promin.get_installed_modules(), ",")
+	if seen.modules ~= modules then
+		seen.modules = modules
+		changed = true
+	end
+	return changed
+end
+
 local function update_row(gui)
 	local row = gui.wearable_row
+	has_changed(row) -- shown from now on: the next check must not refresh everything again
 	local cc = row.cc
 	local bracer_worn = wd_slots.is_bracer_worn()
 	for i = 1, #SLOTS do
@@ -372,26 +508,6 @@ local function update_row(gui)
 			row.mark[i]:InitTexture(section and "ui_wearable_slots_mark_full" or "ui_wearable_slots_mark_free")
 		end
 	end
-end
-
--- true when something was put on, taken off or installed since the last call (any way: menu, key, other window)
-local function has_changed(row)
-	local changed = false
-	local seen = row.seen
-	for i = 1, #SLOTS do
-		local obj = worn_object(SLOTS[i].id)
-		local id = obj and obj:id() or false
-		if seen[i] ~= id then
-			seen[i] = id
-			changed = true
-		end
-	end
-	local modules = table.concat(d_promin.get_installed_modules(), ",")
-	if seen.modules ~= modules then
-		seen.modules = modules
-		changed = true
-	end
-	return changed
 end
 
 -- worn items leave the backpack grid; the repair window keeps them, its row can't select an item
@@ -497,6 +613,9 @@ end
 local function light_cell(gui, idx)
 	local ci = gui.CC[BAG].cell[idx]
 	ci:Highlight(true, "def", true)
+	if not rework then
+		return
+	end
 	ci.hl:SetTextureColor(ui_inventory.color_settings.slot_colors and gui.faction_color or ui_inventory.slot_colors[9])
 end
 
@@ -545,10 +664,19 @@ local function patch_inventory()
 		create_rows(self)
 	end
 
-	local UpdateStyles = class.UpdateStyles
-	class.UpdateStyles = function(self)
-		UpdateStyles(self)
-		apply_layout(self)
+	-- both run each time the inventory opens, before it fills its cells
+	if rework then
+		local UpdateStyles = class.UpdateStyles
+		class.UpdateStyles = function(self)
+			UpdateStyles(self)
+			apply_layout(self)
+		end
+	else
+		local Reset = class.Reset
+		class.Reset = function(self, ...)
+			apply_layout(self)
+			return Reset(self, ...)
+		end
 	end
 
 	local UpdateSlots = class.UpdateSlots
@@ -618,6 +746,10 @@ end
 -- patched at the first update: UI Rework counts the weight of a sorting tab in its own ParseInventory patch, made in
 -- on_game_start. Ours has to run after it, so that the hidden items still count in the tab they belong to
 local function patch_grid_items()
+	if ui_inventory.uip_patched_wearable_slots_grid then
+		return
+	end
+	ui_inventory.uip_patched_wearable_slots_grid = true
 	local class = ui_inventory.UIInventory
 	local ParseInventory = class.ParseInventory
 	class.ParseInventory = function(self, npc, all, id_list, ignore_kind)
@@ -629,12 +761,13 @@ local function patch_grid_items()
 	end
 end
 
--- tooltip of the worn Promin: one line per module bay
+-- tooltip of the worn Promin: one line per module bay. A patch around item_description, because the game has no callback
+-- for the text and keeps the finished one of the last item: lines added inside it can be out of date
 local function patch_tooltip()
-	local build_desc_footer = ui_item.build_desc_footer
-	ui_item.build_desc_footer = function(obj, sec, str)
-		local result = build_desc_footer(obj, sec, str)
-		if not (enabled and result and obj and d_promin_config.get_tier_of(sec)) then
+	local item_description = ui_item.item_description
+	ui_item.item_description = function(obj, ...)
+		local result = item_description(obj, ...)
+		if not (enabled and result and obj and d_promin_config.get_tier_of(obj:section())) then
 			return result
 		end
 		local worn = worn_object(SLOTS[FOREARM].id)
@@ -653,29 +786,17 @@ local function patch_tooltip()
 	end
 end
 
--- everything we call in the two mods; an update that renames one of these turns this patch off instead of crashing
+-- everything we call in the two mods
 local function find_missing()
-	local needed = {
-		{ "ui_inventory", ui_inventory, { "UIInventory", "ui_rework_support", "color_settings", "slot_colors" } },
+	return ui_patches_mcm.find_missing({
+		{ "ui_inventory", ui_inventory, rework and { "UIInventory", "color_settings", "slot_colors" } or { "UIInventory" } },
 		{ "wd_slots", wd_slots, { "get_mounted_object", "get_slot_of", "is_bracer_worn", "is_in_place", "mount", "unmount" } },
 		{ "d_bracer", d_bracer, { "get_worn_object", "is_bracer_section", "wear", "take_off" } },
 		{ "d_promin", d_promin, { "get_installed_modules", "get_active_bay_ids", "install_module" } },
 		{ "d_promin_config", d_promin_config, { "get_module", "get_module_of_section", "get_tier_of" } },
 		{ "wd_customize", wd_customize, { "get_install_reject_reason" } },
 		{ "wd_inspect", wd_inspect, { "run_swap" } },
-	}
-	for _, entry in ipairs(needed) do
-		local name, script, fields = entry[1], entry[2], entry[3]
-		if not script then
-			return name .. ".script"
-		end
-		for _, field in ipairs(fields) do
-			if script[field] == nil then
-				return name .. "." .. field
-			end
-		end
-	end
-	return nil
+	})
 end
 
 local function load_settings()
@@ -683,14 +804,19 @@ local function load_settings()
 end
 
 function on_game_start()
+	rework = ui_inventory ~= nil and ui_inventory.ui_rework_support ~= nil
 	local missing = find_missing()
 	if missing then
-		printf(TAG .. "off: %s not found (needs UI Rework G.A.M.M.A. Style and Wearable Devices 0.10.2)", missing)
+		printf(TAG .. "off: %s not found (needs Wearable Devices 0.10.2)", missing)
 		return
 	end
 	load_settings()
-	patch_inventory()
-	patch_tooltip()
+	-- the mark is on the game's script: with -keep_lua both survive a load, and a second patch would do everything twice
+	if not ui_inventory.uip_patched_wearable_slots then
+		ui_inventory.uip_patched_wearable_slots = true
+		patch_inventory()
+		patch_tooltip()
+	end
 	RegisterScriptCallback("on_option_change", load_settings)
 	RegisterScriptCallback("actor_on_first_update", patch_grid_items)
 end

@@ -1,5 +1,22 @@
 # History
 
+## 2026-12-26: autotest `uiws`, 0.8.0 (default inventory, mouse, loot, trade, repair)
+
+Run 20261226-142436, profile `Claude Test without UI rework`, save `claude_test_without_ui_rework`, Quark 1.5.5, live link, 1920x1080.
+PASS: `basics` (5), `game_layout` (44), `trade` (26). FAIL: `mouse` (23 passed), `loot` (33), `repair` (24); no Lua error and no log line from the mod.
+- All fails are the test's (verified on the screenshots): the save owns a second watch and patch, the new ones lay in a stack (x2) and the
+  runner looked for them as a cell of their own. Runner fixed, run again below.
+- Passed by cursor and key handler: bracer, Promin, glowstick on by drag, lock without a bracer, module, glowstick side <-> detector slot,
+  mag in and out; trade: nothing offered, drag and double-click change nothing.
+- Seen: the Russian label of the accessory slot is about 3 px wider than its slot at the panel's right edge (mod, cosmetic; fixed: the slot is now called Patch / its Russian word).
+
+Run 20261226-144757, same setup, with the renamed bracer and patch labels. PASS: `loot` (37), `repair` (26). FAIL: `mouse` (31 passed,
+4 failed: watch off by drag, watch off and on by double-click). No Lua error and no log line from the mod.
+- Verified on the screenshots: the cursor was away from the place the runner had set, and moved while the runner only waited. Inference:
+  the real mouse was moved. The runner now puts the cursor back before it presses; not run in game yet.
+- `loot` took the watch off and put it on by drag. Open: double-click on the watch, both ways.
+- Both new Russian labels fit their slots.
+
 ## 2026-12-26: messages aligned with the health display (0.6.0)
 
 Expand tested 0.6.0 in game (live link) and reported no problem. Offline: unit tests for 4:3, 16:10, 16:9 and 21:9, both
@@ -24,3 +41,12 @@ No Lua error from the mod; the log's two are GAMMA's (`aaa_sound_object_patch`, 
 The panel now also covers PDA Expanded's place name row: `pdax_news_header.sender_place(caption)` (new in PDA Expanded 2.14.5)
 returns the place, the patch measures it in the caption's font. Unit tests in both mods; no game run. The plain modded
 exes can't be tested on Expand's side.
+
+## 2026-12-26: autotest `uiws`, 0.7.0 (wearable slots, all backgrounds)
+
+Profile `Claude Test`, save `claude_test`, Quark, live link. Run 20261226-010607: `basics` PASS (5), `layouts` 84 PASS,
+1 FAIL (`worn_side`); no `[UIWS]` line. Screenshots (vertical style 1 and 3, horizontal): frames match the cells, rifle,
+pistol, armor icons and bars sit in their slots. Glowstick not put on by the double-click handler (cause unknown: no
+`wd_slots.mount` call was logged; also seen in run 20261226-010147). That first run's other fails were runner faults.
+Untested: real mouse drag, loot / trade / repair windows, other screen ratios, message align (0.6.0).
+Expand, by hand, 2026-12-26: double-click with a bracer on does put the glowstick on.
