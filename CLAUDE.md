@@ -77,7 +77,8 @@ Fade (Expand, 2026-12-25).
 
 ## Open items
 
-- 1.0.0 (2026-12-28): first public release, same code as 0.8.1.
+- 1.0.0 (2026-12-28): first public release, same code as 0.8.1. 1.0.1: no empty second row in the mag strip (`arrange`: one normal row,
+  one row of narrower cells, then two rows).
 - Full review of 0.8.0 (2026-12-28): findings 1-7 fixed in 0.8.1; 8-12 are known limits:
   `docs/reviews/2026-12-28-full-review-0.8.0.md`. Not in game: 2, 4, 6, 7.
 - Belt mag carriers go to the backpack on a suit change and their mags stay out: kept as is unless Expand decides otherwise.

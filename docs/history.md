@@ -1,5 +1,10 @@
 # History
 
+## 2026-12-28: autotest `uiws`, 1.0.1 (empty second row of the mag strip)
+
+Profile `Claude Test` (UI Rework), save `claude_test`, Quark, live link. Run 20261228-012551: `mag_rows` PASS (27: 11, 12, 14 and 15 slots,
+faked numbers), `mouse` PASS (37). Not played: the default inventory (same height code); wide magazines in the narrow row (offline test).
+
 ## 2026-12-28: autotest `uiws`, default inventory, code of 0.8.1
 
 Run 20261228-005945, profile `Claude Test Default UI` (`Claude Test` without UI Rework, SortingPlus), save `claude_test`, Quark, live link, 1920x1080.

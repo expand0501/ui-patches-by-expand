@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Mag Slots: no more empty second row above the backpack grid. When the slots fit in one row, they take the height of one row, and the
+  grid gets a row back. It happened with slots for 12 to 14 columns (a wide drum or box magazine takes two or three).
+
 ## 1.0.0
 
 First public release: twelve optional interface patches in one installer.

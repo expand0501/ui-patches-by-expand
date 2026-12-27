@@ -1,4 +1,4 @@
--- UI Patches by Expand 1.0.0
+-- UI Patches by Expand 1.0.1
 -- A strip of slots on top of the backpack grid for the mags in the loadout of the mags mod.
 -- Works in UI Rework G.A.M.M.A. Style and in the default inventory (plain Anomaly and GAMMA).
 -- The slots are UI only: no engine slots, nothing is saved. Loadout mags stay in the backpack and leave its grid.
@@ -13,7 +13,7 @@ local POLL_MS = 200               -- capacity check, only while the inventory is
 
 -- layout, in grid cells
 local ONE_ROW_H, TWO_ROWS_H = 2, 3
-local TWO_ROWS_COLS = 4 / 3       -- two rows: cells of 3/4 size, so this many times more columns
+local TWO_ROWS_COLS = 4 / 3       -- narrower cells (3/4) when one row is too short: this many times more columns
 local MAX_WIDTH = 3               -- widest slot
 local ICON_PAD = 4                -- UI units, both sides together
 local LIFT = 2.5                  -- UI units the strip moves up: the same gap to the panel edge above and the grid below
@@ -218,6 +218,9 @@ local function arrange(slots, grid_cols)
 		return grid_cols, 1
 	end
 	local cols = max(floor(grid_cols * TWO_ROWS_COLS), MAX_WIDTH)
+	if pack(slots, cols, 1) then
+		return cols, 1
+	end
 	while not pack(slots, cols, 2) do
 		cols = cols + 1
 	end

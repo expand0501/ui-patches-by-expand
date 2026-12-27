@@ -239,7 +239,7 @@ end)
 
 T.test("two rows when one is too short; narrower cells when two are; nothing overlaps or leaves the strip", function()
 	local w = setup()
-	for _, cap in ipairs({ { 11, 0, 0, 86, 41 }, { 12, 0, 0, 129 }, { 12, 11, 4, 129 }, { 16, 14, 7, 129 }, { 40, 20, 9, 129 } }) do
+	for _, cap in ipairs({ { 11, 0, 0, 86 }, { 12, 0, 0, 86 }, { 14, 0, 0, 86 }, { 15, 0, 0, 129 }, { 12, 11, 4, 129 }, { 16, 14, 7, 129 }, { 40, 20, 9, 129 } }) do
 		w.cap = { small = cap[1], medium = cap[2], large = cap[3] }
 		w.gui:UpdateSlots()
 		T.eq(w.cc.prof.h, cap[4])
@@ -254,17 +254,24 @@ T.test("two rows when one is too short; narrower cells when two are; nothing ove
 	end
 end)
 
+-- 1.0.0: height for two rows was taken as soon as the slots needed more than the grid's 11 columns
+T.test("no empty second row: slots that fit one row of narrower cells take the height of one row", function()
+	local w = setup()
+	w.cap = { small = 5, medium = 5, large = 2 }
+	for i = 1, 4 do w.add(i, "pm", 0) end
+	for i = 5, 9 do w.add(i, "ak", 0) end
+	w.add(10, "drum", 0) w.add(11, "drum", 0)
+	w.gui:UpdateSlots()
+	T.eq(w.cc.prof.h, 86) T.eq(w.gui.CC.actor_bag.prof.pos.y, 121 + 86)
+	for i = 1, 12 do T.eq(w.cc.cell[i].cell.pos.y, 2) T.eq(w.cc.cell[i].cell.h, 84) end
+end)
+
 T.test("a wide mag that does not fit the end of a row starts the next one", function()
 	local w = setup()
-	w.cap = { small = 0, medium = 10, large = 1 }
-	for i = 1, 10 do w.add(i, "ak", 30) end
-	w.add(11, "drum", 75)
+	w.cap = { small = 0, medium = 13, large = 1 }
+	for i = 1, 14 do w.add(i, i == 11 and "drum" or "ak", 30) end
 	w.gui:UpdateSlots()
 	T.eq(w.cc.prof.h, 129)
-	T.eq(w.cc.cell[11].cell.pos.y, 2)
-	w.cap.medium = 13
-	for i = 12, 14 do w.add(i, "ak", 30) end
-	w.gui:UpdateSlots()
 	T.eq(w.cc.cell[14].ID, 11) T.eq(w.cc.cell[14].cell.pos.y, 2 + 64.5) T.eq(w.cc.cell[14].cell.pos.x, 2)
 end)
 
