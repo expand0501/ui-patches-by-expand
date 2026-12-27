@@ -1,5 +1,11 @@
 # History
 
+## 2026-12-28: autotest `uiws`, default inventory, code of 0.8.1
+
+Run 20261228-005945, profile `Claude Test Default UI` (`Claude Test` without UI Rework, SortingPlus), save `claude_test`, Quark, live link, 1920x1080.
+PASS: `basics` (5), `game_layout` (44), `mouse` (37), `fixes` (17). No Lua error from the mod; layout and picker look right on the screenshots.
+- Not played there with 0.8.1: `trade`, `loot`, `repair` (passed 2026-12-26 with 0.8.0).
+
 ## 2026-12-28: autotest `uiws` (`fixes`, `mouse`), code of 0.8.1
 
 Run 20261228-005152, profile `Claude Test` (UI Rework, SortingPlus), save `claude_test`, Quark, live link. PASS: `fixes` (17), `mouse` (37).

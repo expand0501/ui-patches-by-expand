@@ -1,16 +1,82 @@
 # UI Patches by Expand
 
-Small optional interface patches for S.T.A.L.K.E.R. Anomaly G.A.M.M.A.: Wearable Devices inventory slots, loadout
-magazine slots, health use preview, drug tolerance display, camo dot position, grenade names, HD stat icons, pistol icon size, context menu icons, transition fade, PDA
-message background.
+Twelve small interface patches for **S.T.A.L.K.E.R. Anomaly** and **G.A.M.M.A.** in one installer. Take only the ones you want.
 
-Pick the patches in the installer; each needs its own target mod. Settings are in MCM. It can be added or removed
-mid-playthrough. See the [English instructions](src/README_EN.txt) or the [Russian instructions](src/README_RU.txt).
+**[Download (latest release)](https://github.com/expand0501/ui-patches-by-expand/releases/latest)** · [Русский](#русский)
 
-Report issues with the MO2 profile, engine build, MCM settings and the relevant lines from the X-Ray log.
+## Patches
+
+| Patch | What it does | Needs |
+|---|---|---|
+| Wearable Slots | inventory slots for Wearable Devices. Drag or double-click to put devices on and take them off. | WearableDevices 0.10.2 |
+| Mag Slots | slots for loadout magazines above the backpack grid, also in the loot and trade windows. Magazines go back into the loadout after a suit change. | a Mags Redux version |
+| No Grenade Names | no names written over grenade and mine icons. | UI Rework G.A.M.M.A. Style or Item UI Improvements |
+| SVUI HD Stat Icons | sharper stat icons in item tooltips. | G.A.M.M.A. |
+| Trade Grid Fix | no grid lines around the buy and sell buttons. | UI Rework G.A.M.M.A. Style |
+| Pistol Icon Size | normal icon size for the Colt M1911 Anarchy and the Korth. | GAMMA Overhaul for Attachable Tacticoolness |
+| Camo Dot Position | the camouflage dot no longer covers the gun name. | 3D Shader Scopes |
+| Health Use Preview | shows your health after using the medicine under the cursor. | Body Health System |
+| Pharmacokinetics Tolerance | drug tolerance in tooltips and the quick wheel. | Gameplay Pharmacokinetics |
+| Context Menu Extra Icons | icons for right-click entries that have none. | Context Menu Overhaul |
+| PDA Message Background | a dark background behind PDA messages on the HUD. | nothing |
+| Transition HUD Fade | fade to black on level changes. | nothing |
+
+Wearable Slots and Mag Slots work in the default inventory and in UI Rework G.A.M.M.A. Style.
+
+## Installation (Mod Organizer 2)
+
+1. Install the zip from [Releases](https://github.com/expand0501/ui-patches-by-expand/releases/latest) and choose the patches in the installer.
+2. Place it below the mods that the chosen patches need.
+3. Settings: MCM > UI Patches by Expand.
+
+Safe to add and remove mid-playthrough: nothing is saved.
+Changes per version: [`CHANGELOG.md`](CHANGELOG.md).
+
+## Bug reports
+
+Open an [issue](https://github.com/expand0501/ui-patches-by-expand/issues) with the patch name, your MCM settings and the error lines from
+`Anomaly\appdata\logs\xray_*.log`.
+
+## Credits and license
 
 By Expand. Slot frames and stat icons are based on the art of UI Rework G.A.M.M.A. Style by Sota and of G.A.M.M.A.
+[CC BY-NC-SA 4.0](LICENSE): you may share and change this mod, including in modpacks, if you credit Expand,
+do not use it commercially and keep the same license.
 
-## По-русски
+---
 
-Небольшие правки интерфейса на выбор. [Инструкция на русском](src/README_RU.txt)
+## Русский
+
+Двенадцать небольших правок интерфейса для **S.T.A.L.K.E.R. Anomaly** и **G.A.M.M.A.** в одном установщике. Ставьте только нужные.
+
+**[Скачать (последняя версия)](https://github.com/expand0501/ui-patches-by-expand/releases/latest)**
+
+| Правка | Что делает | Требуется |
+|---|---|---|
+| Wearable Slots | слоты для Wearable Devices в инвентаре. Надеть и снять устройство можно перетаскиванием или двойным щелчком. | WearableDevices 0.10.2 |
+| Mag Slots | слоты для магазинов разгрузки над сеткой рюкзака, также в окнах обыска и торговли. После смены костюма магазины возвращаются в разгрузку. | одна из версий Mags Redux |
+| No Grenade Names | убирает названия поверх значков гранат и мин. | UI Rework G.A.M.M.A. Style или Item UI Improvements |
+| SVUI HD Stat Icons | чёткие значки характеристик в подсказках предметов. | G.A.M.M.A. |
+| Trade Grid Fix | убирает линии сетки вокруг кнопок покупки и продажи. | UI Rework G.A.M.M.A. Style |
+| Pistol Icon Size | обычный размер иконок Colt M1911 Anarchy и Korth. | GAMMA Overhaul for Attachable Tacticoolness |
+| Camo Dot Position | точка камуфляжа больше не закрывает название оружия. | 3D Shader Scopes |
+| Health Use Preview | показывает здоровье после применения лекарства под курсором. | Body Health System |
+| Pharmacokinetics Tolerance | привыкание к препаратам в подсказках и быстром колесе. | Gameplay Pharmacokinetics |
+| Context Menu Extra Icons | значки для пунктов контекстного меню, у которых их нет. | Context Menu Overhaul |
+| PDA Message Background | тёмный фон под сообщениями КПК на экране. | ничего |
+| Transition HUD Fade | затемнение экрана при переходах между локациями. | ничего |
+
+Wearable Slots и Mag Slots работают в обычном инвентаре и в UI Rework G.A.M.M.A. Style.
+
+### Установка (Mod Organizer 2)
+
+1. Установите архив из [Releases](https://github.com/expand0501/ui-patches-by-expand/releases/latest) и выберите правки в установщике.
+2. Поставьте мод ниже модов, которые нужны выбранным правкам.
+3. Настройки: MCM > UI Patches by Expand.
+
+Можно ставить и удалять посреди прохождения: в сохранение ничего не пишется.
+
+Об ошибках пишите в [Issues](https://github.com/expand0501/ui-patches-by-expand/issues): название правки, настройки MCM и строки с ошибкой из
+`Anomaly\appdata\logs\xray_*.log`.
+
+Автор: Expand. Рамки слотов и значки характеристик сделаны на основе графики UI Rework G.A.M.M.A. Style (Sota) и G.A.M.M.A.

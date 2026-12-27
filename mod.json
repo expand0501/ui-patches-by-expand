@@ -1,6 +1,6 @@
 {
   "name": "UI Patches by Expand",
-  "version": "0.8.1",
+  "version": "1.0.0",
   "zip": "UI_Patches_by_Expand_{version}",
   "versionFiles": [
     "src/README_EN.txt",

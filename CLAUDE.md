@@ -77,6 +77,7 @@ Fade (Expand, 2026-12-25).
 
 ## Open items
 
+- 1.0.0 (2026-12-28): first public release, same code as 0.8.1.
 - Full review of 0.8.0 (2026-12-28): findings 1-7 fixed in 0.8.1; 8-12 are known limits:
   `docs/reviews/2026-12-28-full-review-0.8.0.md`. Not in game: 2, 4, 6, 7.
 - Belt mag carriers go to the backpack on a suit change and their mags stay out: kept as is unless Expand decides otherwise.
@@ -85,8 +86,8 @@ Fade (Expand, 2026-12-25).
 - 0.7.0 slot row autotested (`uiws`, 2026-12-26); glowstick double-click checked by hand by Expand (works; the run's
   `worn_side` fail is the test's, cause unknown).
 - 0.8.0 (default inventory; includes the unreleased 0.7.1: trade grid, suit change): autotest 2026-12-26: default inventory layout, trade, loot, repair pass;
-  `mouse` passes in UI Rework (2026-12-28). In-game tests 35-40, 45-48 open; the code cleanup of 2026-12-26 (after the autotest) is only tested offline.
-  Default inventory tests: profile `Claude Test without UI rework`, save
+  `mouse` and `fixes` pass in both inventories with 0.8.1 (2026-12-28). In-game tests 35-40, 45-48 open; the code cleanup of 2026-12-26 (after the autotest) is only tested offline.
+  Default inventory tests: profile `Claude Test Default UI`, save `claude_test`; or profile `Claude Test without UI rework`, save
   `claude_test_without_ui_rework`. Without UI Rework, HD_Inventory_Icons_Framework.19 needs its option 060 GAMMA (070 needs momopate's Accurate
   Stats, 080 needs UI Rework: both crash the item tooltip).
 - Art credit: naming Sota in the readmes is enough, no permission request (Expand, 2026-12-26; done).

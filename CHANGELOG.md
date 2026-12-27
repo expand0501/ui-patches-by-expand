@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.0.0
+
+First public release: twelve optional interface patches in one installer.
+
+- Wearable Slots: inventory slots for Wearable Devices. Drag or double-click to put devices on and take them off. Needs WearableDevices 0.10.2.
+- Mag Slots: slots for loadout magazines above the backpack grid, also in the loot and trade windows. Magazines go back into the loadout after a suit change. Needs a Mags Redux version.
+- No Grenade Names: no names written over grenade and mine icons. Needs UI Rework G.A.M.M.A. Style or Item UI Improvements.
+- SVUI HD Stat Icons: sharper stat icons in item tooltips. Needs G.A.M.M.A.
+- Trade Grid Fix: no grid lines around the buy and sell buttons. Needs UI Rework G.A.M.M.A. Style.
+- Pistol Icon Size: normal icon size for the Colt M1911 Anarchy and the Korth. Needs GAMMA Overhaul for Attachable Tacticoolness.
+- Camo Dot Position: the camouflage dot no longer covers the gun name. Needs 3D Shader Scopes.
+- Health Use Preview: shows your health after using the medicine under the cursor. Needs Body Health System.
+- Pharmacokinetics Tolerance: drug tolerance in tooltips and the quick wheel. Needs Gameplay Pharmacokinetics.
+- Context Menu Extra Icons: icons for right-click entries that have none. Needs Context Menu Overhaul.
+- PDA Message Background: a dark background behind PDA messages on the HUD.
+- Transition HUD Fade: fade to black on level changes.
+
+Wearable Slots and Mag Slots work in the default inventory and in UI Rework G.A.M.M.A. Style.
+Settings are in MCM. Safe to add and remove mid-playthrough. Disable the older separate versions of these patches.
+
 ## 0.8.1
 
 - Wearable Slots, Mag Slots: with SortingPlus (part of GAMMA) a slot no longer stays lit after the cursor leaves the item.
