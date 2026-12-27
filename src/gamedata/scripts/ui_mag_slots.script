@@ -1,4 +1,4 @@
--- UI Patches by Expand 1.0.1
+-- UI Patches by Expand 1.0.2
 -- A strip of slots on top of the backpack grid for the mags in the loadout of the mags mod.
 -- Works in UI Rework G.A.M.M.A. Style and in the default inventory (plain Anomaly and GAMMA).
 -- The slots are UI only: no engine slots, nothing is saved. Loadout mags stay in the backpack and leave its grid.
@@ -212,12 +212,12 @@ local function pack(slots, cols, rows)
 	return true
 end
 
--- returns the number of columns and rows
-local function arrange(slots, grid_cols)
+-- width = the strip's width in grid cells, can be more than the grid's whole columns. Returns the number of columns and rows
+local function arrange(slots, grid_cols, width)
 	if pack(slots, grid_cols, 1) then
 		return grid_cols, 1
 	end
-	local cols = max(floor(grid_cols * TWO_ROWS_COLS), MAX_WIDTH)
+	local cols = max(floor(width * TWO_ROWS_COLS), MAX_WIDTH)
 	if pack(slots, cols, 1) then
 		return cols, 1
 	end
@@ -426,15 +426,17 @@ local function update_strip(gui)
 	local grid_size, grid_line = anchor.grid_size, anchor.grid_line
 	local step = grid_size + grid_line
 	local ratio = cell_ratio()
-	local grid_w, grid_cols
+	local grid_w, grid_cols, width
 	if rework then
 		grid_w = gui.player_grid:GetWidth()
 		grid_cols = max(floor(grid_w / (ratio * step) + 0.05), 1)
+		width = grid_cols
 	else
 		grid_cols = max(anchor.cols, 1)
-		grid_w = grid_cols * step * ratio
+		width = max(base.scroll_w / (ratio * step), grid_cols)
+		grid_w = width * step * ratio
 	end
-	local cols, rows = arrange(slots, grid_cols)
+	local cols, rows = arrange(slots, grid_cols, width)
 	local height = (rows == 1 and ONE_ROW_H or TWO_ROWS_H) * step
 
 	set_cut(gui, anchor_id, height)
@@ -447,7 +449,7 @@ local function update_strip(gui)
 	cc.ignore_scroll = true
 	cc:Reset()
 	cc.grid_line = grid_line
-	local col_step, row_step = grid_cols * step / cols, height / rows
+	local col_step, row_step = cols == grid_cols and step or width * step / cols, height / rows
 	for i = 1, MAX_SLOTS do
 		local slot = slots[i]
 		if slot then

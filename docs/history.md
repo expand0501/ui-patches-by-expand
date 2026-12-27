@@ -1,5 +1,9 @@
 # History
 
+## 2026-12-28: 1.0.2 (mag strip width in the default inventory)
+
+Confirmed by Expand in the game. Offline tests pass. No autotest run: `mag_rows` now also checks the right edge, not played since that change.
+
 ## 2026-12-28: autotest `uiws`, 1.0.1 (empty second row of the mag strip)
 
 Profile `Claude Test` (UI Rework), save `claude_test`, Quark, live link. Run 20261228-012551: `mag_rows` PASS (27: 11, 12, 14 and 15 slots,

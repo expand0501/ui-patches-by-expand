@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- Mag Slots: in the default inventory the slots use the full width of the backpack panel. Slots for 14 columns fit in one row; before, the
+  last one stood alone in a second row.
+
 ## 1.0.1
 
 - Mag Slots: no more empty second row above the backpack grid. When the slots fit in one row, they take the height of one row, and the

@@ -78,6 +78,7 @@ local function setup(o)
 	if o.game then -- the default inventory: no grid pictures, no styles, Reset runs at every opening
 		class.UpdateStyles, gui.player_grid = nil, nil
 		gui.CC.actor_bag.cols, gui.CC.actor_trade_bag.cols = 10, 10
+		gui.CC.actor_bag.scroll.w, gui.CC.actor_trade_bag.scroll.w = 461, 461 -- 10.7 columns: 346 / 0.75, as in the game
 		class.Reset = function(self, obj) w.y_at_reset = self.CC.actor_bag.prof.pos.y return obj end
 	end
 
@@ -264,6 +265,19 @@ T.test("no empty second row: slots that fit one row of narrower cells take the h
 	w.gui:UpdateSlots()
 	T.eq(w.cc.prof.h, 86) T.eq(w.gui.CC.actor_bag.prof.pos.y, 121 + 86)
 	for i = 1, 12 do T.eq(w.cc.cell[i].cell.pos.y, 2) T.eq(w.cc.cell[i].cell.h, 84) end
+end)
+
+-- 1.0.1: only the width of the grid's 10 whole columns was used, so the 14th slot went to a second row with free space beside the first
+T.test("default inventory: narrower slots use the whole width of the panel, normal ones follow the grid", function()
+	local w = setup({ game = true })
+	for _, case in ipairs({ { 10, 86, 41 }, { 14, 86, 461 / 14 - 2 }, { 15, 129, 461 / 14 - 2 } }) do
+		w.cap = { small = case[1], medium = 0, large = 0 }
+		w.gui:UpdateSlots()
+		T.eq(w.cc.prof.h, case[2])
+		near(w.cc.cell[1].cell.w, case[3])
+		local last = w.cc.cell[math.min(case[1], 14)].cell
+		T.eq(last.pos.y, 2) T.ok(last.pos.x + last.w < 461.001)
+	end
 end)
 
 T.test("a wide mag that does not fit the end of a row starts the next one", function()
@@ -532,11 +546,11 @@ T.test("scripts that survive a load (-keep_lua) patch the inventory and the mags
 	T.eq(w.gui.InitControls, init) T.eq(w.gui.ParseInventory, parse) T.eq(w.binder.validate_loadout, validate)
 end)
 
-T.test("default inventory: the strip is as wide as the grid's columns and in place before Reset fills the grid", function()
+T.test("default inventory: the strip is as wide as the panel and in place before Reset fills the grid", function()
 	local w = setup({ game = true })
 	T.eq(letters(w), "S S S S M M M M L")
 	T.eq(w.gui:Reset("x"), "x") T.eq(w.y_at_reset, 121 + 86)
-	T.eq(w.cc.prof.w, 431)
+	T.eq(w.cc.prof.w, 462)
 	w.gui.mode = "trade"
 	w.gui:Reset()
 	T.eq(w.gui.CC.actor_bag.prof.pos.y, 121) T.eq(w.gui.CC.actor_trade_bag.prof.pos.y, 379 + 86)
