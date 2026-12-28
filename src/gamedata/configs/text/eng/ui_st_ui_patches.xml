@@ -7,7 +7,7 @@
 		<text>UI Patches by Expand</text>
 	</string>
 	<string id="ui_mcm_ui_patches_credits">
-		<text>Version 1.1.1, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
+		<text>Version 1.2.0, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_wearable_slots">
 		<text>Show wearable slots</text>
@@ -20,6 +20,48 @@
 	</string>
 	<string id="ui_mcm_ui_patches_mag_slots_desc">
 		<text>Shows a slot above the backpack grid for every magazine your loadout can hold (S, M, L = size). Loadout magazines leave the grid. Off: the original layout, loadout magazines stay in the grid. Applies the next time you open the inventory.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_mag_slot_size">
+		<text>Magazine slot size</text>
+	</string>
+	<string id="ui_mcm_ui_patches_mag_slot_size_desc">
+		<text>Size of a magazine slot compared with a backpack cell. Bigger slots: fewer in a row and less room for the backpack, most of all in trade. When two rows are not enough, the slots get smaller. Auto: normal size, narrower only when the slots do not fit in one row. Applies the next time you open the inventory.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_mag_caliber">
+		<text>Hide caliber on magazines</text>
+	</string>
+	<string id="ui_mcm_ui_patches_mag_caliber_desc">
+		<text>Where the ammo name on a loaded magazine loses its caliber: FMJ instead of 5.56x45 FMJ. Inventory means every place outside the magazine slots, also loot and trade. Needs the ammo names of UI Rework or Item UI Improvements. Applies the next time you open the inventory.</text>
+	</string>
+	<string id="ui_mcm_lst_uip_size_auto">
+		<text>Auto</text>
+	</string>
+	<string id="ui_mcm_lst_uip_size_60">
+		<text>60%</text>
+	</string>
+	<string id="ui_mcm_lst_uip_size_75">
+		<text>75%</text>
+	</string>
+	<string id="ui_mcm_lst_uip_size_100">
+		<text>100%</text>
+	</string>
+	<string id="ui_mcm_lst_uip_size_125">
+		<text>125%</text>
+	</string>
+	<string id="ui_mcm_lst_uip_size_150">
+		<text>150%</text>
+	</string>
+	<string id="ui_mcm_lst_uip_caliber_shown">
+		<text>Nowhere</text>
+	</string>
+	<string id="ui_mcm_lst_uip_caliber_slots">
+		<text>Magazine slots</text>
+	</string>
+	<string id="ui_mcm_lst_uip_caliber_grids">
+		<text>Inventory</text>
+	</string>
+	<string id="ui_mcm_lst_uip_caliber_both">
+		<text>Both</text>
 	</string>
 	<string id="st_mag_slots_no_room">
 		<text>No free slot for this magazine</text>

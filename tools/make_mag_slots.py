@@ -15,13 +15,14 @@ MOD = Path(__file__).resolve().parents[1]
 ROOT = MOD.parents[1]
 GAME = MOD / 'src/gamedata'
 SLOTS = 48                                      # MAX_SLOTS in ui_mag_slots.script
-SHEET = (512, 256)
-FRAMES = {'slot': (0, 0, 124, 252), 'slot_wide': (128, 0, 252, 252)}   # x, y, w, h; 3 px = 1 UI unit in one row
+SHEET = (1024, 256)
+FRAMES = {'slot': (0, 0, 124, 252), 'slot_wide': (128, 0, 252, 252),
+          'slot_lit': (512, 0, 124, 252), 'slot_wide_lit': (640, 0, 252, 252)}   # x, y, w, h; 3 px = 1 UI unit in one row
 BACK = (400, 16, 32, 32)
 HATCH = 9
 
 
-def frame(w, h):
+def frame(w, h, lit=False):
     """Dark slot: black rim, soft inner shade, faint diagonal hatch."""
     yy, xx = np.mgrid[0:h, 0:w]
     edge = np.minimum(np.minimum(xx, w - 1 - xx), np.minimum(yy, h - 1 - yy)).astype(float)
@@ -31,14 +32,16 @@ def frame(w, h):
     g[edge < 4] = 2
     out = np.zeros((h, w, 4), np.uint8)
     out[..., :3] = np.clip(g, 0, 255)[..., None]
+    if lit:                                     # fits the item under the cursor: the grey light of a backpack cell, 25 of 255 white
+        out[..., :3] = np.round(out[..., :3] + (255.0 - out[..., :3]) * 25 / 255)
     out[..., 3] = np.where(corner < 5, 0, 255)
     return out
 
 
 def texture():
     sheet = np.zeros((SHEET[1], SHEET[0], 4), np.uint8)
-    for x, y, w, h in FRAMES.values():
-        sheet[y:y + h, x:x + w] = frame(w, h)
+    for name, (x, y, w, h) in FRAMES.items():
+        sheet[y:y + h, x:x + w] = frame(w, h, name.endswith('_lit'))
     x, y, w, h = BACK
     sheet[y - 8:y + h + 8, x - 8:x + w + 8] = (13, 14, 14, 255)
     work = ROOT / 'reports/mag-slots-mockup'

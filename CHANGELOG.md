@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0
+
+- Mag Slots: new setting "Hide caliber on magazines": FMJ instead of 5.56x45 FMJ, in the magazine slots (default), in the inventory, in both
+  or nowhere. Needs the ammo names of UI Rework or Item UI Improvements.
+- Mag Slots: new setting "Magazine slot size": Auto (as before) or 60 to 150% of a backpack cell. It also decides how many slots fit in a row.
+- Mag Slots: magazines that fit the gun under the cursor now light up as clearly as items in the backpack, and so does the free slot for a spare magazine.
+  Before, the light was almost invisible.
+
 ## 1.1.1
 
 - Mag Slots: the ammo name and the round count stay inside the magazine slot. A name too long for the slot goes on in a second line.

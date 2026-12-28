@@ -7,7 +7,7 @@
 		<text>UI Patches by Expand</text>
 	</string>
 	<string id="ui_mcm_ui_patches_credits">
-		<text>Версия 1.1.1, автор Expand. Небольшие правки интерфейса. Здесь показаны только правки, выбранные в установщике.</text>
+		<text>Версия 1.2.0, автор Expand. Небольшие правки интерфейса. Здесь показаны только правки, выбранные в установщике.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_wearable_slots">
 		<text>Показывать слоты устройств</text>
@@ -20,6 +20,48 @@
 	</string>
 	<string id="ui_mcm_ui_patches_mag_slots_desc">
 		<text>Показывает над сеткой рюкзака слот для каждого магазина, который помещается в разгрузку (S, M, L - размер). Магазины из разгрузки не занимают место в сетке. Выкл.: обычный вид, магазины из разгрузки видны в сетке. Применяется при следующем открытии инвентаря.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_mag_slot_size">
+		<text>Размер слотов магазинов</text>
+	</string>
+	<string id="ui_mcm_ui_patches_mag_slot_size_desc">
+		<text>Размер слота магазина по сравнению с ячейкой рюкзака. Чем крупнее слоты, тем меньше их в ряду и тем меньше места остаётся рюкзаку, особенно в торговле. Если не хватает и двух рядов, слоты уменьшаются. Авто: обычный размер, уже только тогда, когда слоты не помещаются в один ряд. Применяется при следующем открытии инвентаря.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_mag_caliber">
+		<text>Скрывать калибр на магазинах</text>
+	</string>
+	<string id="ui_mcm_ui_patches_mag_caliber_desc">
+		<text>Где в названии патронов на заряженном магазине не пишется калибр: FMJ вместо 5,56x45 FMJ. Инвентарь - всё, кроме слотов магазинов, в том числе обыск и торговля. Нужны названия патронов из UI Rework или Item UI Improvements. Применяется при следующем открытии инвентаря.</text>
+	</string>
+	<string id="ui_mcm_lst_uip_size_auto">
+		<text>Авто</text>
+	</string>
+	<string id="ui_mcm_lst_uip_size_60">
+		<text>60%</text>
+	</string>
+	<string id="ui_mcm_lst_uip_size_75">
+		<text>75%</text>
+	</string>
+	<string id="ui_mcm_lst_uip_size_100">
+		<text>100%</text>
+	</string>
+	<string id="ui_mcm_lst_uip_size_125">
+		<text>125%</text>
+	</string>
+	<string id="ui_mcm_lst_uip_size_150">
+		<text>150%</text>
+	</string>
+	<string id="ui_mcm_lst_uip_caliber_shown">
+		<text>Нигде</text>
+	</string>
+	<string id="ui_mcm_lst_uip_caliber_slots">
+		<text>В слотах магазинов</text>
+	</string>
+	<string id="ui_mcm_lst_uip_caliber_grids">
+		<text>В инвентаре</text>
+	</string>
+	<string id="ui_mcm_lst_uip_caliber_both">
+		<text>Везде</text>
 	</string>
 	<string id="st_mag_slots_no_room">
 		<text>Нет свободного слота для этого магазина</text>

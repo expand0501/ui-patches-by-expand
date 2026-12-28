@@ -24,7 +24,7 @@ Fade (Expand, 2026-12-25).
   option, no MCM switch. Default inventory (**fixed**): weapons and armor cell 25 units shorter, the cells under them 25 higher,
   quick slots 28 and belt 10 lower. Our picture covers the panel's slots only; the stats part stays the game's. A mod that
   moves the slots turns the wearable row off (`has_game_layout`).
-- **MCM** `ui_patches/`: `wearable_slots`, `mag_slots`, `health_preview`, `camo_dot`, `grenade_names`, `transition_fade` (all on), `message_bg` (on), `message_bg_align` (on), `message_bg_strength` (10-80, step 5, default 30),
+- **MCM** `ui_patches/`: `wearable_slots`, `mag_slots`, `mag_slot_size` (0 = Auto, 60/75/100/125/150 %), `mag_caliber` (hidden: 0 nowhere, 1 slots = default, 2 grids, 3 both), `health_preview`, `camo_dot`, `grenade_names`, `transition_fade` (all on), `message_bg` (on), `message_bg_align` (on), `message_bg_strength` (10-80, step 5, default 30),
   `tooltip_mode` (0/1/2, default 1), `wheel_dots` (on), `wheel_min_level` (0-99, default 10). Context menu icons and HD stat icons
   have no switch (textures / ltx only). Everything else **fixed**.
 - Wearable slots: UI cells only, nothing saved. Five slots: bracer, forearm (Promin), wrist, side (glowstick),
@@ -36,7 +36,9 @@ Fade (Expand, 2026-12-25).
   repair) and works with every UI Rework style. One slot per unit of loadout capacity, filled ones first; two rows
   instead of scrolling; slot width = icon width at two cells of height. Double-click puts in only in the inventory
   mode. Ammo name and round count: the item icon mod's own labels and settings (`add_labels`), else our count alone, 20/30
-  (Expand, 2026-12-28). **Fixed:** strip size, order, letters, poll 200 ms.
+  (Expand, 2026-12-28). Slot size (Expand, 2026-12-28): a chosen size is exact in one or two rows and shrinks only when two are too short;
+  Auto is the old layout. Caliber hidden by a patch of `z_item_icon_info.Add_Mag_Icon_Text`, also with `mag_slots` off. Highlight: an own
+  frame texture (`*_lit`) with the grey light of a lit backpack cell (Expand, 2026-12-28; blue was refused); the game's own hardly shows on the slots. **Fixed:** highlight, order, letters, poll 200 ms.
 - Suit change (Expand, 2026-12-26; part of the mag slots, same switch): mags the mags mod throws out while no suit is worn
   go back in at the first loadout check with room, most rounds first (Expand, 2026-12-26); what does not fit the new suit is
   forgotten (a suit without any slots makes no check, so nothing is forgotten then). Kept in memory only.

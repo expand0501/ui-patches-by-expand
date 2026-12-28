@@ -1,11 +1,11 @@
-UI Patches by Expand 1.1.1
+UI Patches by Expand 1.2.0
 
 Small interface patches. Choose them in the installer:
 
 - Wearable Slots: inventory slots for Wearable Devices. Needs WearableDevices 0.10.2. Works in the default inventory
   (weapon and armor slots a bit shorter) and in UI Rework G.A.M.M.A. Style (all three styles, horizontal and vertical weapons).
 - Mag Slots: slots for loadout magazines above the backpack grid. Needs a Mags Redux version.
-  Works in the default inventory and in UI Rework.
+  Works in the default inventory and in UI Rework. Slot size and caliber labels: MCM.
 - No Grenade Names: no names on grenade and mine icons. Needs UI Rework Style or Item UI Improvements.
 - SVUI HD Stat Icons: sharper stat icons in tooltips. Needs GAMMA; works with UI Rework too.
 - Trade Grid Fix: no grid lines around the trade buttons. Needs UI Rework G.A.M.M.A. Style.

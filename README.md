@@ -9,7 +9,7 @@ Twelve small interface patches for **S.T.A.L.K.E.R. Anomaly** and **G.A.M.M.A.**
 | Patch | What it does | Needs |
 |---|---|---|
 | Wearable Slots | inventory slots for Wearable Devices. Drag or double-click to put devices on and take them off. | WearableDevices 0.10.2 |
-| Mag Slots | slots for loadout magazines above the backpack grid, also in the loot and trade windows. Magazines go back into the loadout after a suit change. | a Mags Redux version |
+| Mag Slots | slots for loadout magazines above the backpack grid, also in the loot and trade windows. Magazines go back into the loadout after a suit change. Slot size and caliber labels in MCM. | a Mags Redux version |
 | No Grenade Names | no names written over grenade and mine icons. | UI Rework G.A.M.M.A. Style or Item UI Improvements |
 | SVUI HD Stat Icons | sharper stat icons in item tooltips. | G.A.M.M.A. |
 | Trade Grid Fix | no grid lines around the buy and sell buttons. | UI Rework G.A.M.M.A. Style |
@@ -54,7 +54,7 @@ do not use it commercially and keep the same license.
 | Правка | Что делает | Требуется |
 |---|---|---|
 | Wearable Slots | слоты для Wearable Devices в инвентаре. Надеть и снять устройство можно перетаскиванием или двойным щелчком. | WearableDevices 0.10.2 |
-| Mag Slots | слоты для магазинов разгрузки над сеткой рюкзака, также в окнах обыска и торговли. После смены костюма магазины возвращаются в разгрузку. | одна из версий Mags Redux |
+| Mag Slots | слоты для магазинов разгрузки над сеткой рюкзака, также в окнах обыска и торговли. После смены костюма магазины возвращаются в разгрузку. Размер слотов и подпись калибра настраиваются в MCM. | одна из версий Mags Redux |
 | No Grenade Names | убирает названия поверх значков гранат и мин. | UI Rework G.A.M.M.A. Style или Item UI Improvements |
 | SVUI HD Stat Icons | чёткие значки характеристик в подсказках предметов. | G.A.M.M.A. |
 | Trade Grid Fix | убирает линии сетки вокруг кнопок покупки и продажи. | UI Rework G.A.M.M.A. Style |

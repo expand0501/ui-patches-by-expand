@@ -29,7 +29,7 @@ local function container(id, y, h)
 	function cc:AddItemManual(obj, _, i)
 		local c = self.cell[i]
 		if not c then
-			c = { cell = win(), hl = win(), lit = 0, grid_size = self.grid_size } -- the game copies the size only here
+			c = { container = self, cell = win(), hl = win(), lit = 0, grid_size = self.grid_size } -- the game copies the size only here
 			function c:Highlight(v) if v then self.lit = self.lit + 1 end end
 			function c:Add_ProgressBar() self.H = 20 end
 			function c:Reset() self.ID = nil end
@@ -110,7 +110,11 @@ local function setup(o)
 		z_item_icon_info = not o.plain and { bar_list = { condition_progess_bar = { min = "lo", mid = "mid", max = "hi" } } } or false, -- nil would become a stub
 		ui_inventory = { UIInventory = class, GUI = gui, ui_rework_support = not o.game and {} or nil },
 		actor_menu = { set_msg = function(_, s) w.msgs[#w.msgs + 1] = s end },
-		ui_patches_mcm = { get = function() return w.mcm ~= false end, find_missing = T.load_script("ui_patches_mcm", {}).find_missing },
+		ui_patches_mcm = { get = function(key)
+			if key == "mag_slot_size" then return o.size or 0 end
+			if key == "mag_caliber" then return o.caliber or 0 end
+			return w.mcm ~= false
+		end, find_missing = T.load_script("ui_patches_mcm", {}).find_missing },
 		utils_item = { in_actor_inv = function(obj) return obj:id() ~= w.on_ground end },
 		IsWeapon = function(obj) return obj:section() == "wpn" end,
 		SYS_GetParam = function(_, s, key, def)
@@ -162,7 +166,10 @@ local function setup(o)
 				return l
 			end
 			w.wrap_w = self.cell.w
-			self.mag_ammo_name, self.mag_ammo_name_bg = { label(w.ammo, 22) }, { win(-1) }
+			self.mag_ammo_name, self.mag_ammo_name_bg = {}, {}
+			for i, line in ipairs(w.lines or { w.ammo }) do
+				self.mag_ammo_name[i], self.mag_ammo_name_bg[i] = label(line, 11 + 11 * i), win(-1)
+			end
 			if w.count_off then return end
 			self.mag_ammo_count, self.mag_ammo_count_bg = label(w.count, 11), win()
 		end
@@ -564,11 +571,101 @@ T.test("hovering a spare mag lights the slot it would take, once", function()
 	w.gui.CC.actor_bag.objs[1] = w.add(1, "ak")
 	w.gui:On_CC_Hover("actor_bag", 1) w.gui:On_CC_Hover("actor_bag", 1)
 	T.eq(w.cc.cell[5].lit, 1) T.eq(w.cc.cell[1].lit, 0)
+	T.eq(w.strip.frame[5].texture, "ui_mag_slots_slot_lit") T.eq(w.strip.frame[1].texture, "ui_mag_slots_slot")
 	T.eq(w.gui.highlight_set, true) -- else SortingPlus never puts it out
 	w.gui.found_cell = false
 	w.gui:Update()
 	w.gui:On_CC_Hover("actor_bag", 1)
 	T.eq(w.cc.cell[5].lit, 2)
+end)
+
+T.test("a slot with a mag that fits the hovered gun gets the bright frame, until the hover ends or the slot changes", function()
+	local w = setup()
+	w.add(1, "ak", 30) w.add(2, "drum", 75)
+	w.gui:UpdateSlots() -- S S S S M(1) M M M L(2)
+	local ak, drum = 5, 9
+	for i = 1, 9 do if w.cc.cell[i].ID == 1 then ak = i elseif w.cc.cell[i].ID == 2 then drum = i end end
+	local function frame(i) return w.strip.frame[i].texture end
+	w.cc.cell[ak]:Highlight(true, "blue", false) w.cc.cell[drum]:Highlight(true, "blue", false)
+	T.eq(frame(ak), "ui_mag_slots_slot_lit") T.eq(frame(drum), "ui_mag_slots_slot_wide_lit")
+	T.eq(w.cc.cell[ak].hl.shown, false) -- one light, not two
+	w.cc.cell[ak]:Highlight(false)
+	T.eq(frame(ak), "ui_mag_slots_slot")
+	w.cc.cell[ak]:Highlight(true, "def") -- the cursor is on the slot itself
+	T.eq(frame(ak), "ui_mag_slots_slot")
+	w.carried[2] = nil
+	w.gui:UpdateSlots()
+	for i = 1, 9 do T.eq(frame(i), "ui_mag_slots_slot") end
+end)
+
+T.test("slot size: exact in one or two rows, smaller when two rows are too short; the grid starts below", function()
+	-- size, slots, height of the strip, width of a slot, columns; the strip is 11 cells of 43 wide
+	for _, case in ipairs({ { 60, 18, 1.2, 0.6 }, { 60, 19, 2.4, 0.6 }, { 75, 14, 1.5, 0.75 }, { 100, 11, 2, 1 }, { 100, 14, 4, 1 }, { 125, 8, 2.5, 1.25 },
+		{ 150, 14, 6, 1.5 }, { 150, 16, 4 * 11 / 8, 11 / 8 }, { 100, 40, 4 * 11 / 20, 11 / 20 } }) do
+		local w = setup({ size = case[1] })
+		w.cap = { small = case[2], medium = 0, large = 0 }
+		w.gui:UpdateSlots()
+		near(w.cc.prof.h, case[3] * 43) near(w.gui.CC.actor_bag.prof.pos.y, 121 + case[3] * 43)
+		near(w.cc.cell[1].cell.w, case[4] * 43 - 2) near(w.cc.cell[1].cell.h, case[4] * 86 - 2)
+		for i = 1, case[2] do
+			local c = w.cc.cell[i].cell
+			T.ok(c.pos.x + c.w <= 474.5 and c.pos.y + c.h <= case[3] * 43 + 0.001, case[1] .. "% slot " .. i)
+		end
+	end
+end)
+
+T.test("slot size: the icon grows and shrinks with the slot, a dragged one keeps the grid's size", function()
+	for _, case in ipairs({ { 60, 0.6 * 43 - 6 }, { 100, 40 }, { 150, (127 - 4) / 2 } }) do
+		local w = setup({ size = case[1] })
+		w.add(1, "ak", 30)
+		w.gui:UpdateSlots()
+		for i = 1, 9 do if w.cc.cell[i].ID == 1 then near(w.cc.cell[i].size, math.min(case[2], (w.cc.cell[i].cell.w - 4))) end end
+		T.eq(w.cc.grid_size, 41)
+	end
+end)
+
+T.test("caliber: hidden in the slots, in the grids, in both or nowhere", function()
+	for hidden, want in pairs({ [0] = { "5.56x45 FMJ", "5.56x45 FMJ" }, { "FMJ", "5.56x45 FMJ" }, { "5.56x45 FMJ", "FMJ" }, { "FMJ", "FMJ" } }) do
+		local w = setup({ labels = true, caliber = hidden, size = 150 })
+		w.ammo = "5.56x45 FMJ"
+		w.add(1, "ak", 30)
+		w.gui:UpdateSlots()
+		local function text(ci)
+			local r = {}
+			for i = #ci.mag_ammo_name, 1, -1 do
+				if ci.mag_ammo_name[i].shown then r[#r + 1] = ci.mag_ammo_name[i].text end
+			end
+			return table.concat(r):gsub(" ", "")
+		end
+		T.eq(text(w.cc.cell[1]), (want[1]:gsub(" ", "")))
+		local ci = { container = w.gui.CC.actor_bag, cell = win(0, 0, 80, 80), H = 80 }
+		w.stubs.z_item_icon_info.Add_Mag_Icon_Text(ci, nil, nil, "ak")
+		T.eq(text(ci), (want[2]:gsub(" ", "")))
+		if hidden >= 2 then T.eq(ci.mag_ammo_name[1].w, 3 * 5 + 2) end -- the box shrinks with the text
+	end
+end)
+
+T.test("caliber: what counts as one, in names of one and of several lines", function()
+	local w = setup({ labels = true, caliber = 2 })
+	local mm = string.char(236, 236)
+	for name, want in pairs({ ["5.56x45 FMJ"] = "FMJ", [".45 ACP"] = "ACP", [".338 Lapua Magnum"] = "Lapua Magnum", ["9x39 SP-5"] = "SP-5", ["7.62x54 7N1"] = "7N1",
+		["5,45x39 " .. mm .. " HP"] = "HP", ["9x19 mm AP"] = "AP", ["Ammo 5,56x45 " .. mm .. " FMJ"] = "FMJ", ["9x18 +P+"] = "+P+", ["12.7x55"] = "12.7x55",
+		["OG-7V"] = "OG-7V", ["M203"] = "M203", ["VOG-25"] = "VOG-25", ["Bullet?"] = "Bullet?" }) do
+		for words = 1, 4 do -- so many words in a line, the last line first
+			local list = {}
+			for word in name:gmatch("%S+") do list[#list + 1] = word end
+			local lines = {}
+			for i = #list, 1, -words do
+				lines[#lines + 1] = table.concat(list, " ", math.max(i - words + 1, 1), i)
+			end
+			w.lines = lines
+			local ci = { container = w.gui.CC.actor_bag, cell = win(0, 0, 80, 80), H = 80 }
+			w.stubs.z_item_icon_info.Add_Mag_Icon_Text(ci, nil, nil, "ak")
+			local r = {}
+			for i = #ci.mag_ammo_name, 1, -1 do r[#r + 1] = ci.mag_ammo_name[i].text end
+			T.eq(table.concat(r, " "), want)
+		end
+	end
 end)
 
 T.test("right-click actions are the backpack's; a missing function turns the patch off", function()

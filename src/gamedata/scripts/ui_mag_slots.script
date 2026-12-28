@@ -1,4 +1,4 @@
--- UI Patches by Expand 1.1.1
+-- UI Patches by Expand 1.2.0
 -- A strip of slots on top of the backpack grid for the mags in the loadout of the mags mod.
 -- Works in UI Rework G.A.M.M.A. Style and in the default inventory (plain Anomaly and GAMMA).
 -- The slots are UI only: no engine slots, nothing is saved. Loadout mags stay in the backpack and leave its grid.
@@ -7,25 +7,30 @@
 
 local TAG = "[UIMS] "
 local BAG = "actor_mags"          -- id of our cell container in UIInventory.CC
+local MATCH = "blue"              -- the game's highlight color for items that fit the one under the cursor
 local MAX_SLOTS = 48              -- cells in the XML; shortcut: more slots than this are not drawn (37 is the most today)
 local ANCHORS = { inventory = "actor_bag", loot = "actor_bag", trade = "actor_trade_bag" } -- grid under the strip per mode
 local POLL_MS = 200               -- capacity check, only while the inventory is open
 
 -- layout, in grid cells
-local ONE_ROW_H, TWO_ROWS_H = 2, 3
-local TWO_ROWS_COLS = 4 / 3       -- narrower cells (3/4) when one row is too short: this many times more columns
+local ONE_ROW_H, TWO_ROWS_H = 2, 3 -- size Auto; a size of the player's choice: ONE_ROW_H times the size for every row
+local TWO_ROWS_COLS = 4 / 3       -- size Auto: narrower cells (3/4) when one row is too short: this many times more columns
 local MAX_WIDTH = 3               -- widest slot
 local ICON_PAD = 4                -- UI units, both sides together
 local LIFT = 2.5                  -- UI units the strip moves up: the same gap to the panel edge above and the grid below
 local ROUNDS_H = 11               -- UI units, text line of the round count
 local LABEL_PAD = 2               -- UI units between the slot's edge and a label: just over the frame's black rim
+local LABEL_PAD_H = 50            -- the rim grows with the slot: one unit of pad for this many units of height
 
 local SIZES = { "small", "medium", "large" }
 local LETTERS = { "S", "M", "L" }
 local RANK = { small = 1, medium = 2, large = 3 }
 
 local rework = false -- UI Rework runs, set in on_game_start
-local enabled = true -- MCM, read in on_game_start
+-- MCM, read in on_game_start
+local enabled = true
+local slot_size = 0        -- share of a grid cell, 0 = Auto
+local no_caliber_in_slots, no_caliber_in_grids = true, false
 local next_poll = 0
 
 local floor, ceil, min, max = math.floor, math.ceil, math.min, math.max
@@ -213,19 +218,29 @@ local function pack(slots, cols, rows)
 	return true
 end
 
--- width = the strip's width in grid cells, can be more than the grid's whole columns. Returns the number of columns and rows
+-- width = the strip's width in grid cells, can be more than the grid's whole columns. Returns the width of a slot's column, the
+-- number of rows and the height of all rows, in grid cells
 local function arrange(slots, grid_cols, width)
+	if slot_size > 0 then
+		local cols = max(floor(width / slot_size + 0.001), MAX_WIDTH)
+		local rows = pack(slots, cols, 1) and 1 or 2
+		while not pack(slots, cols, rows) do -- too many for two rows: smaller slots
+			cols = cols + 1
+		end
+		local size = min(slot_size, width / cols)
+		return size, rows, rows * ONE_ROW_H * size
+	end
 	if pack(slots, grid_cols, 1) then
-		return grid_cols, 1
+		return 1, 1, ONE_ROW_H
 	end
 	local cols = max(floor(width * TWO_ROWS_COLS), MAX_WIDTH)
 	if pack(slots, cols, 1) then
-		return cols, 1
+		return width / cols, 1, ONE_ROW_H
 	end
 	while not pack(slots, cols, 2) do
 		cols = cols + 1
 	end
-	return cols, 2
+	return width / cols, 2, TWO_ROWS_H
 end
 
 -- the ratio UI Rework uses for its cells
@@ -286,10 +301,15 @@ local function split(win, text, room)
 	return text:sub(1, fits), text:sub(fits + 1)
 end
 
+local function label_pad(ci)
+	return max(LABEL_PAD, ci.cell:GetHeight() / LABEL_PAD_H)
+end
+
 -- stacks the labels from the bottom of the slot inside its rim; a text too wide for the slot goes on in a line of its own
 local function fit_labels(ci)
-	local pad = LABEL_PAD * cell_ratio()
-	local room, y = ci.cell:GetWidth() - 2 * pad, ci.cell:GetHeight() - LABEL_PAD
+	local pad_y = label_pad(ci)
+	local pad = pad_y * cell_ratio()
+	local room, y = ci.cell:GetWidth() - 2 * pad, ci.cell:GetHeight() - pad_y
 	local names, backs = ci.mag_ammo_name, ci.mag_ammo_name_bg
 	if not (names and names[1] and names[1]:IsShown()) then
 		names, backs = {}, {}
@@ -321,9 +341,9 @@ local function fit_labels(ci)
 		end
 	end
 
-	local top = LABEL_PAD + ROUNDS_H -- our own count is up there when the mod's is off
+	local top = pad_y + ROUNDS_H -- our own count is up there when the mod's is off
 	if ci.mag_ammo_count and ci.mag_ammo_count:IsShown() then
-		top = LABEL_PAD
+		top = pad_y
 		stack(ci.mag_ammo_count, ci.mag_ammo_count_bg)
 	end
 	local with_count = #names
@@ -347,7 +367,7 @@ local function add_labels(ci)
 	ci.Add_ProgressBar = function(self, ...)
 		Add_ProgressBar(self, ...)
 		local w, h = self.cell:GetWidth(), self.cell:GetHeight()
-		self.cell:SetWndSize(vector2():set(w - 2 * LABEL_PAD * cell_ratio(), h))
+		self.cell:SetWndSize(vector2():set(w - 2 * label_pad(self) * cell_ratio(), h))
 		self.manual = false
 		z_item_icon_info.Add_Mag_Icon_Text(self, ...)
 		self.manual = true
@@ -360,13 +380,93 @@ local function add_labels(ci)
 	end
 end
 
+-- how many characters of an ammo name are its caliber: "5.56x45 FMJ", ".45 ACP", with a word before it or "mm" after it.
+-- 0 when there is no caliber or nothing else
+local function caliber_length(name)
+	local rest = (" " .. name):match("^%D-%s%.?%d%S*%s+()%S")
+	if not rest then
+		return 0
+	end
+	rest = rest - 1 -- the space in front
+	local after_mm = name:match("^mm%s+()%S", rest) or name:match("^\236\236%s+()%S", rest) -- the second one is Russian, cp1251
+	return (after_mm or rest) - 1
+end
+
+-- the item icon mod breaks a long name into lines, the last one first in its list
+local function drop_caliber(ci)
+	local names, backs = ci.mag_ammo_name, ci.mag_ammo_name_bg
+	if not (names and names[1] and names[1]:IsShown()) then
+		return
+	end
+	local lines = {}
+	for i = #names, 1, -1 do
+		lines[#lines + 1] = names[i]:GetText()
+	end
+	local cut = caliber_length(table.concat(lines, " "))
+	while cut > 0 do
+		local i = #names
+		local win, back = names[i], backs[i]
+		local text = win:GetText()
+		if #text <= cut then
+			win:Show(false)
+			back:Show(false)
+			names[i], backs[i] = nil, nil
+		else
+			local width = win:GetWidth()
+			win:AdjustWidthToText()
+			local text_width = win:GetWidth()
+			win:SetText(text:sub(cut + 1))
+			win:AdjustWidthToText()
+			local less = text_width - win:GetWidth()
+			win:SetWndSize(vector2():set(width - less, win:GetHeight()))
+			back:SetWndSize(vector2():set(back:GetWidth() - less, back:GetHeight()))
+		end
+		cut = cut - #text - 1 -- and the space between two lines
+	end
+end
+
+-- a patch, because the item icon mod has no such setting and writes the text itself
+local function patch_labels()
+	local Add_Mag_Icon_Text = z_item_icon_info.Add_Mag_Icon_Text
+	z_item_icon_info.Add_Mag_Icon_Text = function(self, ...)
+		Add_Mag_Icon_Text(self, ...)
+		local in_slot = self.container.ID == BAG
+		if in_slot and no_caliber_in_slots or not in_slot and no_caliber_in_grids then
+			drop_caliber(self)
+		end
+	end
+end
+
+-- lit = the slot matches the item under the cursor: a frame with the grey light of a backpack cell in its picture
+local function set_frame(strip, i, lit)
+	local texture = (strip.wide[i] and "ui_mag_slots_slot_wide" or "ui_mag_slots_slot") .. (lit and "_lit" or "")
+	if strip.texture[i] ~= texture then
+		strip.texture[i] = texture
+		strip.frame[i]:InitTexture(texture)
+	end
+end
+
+local function add_highlight(strip, i)
+	local ci = strip.cc.cell[i]
+	local Highlight = ci.Highlight
+	ci.Highlight = function(self, state, color, ...)
+		Highlight(self, state, color, ...)
+		local lit = state and color == MATCH
+		set_frame(strip, i, lit)
+		if lit then -- the game's own light hardly shows on the slots, and where it does the two would add up
+			self.hl:Show(false)
+		end
+	end
+end
+
 local function create_strip(gui)
 	local xml = CScriptXmlInit()
 	xml:ParseFile("ui_mag_slots.xml")
 
 	-- frames first: they lie under the icons, the texts over them
 	local back = xml:InitStatic("back", gui.player_dialog)
-	local strip = { back = back, frame = {}, shadow = {}, size = {}, rounds_shadow = {}, rounds = {}, base = {}, slots = {}, on = false }
+	local strip = { back = back, frame = {}, shadow = {}, size = {}, rounds_shadow = {}, rounds = {}, base = {}, slots = {}, on = false,
+		wide = {}, texture = {} }
 	for i = 1, MAX_SLOTS do
 		strip.frame[i] = xml:InitStatic("frame", back)
 	end
@@ -401,6 +501,9 @@ local function create_strip(gui)
 	cc:Show(false)
 
 	strip.cc = cc
+	for i = 1, MAX_SLOTS do
+		add_highlight(strip, i)
+	end
 	gui.CC[BAG] = cc
 	gui.bag_id[BAG] = EDDListType.iActorBag
 	gui.properties["drop"].cont[BAG] = true
@@ -430,11 +533,12 @@ local function rounds_color(mag, capacity)
 	return utils_xml.lerp_color(fill, props.min, props.mid, props.max)
 end
 
-local function show_slot(strip, i, slot, x, y, w, h, ratio, grid_size)
+local function show_slot(strip, i, slot, x, y, w, h, ratio, icon_size)
 	local cc = strip.cc
 	local ci = cc.cell[i]
 	local frame = strip.frame[i]
-	frame:InitTexture(slot.width > 1 and "ui_mag_slots_slot_wide" or "ui_mag_slots_slot")
+	strip.wide[i] = slot.width > 1
+	set_frame(strip, i, false)
 	place(frame, x, y, w, h)
 	place(ci.cell, x, y, w, h)
 	place(ci.hl, x, y, w, h)
@@ -444,7 +548,7 @@ local function show_slot(strip, i, slot, x, y, w, h, ratio, grid_size)
 	set_text(strip.size[i], strip.shadow[i], letter, x + 2 * ratio, y, w, h, mag and CLR_FILLED or CLR_EMPTY, ratio)
 	if mag then
 		-- the icon size; a cell copies the container's only when it is made, Item UI Improvements reads the container's
-		cc.grid_size = min(grid_size, (h - ICON_PAD) / mag.icon_h, (w / ratio - ICON_PAD) / mag.icon_w)
+		cc.grid_size = min(icon_size, (h - ICON_PAD) / mag.icon_h, (w / ratio - ICON_PAD) / mag.icon_w)
 		ci.grid_size = cc.grid_size
 		cc:AddItemManual(mag.obj, nil, i)
 		own_count = not (ci.mag_ammo_count and ci.mag_ammo_count:IsShown())
@@ -536,8 +640,8 @@ local function update_strip(gui)
 		width = max(base.scroll_w / (ratio * step), grid_cols)
 		grid_w = width * step * ratio
 	end
-	local cols, rows = arrange(slots, grid_cols, width)
-	local height = (rows == 1 and ONE_ROW_H or TWO_ROWS_H) * step
+	local size, rows, height = arrange(slots, grid_cols, width)
+	height = height * step
 
 	set_cut(gui, anchor_id, height)
 	place(strip.back, base.x, base.y - LIFT, grid_w + 1, height + LIFT)
@@ -549,12 +653,13 @@ local function update_strip(gui)
 	cc.ignore_scroll = true
 	cc:Reset()
 	cc.grid_line = grid_line
-	local col_step, row_step = cols == grid_cols and step or width * step / cols, height / rows
+	local col_step, row_step = size * step, height / rows
+	local icon_size = grid_size * max(size, 1)
 	for i = 1, MAX_SLOTS do
 		local slot = slots[i]
 		if slot then
 			show_slot(strip, i, slot, (grid_line + slot.col * col_step) * ratio, grid_line + slot.row * row_step,
-				(slot.width * col_step - grid_line) * ratio, row_step - grid_line, ratio, grid_size)
+				(slot.width * col_step - grid_line) * ratio, row_step - grid_line, ratio, icon_size)
 		else
 			hide_slot(strip, i)
 		end
@@ -703,7 +808,7 @@ local function highlight(gui, bag, idx)
 	for i = 1, #strip.slots do
 		local slot = strip.slots[i]
 		if not slot.mag and slot.rank >= rank then
-			strip.cc.cell[i]:Highlight(true, "def")
+			strip.cc.cell[i]:Highlight(true, MATCH)
 			gui.highlight_set = true -- without it SortingPlus skips the next UnHighlight_All
 			return
 		end
@@ -863,6 +968,9 @@ end
 
 local function load_settings()
 	enabled = ui_patches_mcm.get("mag_slots")
+	slot_size = ui_patches_mcm.get("mag_slot_size") / 100
+	local hidden = ui_patches_mcm.get("mag_caliber") -- 0 = nowhere, 1 = in the slots, 2 = in the grids, 3 = both
+	no_caliber_in_slots, no_caliber_in_grids = hidden == 1 or hidden == 3, hidden >= 2
 	if not enabled then
 		thrown_out = {}
 	end
@@ -882,6 +990,9 @@ function on_game_start()
 		ui_inventory.uip_patched_mag_slots = true
 		patch_inventory()
 		patch_loadout()
+		if z_item_icon_info and z_item_icon_info.Add_Mag_Icon_Text then
+			patch_labels()
+		end
 	end
 	RegisterScriptCallback("on_option_change", load_settings)
 	RegisterScriptCallback("actor_on_first_update", patch_grid_items)

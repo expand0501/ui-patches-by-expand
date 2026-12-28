@@ -1,5 +1,13 @@
 # History
 
+## 2026-12-28: 1.2.0 (caliber, slot size, light of fitting magazines)
+
+Run 20261228-151156, profile `Claude Test` (UI Rework), save `claude_test`, Quark, live link: `mag_rows` PASS (53). `mag_options`: every slot size
+in one row and the caliber in the grid pass, the caliber in the slots is right on the pictures; 9 fails are the test's (the loadout was full, so no fitting
+magazine got in). Test corrected, not played again.
+Light: Expand's screenshot shows the right slots lit with the gun under the cursor. Blue refused; now the grey of a lit backpack cell, measured on the
+pictures (25 to 48 of 255; the game's own light added only 2 on a slot, cause unknown). Not played: the grey picture, two rows at a chosen size, Item UI Improvements.
+
 ## 2026-12-28: 1.1.1 (labels inside the slot)
 
 Expand's screenshot: the label boxes lay on the slot's black rim, left and bottom. `fit_labels` stacks them inside it. Offline tests cover narrow slots,
