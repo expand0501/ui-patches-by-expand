@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- Mag Slots and Wearable Slots: no more empty rows at the top of the backpack grid when another mod fills the grid with its own item list.
+
 ## 1.0.2
 
 - Mag Slots: in the default inventory the slots use the full width of the backpack panel. Slots for 14 columns fit in one row; before, the

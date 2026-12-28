@@ -1,5 +1,13 @@
 # History
 
+## 2026-12-28: 1.0.3 (empty rows above the backpack items)
+
+Player report with two clips: every sort and tab switch drew the loadout mags and worn devices in the grid, the next refresh took them out,
+their rows stayed empty. So the grid was filled with a list that skipped our `ParseInventory` patch; which mod does it is unknown (not
+Inventory Lag Fix v4.4.2, by its code). Suspect not checked: Priler's fork of Mags Reloaded. Fix: both scripts filter `Reinit` of the grids too.
+Run 20261228-111109, profile `Claude Test Default UI`, save `claude_test`, Quark, live link: `mag_rows` PASS (38, with an unfiltered refill).
+Offline tests red without the fix. Not played: UI Rework (same code), the player's mod list.
+
 ## 2026-12-28: 1.0.2 (mag strip width in the default inventory)
 
 Confirmed by Expand in the game. Offline tests pass. No autotest run: `mag_rows` now also checks the right edge, not played since that change.

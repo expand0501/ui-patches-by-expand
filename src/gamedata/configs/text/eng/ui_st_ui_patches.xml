@@ -7,7 +7,7 @@
 		<text>UI Patches by Expand</text>
 	</string>
 	<string id="ui_mcm_ui_patches_credits">
-		<text>Version 1.0.2, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
+		<text>Version 1.0.3, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_wearable_slots">
 		<text>Show wearable slots</text>

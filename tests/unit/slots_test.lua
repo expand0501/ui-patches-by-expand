@@ -36,6 +36,7 @@ local function container(id)
 		if obj then c.ID = obj:id() self.objs[i] = obj end
 	end
 	function cc:RemoveItemManual(i) self.cell[i].ID = nil self.objs[i] = nil end
+	function cc:Reinit(t) self.filled = t end
 	function cc:GetObj(i) return self.objs[i] end
 	function cc:Scroll_Reinit() end
 	function cc:SetGridSpecs() end
@@ -77,7 +78,7 @@ local function setup(o)
 	local settings = { use_alt_inv = o.style or 3, use_inv_vert = o.vert or false, use_alt_blockers = 1, slot_colors = true }
 	local gui = setmetatable({ mode = "inventory", CC = {}, bag_id = {}, properties = { drop = { cont = {} } },
 		blocker_arty = {}, trash = win(), equ_background = win(), faction_color = 1 }, { __index = class })
-	for _, id in ipairs({ "actor_equ", "actor_belt", "actor_quick", "actor_bag" }) do gui.CC[id] = container(id) end
+	for _, id in ipairs({ "actor_equ", "actor_belt", "actor_quick", "actor_bag", "actor_trade_bag" }) do gui.CC[id] = container(id) end
 	for i = 1, 13 do gui.CC.actor_equ:AddItemManual(nil, nil, i) end
 	gui.settings = settings
 	gui.actor_equ_def = gui.CC.actor_equ
@@ -274,6 +275,19 @@ T.test("worn items leave the actor's grid, not another owner's and not the repai
 	T.eq(#w.gui:ParseInventory(item(77, "npc")), 2)
 	w.gui.mode = "repair"
 	T.eq(#w.gui:ParseInventory(actor), 2)
+end)
+
+T.test("a grid refilled by another mod with the full list has no worn items", function()
+	local w = setup()
+	w.worn.wrist = w.add(5, "wd_vektor")
+	local all = { w.worn.wrist, w.add(6, "wd_vektor") }
+	for _, id in ipairs({ "actor_bag", "actor_trade_bag" }) do
+		w.gui.CC[id]:Reinit(all)
+		T.eq(#w.gui.CC[id].filled, 1) T.eq(w.gui.CC[id].filled[1]:id(), 6)
+	end
+	w.gui.mode = "repair"
+	w.gui.CC.actor_bag:Reinit(all)
+	T.eq(#w.gui.CC.actor_bag.filled, 2)
 end)
 
 T.test("drag: right slot mounts, wrong slot only tells, missing bracer mounts nothing", function()

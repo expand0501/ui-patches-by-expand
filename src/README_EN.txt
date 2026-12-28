@@ -1,4 +1,4 @@
-UI Patches by Expand 1.0.2
+UI Patches by Expand 1.0.3
 
 Small interface patches. Choose them in the installer:
 

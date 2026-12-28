@@ -1,4 +1,4 @@
--- UI Patches by Expand 1.0.2
+-- UI Patches by Expand 1.0.3
 -- A row of cells in the inventory that shows and controls what the Wearable Devices mod says is worn.
 -- Two layouts: UI Rework G.A.M.M.A. Style and the default inventory (plain Anomaly and GAMMA).
 -- The cells are UI only: no engine slots, nothing is saved. Worn items stay in the backpack and are hidden from its grid.
@@ -658,6 +658,21 @@ end
 ----------------------------------------------------------------
 -- Hooks
 ----------------------------------------------------------------
+local function hides_worn(gui)
+	return gui.mode ~= "repair" and is_row_on(gui)
+end
+
+-- the grid drops worn items itself too: see filter_refill in ui_mag_slots
+local function filter_refill(gui, cc)
+	local Reinit = cc.Reinit
+	cc.Reinit = function(self, items, ...)
+		if items and hides_worn(gui) then
+			items = hide_worn(gui, items)
+		end
+		return Reinit(self, items, ...)
+	end
+end
+
 local function patch_inventory()
 	local class = ui_inventory.UIInventory
 
@@ -665,6 +680,8 @@ local function patch_inventory()
 	class.InitControls = function(self)
 		InitControls(self)
 		create_rows(self)
+		filter_refill(self, self.CC["actor_bag"])
+		filter_refill(self, self.CC["actor_trade_bag"])
 	end
 
 	-- both run each time the inventory opens, before it fills its cells
@@ -757,7 +774,7 @@ local function patch_grid_items()
 	local ParseInventory = class.ParseInventory
 	class.ParseInventory = function(self, npc, all, id_list, ignore_kind)
 		local inv = ParseInventory(self, npc, all, id_list, ignore_kind)
-		if npc and npc:id() == AC_ID and self.mode ~= "repair" and is_row_on(self) then
+		if npc and npc:id() == AC_ID and hides_worn(self) then
 			return hide_worn(self, inv, id_list)
 		end
 		return inv

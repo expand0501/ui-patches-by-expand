@@ -6,3 +6,4 @@ From the review of 2026-12-28, kept since 0.8.1. Numbers: `reviews/2026-12-28-fu
 - After changing a container's `grid_size`, its existing cells get it before they are filled | `show_slot` | 2
 - The health preview follows the item under the cursor, not the inventory's focus events | `check_hover` | 3
 - `thrown_out` holds only mags that are out since the last suit change; a mag seen in the loadout leaves it | `update_strip`, `load_settings`, `on_game_start` | 6
+- Loadout mags and worn devices never enter the actor's grids, also when another mod refills them; the repair window keeps them | `ParseInventory` patch, `filter_refill` in both slot scripts | 1.0.3

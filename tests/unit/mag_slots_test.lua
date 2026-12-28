@@ -33,6 +33,7 @@ local function container(id, y, h)
 		if obj then c.ID, c.size, self.objs[i] = obj:id(), c.grid_size, obj end
 	end
 	function cc:Reset() self.resets = self.resets + 1 self.objs = {} for _, c in pairs(self.cell) do c.ID = nil end end
+	function cc:Reinit(t) self.filled = t end
 	function cc:GetObj(i) return self.objs[i] end
 	function cc:Scroll_Reinit() end
 	function cc:Show(v) self.prof:Show(v) end
@@ -327,6 +328,21 @@ T.test("loadout mags leave the actor's grid only, and stay in the repair list", 
 	w.gui:UpdateStyles()
 	T.eq(#w.gui:ParseInventory(item(0, "actor")), 2)
 	T.eq(w.cc.prof.shown, false) T.eq(w.gui.CC.actor_bag.prof.pos.y, 121)
+end)
+
+T.test("a grid refilled by another mod with the full list has no loadout mags", function()
+	local w = setup()
+	local mag, spare = w.add(1, "ak", 30), w.add(2, "ak")
+	for _, id in ipairs({ "actor_bag", "actor_trade_bag" }) do
+		w.gui.CC[id]:Reinit({ mag, spare })
+		T.eq(#w.gui.CC[id].filled, 1) T.eq(w.gui.CC[id].filled[1]:id(), 2)
+	end
+	w.gui.CC.actor_bag:Reinit()
+	T.eq(w.gui.CC.actor_bag.filled, nil)
+	w.gui.mode = "repair"
+	w.gui:UpdateStyles()
+	w.gui.CC.actor_bag:Reinit({ mag, spare })
+	T.eq(#w.gui.CC.actor_bag.filled, 2)
 end)
 
 T.test("trade uses the trade grid; switched off the grids are restored; UI Rework always finds its own layout", function()
