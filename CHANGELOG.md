@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+
+- Mag Slots: magazines loaded with 7.62x51 AP rounds show AP again. The rounds' short name was the whole long one, which did not
+  fit on a magazine; it is now 7.62x51 AP, like the FMJ one, everywhere the game shows the short name.
+
 ## 1.2.0
 
 - Mag Slots: new setting "Hide caliber on magazines": FMJ instead of 5.56x45 FMJ, in the magazine slots (default), in the inventory, in both

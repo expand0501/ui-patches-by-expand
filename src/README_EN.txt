@@ -1,4 +1,4 @@
-UI Patches by Expand 1.2.0
+UI Patches by Expand 1.2.1
 
 Small interface patches. Choose them in the installer:
 
@@ -6,6 +6,7 @@ Small interface patches. Choose them in the installer:
   (weapon and armor slots a bit shorter) and in UI Rework G.A.M.M.A. Style (all three styles, horizontal and vertical weapons).
 - Mag Slots: slots for loadout magazines above the backpack grid. Needs a Mags Redux version.
   Works in the default inventory and in UI Rework. Slot size and caliber labels: MCM.
+  Also gives the 7.62x51 AP rounds a short name that fits on a magazine.
 - No Grenade Names: no names on grenade and mine icons. Needs UI Rework Style or Item UI Improvements.
 - SVUI HD Stat Icons: sharper stat icons in tooltips. Needs GAMMA; works with UI Rework too.
 - Trade Grid Fix: no grid lines around the trade buttons. Needs UI Rework G.A.M.M.A. Style.

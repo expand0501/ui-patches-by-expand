@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
-  <moduleName>UI Patches by Expand 1.2.0</moduleName>
+  <moduleName>UI Patches by Expand 1.2.1</moduleName>
   <requiredInstallFiles>
     <file source="README_EN.txt" destination="README_EN.txt" />
     <file source="README_RU.txt" destination="README_RU.txt" />
@@ -43,6 +43,7 @@
               <description>Inventory slots for loadout magazines. Default inventory or UI Rework. Requires a Mags Redux version.&#10;&#10;Слоты для магазинов разгрузки в инвентаре. Обычный инвентарь или UI Rework. Требуется одна из версий Mags Redux.</description>
               <files>
                 <file source="gamedata\scripts\ui_mag_slots.script" destination="gamedata\scripts\ui_mag_slots.script" />
+                <file source="gamedata\configs\mod_system_uip_ammo_names.ltx" destination="gamedata\configs\mod_system_uip_ammo_names.ltx" />
                 <file source="gamedata\configs\ui\ui_mag_slots.xml" destination="gamedata\configs\ui\ui_mag_slots.xml" />
                 <file source="gamedata\configs\ui\textures_descr\ui_mag_slots_textures.xml" destination="gamedata\configs\ui\textures_descr\ui_mag_slots_textures.xml" />
                 <file source="gamedata\textures\ui\ui_mag_slots.dds" destination="gamedata\textures\ui\ui_mag_slots.dds" />

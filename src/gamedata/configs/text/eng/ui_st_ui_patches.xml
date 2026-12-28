@@ -7,7 +7,7 @@
 		<text>UI Patches by Expand</text>
 	</string>
 	<string id="ui_mcm_ui_patches_credits">
-		<text>Version 1.2.0, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
+		<text>Version 1.2.1, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_wearable_slots">
 		<text>Show wearable slots</text>
@@ -134,5 +134,8 @@
 	</string>
 	<string id="ui_mcm_lst_ptd_tt_always">
 		<text>Always</text>
+	</string>
+	<string id="st_uip_ammo_762x51_ap">
+		<text>7.62x51 AP</text>
 	</string>
 </string_table>

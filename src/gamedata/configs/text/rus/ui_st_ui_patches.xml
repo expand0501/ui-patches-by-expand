@@ -7,7 +7,7 @@
 		<text>UI Patches by Expand</text>
 	</string>
 	<string id="ui_mcm_ui_patches_credits">
-		<text>Версия 1.2.0, автор Expand. Небольшие правки интерфейса. Здесь показаны только правки, выбранные в установщике.</text>
+		<text>Версия 1.2.1, автор Expand. Небольшие правки интерфейса. Здесь показаны только правки, выбранные в установщике.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_wearable_slots">
 		<text>Показывать слоты устройств</text>
@@ -134,5 +134,8 @@
 	</string>
 	<string id="ui_mcm_lst_ptd_tt_always">
 		<text>Всегда</text>
+	</string>
+	<string id="st_uip_ammo_762x51_ap">
+		<text>7,62x51 мм НАТО AP</text>
 	</string>
 </string_table>
