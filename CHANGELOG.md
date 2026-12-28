@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- Mag Slots: magazines in slots show the ammo name and the round count like magazines in the backpack, with the labels and settings of
+  UI Rework or Item UI Improvements. Without them the count alone is shown.
+- Mag Slots: the round count shows the capacity too, 20/30 instead of 20.
+
 ## 1.0.3
 
 - Mag Slots and Wearable Slots: no more empty rows at the top of the backpack grid when another mod fills the grid with its own item list.

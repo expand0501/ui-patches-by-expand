@@ -35,7 +35,8 @@ Fade (Expand, 2026-12-25).
 - Mag slots: UI cells only, nothing saved; the strip covers the top rows of the player's grid (inventory, loot, trade; not
   repair) and works with every UI Rework style. One slot per unit of loadout capacity, filled ones first; two rows
   instead of scrolling; slot width = icon width at two cells of height. Double-click puts in only in the inventory
-  mode. **Fixed:** strip size, order, letters, poll 200 ms.
+  mode. Ammo name and round count: the item icon mod's own labels and settings (`add_labels`), else our count alone, 20/30
+  (Expand, 2026-12-28). **Fixed:** strip size, order, letters, poll 200 ms.
 - Suit change (Expand, 2026-12-26; part of the mag slots, same switch): mags the mags mod throws out while no suit is worn
   go back in at the first loadout check with room, most rounds first (Expand, 2026-12-26); what does not fit the new suit is
   forgotten (a suit without any slots makes no check, so nothing is forgotten then). Kept in memory only.
@@ -81,6 +82,7 @@ Fade (Expand, 2026-12-25).
   one row of narrower cells, then two rows). 1.0.2: in the default inventory narrower cells use the whole panel width (10.7 cells).
 - 1.0.3: the grids drop hidden items themselves (`filter_refill`); the mod that fills them unfiltered on a player's setup is unknown (`docs/history.md`).
   With the mags mod's option "Sort inventory as magazines are updated" off, gaps stay until the next sort (Expand, 2026-12-28).
+- 1.1.0: labels on slot magazines seen in the default inventory only (`docs/history.md`); not yet in UI Rework.
 - Full review of 0.8.0 (2026-12-28): findings 1-7 fixed in 0.8.1; 8-12 are known limits:
   `docs/reviews/2026-12-28-full-review-0.8.0.md`. Not in game: 2, 4, 6, 7.
 - Belt mag carriers go to the backpack on a suit change and their mags stay out: kept as is unless Expand decides otherwise.

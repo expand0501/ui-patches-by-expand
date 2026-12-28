@@ -28,11 +28,14 @@ local function container(id, y, h)
 		if not c then
 			c = { cell = win(), hl = win(), lit = 0, grid_size = self.grid_size } -- the game copies the size only here
 			function c:Highlight(v) if v then self.lit = self.lit + 1 end end
+			function c:Add_ProgressBar() self.H = 20 end
+			function c:Reset() self.ID = nil end
+			c.manual = true
 			self.cell[i] = c
 		end
-		if obj then c.ID, c.size, self.objs[i] = obj:id(), c.grid_size, obj end
+		if obj then c.ID, c.size, self.objs[i] = obj:id(), c.grid_size, obj c:Add_ProgressBar("xml", obj, obj:section(), 1) end
 	end
-	function cc:Reset() self.resets = self.resets + 1 self.objs = {} for _, c in pairs(self.cell) do c.ID = nil end end
+	function cc:Reset() self.resets = self.resets + 1 self.objs = {} for _, c in pairs(self.cell) do c:Reset() end end
 	function cc:Reinit(t) self.filled = t end
 	function cc:GetObj(i) return self.objs[i] end
 	function cc:Scroll_Reinit() end
@@ -142,6 +145,18 @@ local function setup(o)
 			w.carried[id] = not w.carried[id] and { loaded = {} } or nil
 		end },
 	}
+	if o.labels then -- like Add_Mag_Icon_Text: hides, then leaves without a magazine or in a cell filled by hand
+		stubs.z_item_icon_info.Add_Mag_Icon_Text = function(self, _, _, sec)
+			if self.mag_ammo_count then self.mag_ammo_count:Show(false) end
+			if self.mag_ammo_name then self.mag_ammo_name[1]:Show(false) end
+			if not sec or not MAGS[sec] or self.manual or w.labels_off then return end
+			self.mag_ammo_name = { win() }
+			if w.count_off then return end
+			self.mag_ammo_count = self.mag_ammo_count or win()
+			self.mag_ammo_count:Show(true)
+			self.label_h = self.H
+		end
+	end
 	if o.missing then stubs.magazine_binder.room_in_pouch = nil end
 	local env = T.load_script("ui_mag_slots", stubs)
 	env.on_game_start()
@@ -198,8 +213,8 @@ T.test("filled slots first, by size; a full size overflows into the next one", f
 	w.add(1, "ak", 30) w.add(2, "pm", 8) w.add(3, "pm", 3) w.add(4, "drum", 75)
 	w.gui:UpdateSlots()
 	T.eq(letters(w), "S2 M3 M1 L4")
-	T.eq(w.strip.rounds[1].text, "8") T.eq(w.strip.rounds[2].text, "3") T.eq(w.strip.rounds[1].color, 1)
-	T.eq(w.strip.rounds[4].text, "75")
+	T.eq(w.strip.rounds[1].text, "8/8") T.eq(w.strip.rounds[2].text, "3/8") T.eq(w.strip.rounds[1].color, 1)
+	T.eq(w.strip.rounds[4].text, "75/75")
 end)
 
 -- 0.8.0: the strip stayed off in plain Anomaly, where no mod brings z_item_icon_info
@@ -212,7 +227,7 @@ T.test("round count colors: the ones of the item icon mod, or our own without it
 	T.eq(w.log, nil)
 	w.add(1, "ak", 15)
 	w.gui:UpdateSlots()
-	T.eq(w.strip.rounds[1].text, "15") T.eq(w.strip.rounds[1].color, 0.5)
+	T.eq(w.strip.rounds[1].text, "15/30") T.eq(w.strip.rounds[1].color, 0.5)
 	-- lerp_color wants alpha, red, green, blue and the share the color belongs to
 	for i, share in ipairs({ 0, 0.5, 1 }) do T.eq(#w.colors[i], 5) T.eq(w.colors[i][5], share) end
 end)
@@ -222,7 +237,7 @@ T.test("a mag over the capacity is still shown, without a letter", function()
 	w.cap = { small = 0, medium = 0, large = 0 }
 	w.add(1, "ak", 0)
 	w.gui:UpdateSlots()
-	T.eq(letters(w), "1") T.eq(w.strip.rounds[1].text, "0")
+	T.eq(letters(w), "1") T.eq(w.strip.rounds[1].text, "0/30")
 end)
 
 T.test("slot width follows the icon: 2x2 two cells, 3x2 three, 1x3 one with a smaller icon", function()
@@ -307,6 +322,29 @@ T.test("Shift+click unloads a mag of the strip only", function()
 	T.eq(w.unloaded, nil)
 end)
 
+T.test("labels of the item icon mod: on filled slots, instead of our count; gone with the mag; ours when they are off", function()
+	local w = setup({ labels = true })
+	w.add(1, "ak", 30)
+	w.gui:UpdateSlots()
+	local ci, rounds = w.cc.cell[1], w.strip.rounds[1]
+	T.eq(ci.mag_ammo_count.shown, true) T.eq(rounds.shown, false) T.eq(w.strip.rounds_shadow[1].shown, false)
+	T.eq(ci.label_h, ci.cell.h) -- measured from the slot, the cell itself keeps its state
+	T.eq(ci.manual, true) T.eq(ci.H, 20)
+	T.eq(w.cc.cell[2].mag_ammo_count, nil)
+	w.carried[1] = nil
+	w.gui:UpdateSlots()
+	T.eq(ci.mag_ammo_count.shown, false) T.eq(rounds.shown, false)
+	w.labels_off = true
+	w.add(1, "ak", 30)
+	w.gui:UpdateSlots()
+	T.eq(ci.mag_ammo_count.shown, false) T.eq(rounds.shown, true) T.eq(rounds.text, "30/30")
+	near(rounds.pos.y + rounds.h, ci.cell.pos.y + ci.cell.h)
+	w.labels_off, w.count_off = false, true -- the name alone takes the bottom line
+	w.add(1, "ak", 29)
+	w.gui:UpdateSlots()
+	T.eq(rounds.shown, true) near(rounds.pos.y, ci.cell.pos.y)
+end)
+
 T.test("the round count sits at the bottom of its slot", function()
 	local w = setup()
 	w.add(1, "ak", 30)
@@ -371,7 +409,7 @@ T.test("nothing is rebuilt while nothing changes; rounds and capacity do rebuild
 	T.eq(w.cc.resets, n)
 	w.add(1, "ak", 29)
 	w.gui:UpdateSlots()
-	T.eq(w.cc.resets, n + 1) T.eq(w.strip.rounds[1].text, "29")
+	T.eq(w.cc.resets, n + 1) T.eq(w.strip.rounds[1].text, "29/30")
 	w.gui:Update()
 	T.eq(w.refreshed, 0)
 	w.cap.small = 9

@@ -1,4 +1,4 @@
--- UI Patches by Expand 1.0.3
+-- UI Patches by Expand 1.1.0
 -- A strip of slots on top of the backpack grid for the mags in the loadout of the mags mod.
 -- Works in UI Rework G.A.M.M.A. Style and in the default inventory (plain Anomaly and GAMMA).
 -- The slots are UI only: no engine slots, nothing is saved. Loadout mags stay in the backpack and leave its grid.
@@ -268,6 +268,23 @@ local function capture_base(gui)
 	end
 end
 
+-- the ammo name and round count of UI Rework / Item UI Improvements, drawn by their own function with their own settings. It leaves
+-- out cells filled by hand and measures from the icon's height: for the call ours is a grid cell as high as the slot
+local function add_labels(ci)
+	local Add_ProgressBar, Reset = ci.Add_ProgressBar, ci.Reset
+	ci.Add_ProgressBar = function(self, ...)
+		Add_ProgressBar(self, ...)
+		local icon_h = self.H
+		self.manual, self.H = false, self.cell:GetHeight()
+		z_item_icon_info.Add_Mag_Icon_Text(self, ...)
+		self.manual, self.H = true, icon_h
+	end
+	ci.Reset = function(self)
+		Reset(self)
+		z_item_icon_info.Add_Mag_Icon_Text(self) -- without an item it only hides the labels
+	end
+end
+
 local function create_strip(gui)
 	local xml = CScriptXmlInit()
 	xml:ParseFile("ui_mag_slots.xml")
@@ -289,6 +306,9 @@ local function create_strip(gui)
 	cc.ignore_scroll = true
 	for i = 1, MAX_SLOTS do
 		cc:AddItemManual(nil, nil, i)
+		if z_item_icon_info and z_item_icon_info.Add_Mag_Icon_Text then
+			add_labels(cc.cell[i])
+		end
 	end
 	cc.ignore_scroll = false
 	cc:Scroll_Reinit(true)
@@ -328,10 +348,9 @@ local function set_text(win, shadow, text, x, y, w, h, color, ratio)
 	win:SetTextColor(color)
 end
 
-local function rounds_color(mag)
+local function rounds_color(mag, capacity)
 	local bars = z_item_icon_info and z_item_icon_info.bar_list
 	local props = bars and bars["condition_progess_bar"] or ROUNDS_COLORS
-	local capacity = SYS_GetParam(2, mag.section, "max_mag_size", 0)
 	local fill = capacity > 0 and min(mag.rounds / capacity, 1) or 0
 	return utils_xml.lerp_color(fill, props.min, props.mid, props.max)
 end
@@ -345,7 +364,7 @@ local function show_slot(strip, i, slot, x, y, w, h, ratio, grid_size)
 	place(ci.cell, x, y, w, h)
 	place(ci.hl, x, y, w, h)
 
-	local mag = slot.mag
+	local mag, own_count = slot.mag, false
 	local letter = slot.rank and LETTERS[slot.rank] or ""
 	set_text(strip.size[i], strip.shadow[i], letter, x + 2 * ratio, y, w, h, mag and CLR_FILLED or CLR_EMPTY, ratio)
 	if mag then
@@ -353,13 +372,19 @@ local function show_slot(strip, i, slot, x, y, w, h, ratio, grid_size)
 		cc.grid_size = min(grid_size, (h - ICON_PAD) / mag.icon_h, (w / ratio - ICON_PAD) / mag.icon_w)
 		ci.grid_size = cc.grid_size
 		cc:AddItemManual(mag.obj, nil, i)
-		set_text(strip.rounds[i], strip.rounds_shadow[i], tostring(mag.rounds), x, y + h - ROUNDS_H, w - 2 * ratio, ROUNDS_H, rounds_color(mag), ratio)
+		own_count = not (ci.mag_ammo_count and ci.mag_ammo_count:IsShown())
+		local capacity = SYS_GetParam(2, mag.section, "max_mag_size", 0)
+		-- a name label without its count takes the bottom line
+		local name = ci.mag_ammo_name and ci.mag_ammo_name[1]
+		local count_y = name and name:IsShown() and y or y + h - ROUNDS_H
+		set_text(strip.rounds[i], strip.rounds_shadow[i], mag.rounds .. "/" .. capacity, x, count_y, w - 2 * ratio, ROUNDS_H,
+			rounds_color(mag, capacity), ratio)
 	end
 	frame:Show(true)
 	strip.size[i]:Show(true)
 	strip.shadow[i]:Show(true)
-	strip.rounds[i]:Show(mag ~= nil)
-	strip.rounds_shadow[i]:Show(mag ~= nil)
+	strip.rounds[i]:Show(own_count)
+	strip.rounds_shadow[i]:Show(own_count)
 end
 
 local function hide_slot(strip, i)

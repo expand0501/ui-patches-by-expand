@@ -1,5 +1,13 @@
 # History
 
+## 2026-12-28: 1.1.0 (labels on magazines in slots)
+
+Run 20261228-134902, profile `Claude Test Default UI` (Item UI Improvements), save `claude_test`, Quark, live link: `mag_rows` 43 checks passed, 4 failed.
+The pictures show the labels right on real loaded magazines, in one and two rows, and moving along when a magazine leaves. All 4 fails are the test's:
+`get_data` gives a copy, so the faked rounds never arrived, and the next magazine moves up into the freed slot. Test corrected, not played again.
+Run 20261228-112502 crashed while loading: PDA Expanded (with the Quark fix for `SetPdaBrightness`) was disabled.
+Not played: UI Rework, and the count beside a name label with the mod's own count switched off (offline test).
+
 ## 2026-12-28: 1.0.3 (empty rows above the backpack items)
 
 Player report with two clips: every sort and tab switch drew the loadout mags and worn devices in the grid, the next refresh took them out,
