@@ -1,5 +1,10 @@
 # History
 
+## 2026-12-28: 1.1.1 (labels inside the slot)
+
+Expand's screenshot: the label boxes lay on the slot's black rim, left and bottom. `fit_labels` stacks them inside it. Offline tests cover narrow slots,
+split names and the count switched off. Released at the request of Expand after a look in game (which state of the script that game had loaded is unknown); `mag_rows` (new check `*_labels_inside`) was not played.
+
 ## 2026-12-28: 1.1.0 (labels on magazines in slots)
 
 Run 20261228-134902, profile `Claude Test Default UI` (Item UI Improvements), save `claude_test`, Quark, live link: `mag_rows` 43 checks passed, 4 failed.

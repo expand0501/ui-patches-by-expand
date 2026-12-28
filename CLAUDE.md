@@ -82,7 +82,7 @@ Fade (Expand, 2026-12-25).
   one row of narrower cells, then two rows). 1.0.2: in the default inventory narrower cells use the whole panel width (10.7 cells).
 - 1.0.3: the grids drop hidden items themselves (`filter_refill`); the mod that fills them unfiltered on a player's setup is unknown (`docs/history.md`).
   With the mags mod's option "Sort inventory as magazines are updated" off, gaps stay until the next sort (Expand, 2026-12-28).
-- 1.1.0: labels on slot magazines seen in the default inventory only (`docs/history.md`); not yet in UI Rework.
+- 1.1.1: `fit_labels` keeps the item icon mod's labels inside the slot frame. The autotest `mag_rows` has not run on it (`docs/history.md`).
 - Full review of 0.8.0 (2026-12-28): findings 1-7 fixed in 0.8.1; 8-12 are known limits:
   `docs/reviews/2026-12-28-full-review-0.8.0.md`. Not in game: 2, 4, 6, 7.
 - Belt mag carriers go to the backpack on a suit change and their mags stay out: kept as is unless Expand decides otherwise.

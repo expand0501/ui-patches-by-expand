@@ -12,6 +12,9 @@ local function win(x, y, w, h)
 	function o:InitTexture(t) self.texture = t end
 	function o:SetText(t) assert(type(t) == "string") self.text = t end
 	function o:SetTextColor(c) self.color = c end
+	function o:GetTextColor() return self.color end
+	function o:GetText() return self.text end
+	function o:AdjustWidthToText() self.w = #self.text * (o.char_w or 5) end
 	function o:IsCursorOverWindow() return self.cursor or false end
 	return o
 end
@@ -145,16 +148,23 @@ local function setup(o)
 			w.carried[id] = not w.carried[id] and { loaded = {} } or nil
 		end },
 	}
-	if o.labels then -- like Add_Mag_Icon_Text: hides, then leaves without a magazine or in a cell filled by hand
+	if o.labels then
+		w.ammo, w.count = "FMJ", "30/30"
+		stubs.z_item_icon_info.utjan_xml = { InitStatic = function() return win() end, InitTextWnd = function() return win() end }
+		-- like Add_Mag_Icon_Text: hides, then leaves without a magazine or in a cell filled by hand
 		stubs.z_item_icon_info.Add_Mag_Icon_Text = function(self, _, _, sec)
 			if self.mag_ammo_count then self.mag_ammo_count:Show(false) end
-			if self.mag_ammo_name then self.mag_ammo_name[1]:Show(false) end
+			for _, l in pairs(self.mag_ammo_name or {}) do l:Show(false) end
 			if not sec or not MAGS[sec] or self.manual or w.labels_off then return end
-			self.mag_ammo_name = { win() }
+			local function label(text, h) -- text plus padding, where the mod puts it: on the left and bottom edge
+				local l = win(0, self.H - h, 0, 11)
+				l.text = text l:AdjustWidthToText() l.w = l.w + 2
+				return l
+			end
+			w.wrap_w = self.cell.w
+			self.mag_ammo_name, self.mag_ammo_name_bg = { label(w.ammo, 22) }, { win(-1) }
 			if w.count_off then return end
-			self.mag_ammo_count = self.mag_ammo_count or win()
-			self.mag_ammo_count:Show(true)
-			self.label_h = self.H
+			self.mag_ammo_count, self.mag_ammo_count_bg = label(w.count, 11), win()
 		end
 	end
 	if o.missing then stubs.magazine_binder.room_in_pouch = nil end
@@ -328,8 +338,8 @@ T.test("labels of the item icon mod: on filled slots, instead of our count; gone
 	w.gui:UpdateSlots()
 	local ci, rounds = w.cc.cell[1], w.strip.rounds[1]
 	T.eq(ci.mag_ammo_count.shown, true) T.eq(rounds.shown, false) T.eq(w.strip.rounds_shadow[1].shown, false)
-	T.eq(ci.label_h, ci.cell.h) -- measured from the slot, the cell itself keeps its state
-	T.eq(ci.manual, true) T.eq(ci.H, 20)
+	T.eq(ci.manual, true) T.eq(ci.H, 20) T.eq(ci.cell.w, 41) -- the cell keeps its state
+	near(w.wrap_w, 41 - 4)
 	T.eq(w.cc.cell[2].mag_ammo_count, nil)
 	w.carried[1] = nil
 	w.gui:UpdateSlots()
@@ -343,6 +353,59 @@ T.test("labels of the item icon mod: on filled slots, instead of our count; gone
 	w.add(1, "ak", 29)
 	w.gui:UpdateSlots()
 	T.eq(rounds.shown, true) near(rounds.pos.y, ci.cell.pos.y)
+end)
+
+T.test("labels stay inside the slot's rim; a text wider than the slot goes on in a new line", function()
+	local w = setup({ labels = true })
+	w.ammo, w.count = "7.62x39mm", "100/100" -- 45 and 35 wide in a slot of 41 with a pad of 2
+	w.add(1, "ak", 30)
+	w.gui:UpdateSlots()
+	local ci = w.cc.cell[1]
+	local function texts()
+		local r = {}
+		for _, l in ipairs(ci.mag_ammo_name) do if l.shown then r[#r + 1] = l.text end end
+		return table.concat(r, " ") .. " " .. ci.mag_ammo_count.text
+	end
+	local function inside()
+		local tops = {}
+		local function one(l, back)
+			T.ok(l.pos.x >= 2 and l.pos.x + l.w <= ci.cell.w - 2 + 0.001, "x " .. l.text)
+			T.ok(l.pos.y >= 2 and l.pos.y + l.h <= ci.cell.h - 2 + 0.001, "y " .. l.text)
+			T.eq(back.pos.x, l.pos.x) T.eq(back.pos.y, l.pos.y) T.eq(back.w, l.w)
+			T.eq(tops[l.pos.y], nil) tops[l.pos.y] = true
+		end
+		one(ci.mag_ammo_count, ci.mag_ammo_count_bg)
+		for i, l in ipairs(ci.mag_ammo_name) do if l.shown then one(l, ci.mag_ammo_name_bg[i]) end end
+	end
+	T.eq(texts(), "39mm 7.62x 100/100") inside()
+	w.cap = { small = 10, medium = 6, large = 0 } -- narrower slots
+	w.ammo = "7.62x39"
+	w.add(1, "ak", 29)
+	w.gui:UpdateSlots()
+	ci = w.cc.cell[1]
+	T.ok(ci.cell.w < 35, "narrow") inside()
+	T.eq(texts(), "39 100/ 7.62x 100")
+	w.cap = { small = 13, medium = 13, large = 0 } -- the name fills the slot: our own count has no line left at the top
+	w.count_off = true
+	for n = 1, 9 do
+		w.ammo = ("39x"):rep(n)
+		w.add(1, "ak", n)
+		w.gui:UpdateSlots()
+		local rounds = w.strip.rounds[1]
+		T.eq(rounds.shown, true)
+		for _, l in ipairs(ci.mag_ammo_name) do
+			if l.shown then T.ok(l.pos.y >= rounds.pos.y - ci.cell.pos.y + rounds.h, "count on line " .. l.text .. " of " .. n) end
+		end
+	end
+	w.count_off, w.ammo = false, "7.62x39"
+	w.cap = { small = 20, medium = 20, large = 5 } -- too narrow for the name: only the count, in as many lines as it needs
+	w.add(1, "ak", 28)
+	w.gui:UpdateSlots()
+	inside()
+	for _, l in ipairs(ci.mag_ammo_name) do if l.shown then T.ok(not l.text:find("[.x9]"), l.text) end end
+	w.carried[1] = nil
+	w.gui:UpdateSlots()
+	for _, l in ipairs(ci.mag_ammo_name) do T.eq(l.shown, false) end
 end)
 
 T.test("the round count sits at the bottom of its slot", function()

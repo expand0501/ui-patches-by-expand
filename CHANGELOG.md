@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- Mag Slots: the ammo name and the round count stay inside the magazine slot. A name too long for the slot goes on in a second line.
+
 ## 1.1.0
 
 - Mag Slots: magazines in slots show the ammo name and the round count like magazines in the backpack, with the labels and settings of

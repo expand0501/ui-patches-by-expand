@@ -1,4 +1,4 @@
--- UI Patches by Expand 1.1.0
+-- UI Patches by Expand 1.1.1
 -- A strip of slots on top of the backpack grid for the mags in the loadout of the mags mod.
 -- Works in UI Rework G.A.M.M.A. Style and in the default inventory (plain Anomaly and GAMMA).
 -- The slots are UI only: no engine slots, nothing is saved. Loadout mags stay in the backpack and leave its grid.
@@ -18,6 +18,7 @@ local MAX_WIDTH = 3               -- widest slot
 local ICON_PAD = 4                -- UI units, both sides together
 local LIFT = 2.5                  -- UI units the strip moves up: the same gap to the panel edge above and the grid below
 local ROUNDS_H = 11               -- UI units, text line of the round count
+local LABEL_PAD = 2               -- UI units between the slot's edge and a label: just over the frame's black rim
 
 local SIZES = { "small", "medium", "large" }
 local LETTERS = { "S", "M", "L" }
@@ -268,16 +269,90 @@ local function capture_base(gui)
 	end
 end
 
+-- the start of a text that is not wider than room, broken after an "x", "/" or "-" when there is one; and the rest
+local function split(win, text, room)
+	local fits = 1
+	for i = #text, 2, -1 do
+		win:SetText(text:sub(1, i))
+		win:AdjustWidthToText()
+		if win:GetWidth() <= room then
+			fits = i
+			break
+		end
+	end
+	if fits < #text then
+		fits = (text:sub(1, fits):match(".*[x/%-]()") or fits + 1) - 1
+	end
+	return text:sub(1, fits), text:sub(fits + 1)
+end
+
+-- stacks the labels from the bottom of the slot inside its rim; a text too wide for the slot goes on in a line of its own
+local function fit_labels(ci)
+	local pad = LABEL_PAD * cell_ratio()
+	local room, y = ci.cell:GetWidth() - 2 * pad, ci.cell:GetHeight() - LABEL_PAD
+	local names, backs = ci.mag_ammo_name, ci.mag_ammo_name_bg
+	if not (names and names[1] and names[1]:IsShown()) then
+		names, backs = {}, {}
+		ci.mag_ammo_name, ci.mag_ammo_name_bg = names, backs -- the mod hides what is in here
+	end
+	local shown = #names
+
+	local function stack(win, back)
+		local padded, height, color = win:GetWidth(), win:GetHeight(), win:GetTextColor()
+		win:AdjustWidthToText()
+		local padding = padded - win:GetWidth()
+		local lines, rest = {}, win:GetText()
+		while rest ~= "" do
+			lines[#lines + 1], rest = split(win, rest, room)
+		end
+		for i = #lines, 1, -1 do
+			if i < #lines then
+				back = z_item_icon_info.utjan_xml:InitStatic("background", ci.cell)
+				win = z_item_icon_info.utjan_xml:InitTextWnd("counter_text", ci.cell)
+				win:SetTextColor(color)
+				names[#names + 1], backs[#backs + 1] = win, back
+			end
+			win:SetText(lines[i])
+			win:AdjustWidthToText()
+			local width = min(win:GetWidth() + padding, room)
+			y = y - height
+			place(win, pad, y, width, height)
+			place(back, pad, y, width, height)
+		end
+	end
+
+	local top = LABEL_PAD + ROUNDS_H -- our own count is up there when the mod's is off
+	if ci.mag_ammo_count and ci.mag_ammo_count:IsShown() then
+		top = LABEL_PAD
+		stack(ci.mag_ammo_count, ci.mag_ammo_count_bg)
+	end
+	local with_count = #names
+	for i = 1, shown do -- from the bottom line up
+		stack(names[i], backs[i])
+	end
+	if y < top then -- too many lines for a very narrow slot: the count stays, half a name would mislead
+		for i = 1, #names do
+			if i <= shown or i > with_count then
+				names[i]:Show(false)
+				backs[i]:Show(false)
+			end
+		end
+	end
+end
+
 -- the ammo name and round count of UI Rework / Item UI Improvements, drawn by their own function with their own settings. It leaves
--- out cells filled by hand and measures from the icon's height: for the call ours is a grid cell as high as the slot
+-- out cells filled by hand and wraps the name at the cell's width: for the call ours is a grid cell as wide as the slot inside its rim
 local function add_labels(ci)
 	local Add_ProgressBar, Reset = ci.Add_ProgressBar, ci.Reset
 	ci.Add_ProgressBar = function(self, ...)
 		Add_ProgressBar(self, ...)
-		local icon_h = self.H
-		self.manual, self.H = false, self.cell:GetHeight()
+		local w, h = self.cell:GetWidth(), self.cell:GetHeight()
+		self.cell:SetWndSize(vector2():set(w - 2 * LABEL_PAD * cell_ratio(), h))
+		self.manual = false
 		z_item_icon_info.Add_Mag_Icon_Text(self, ...)
-		self.manual, self.H = true, icon_h
+		self.manual = true
+		self.cell:SetWndSize(vector2():set(w, h))
+		fit_labels(self)
 	end
 	ci.Reset = function(self)
 		Reset(self)
