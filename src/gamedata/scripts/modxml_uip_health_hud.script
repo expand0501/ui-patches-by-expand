@@ -1,4 +1,4 @@
--- UI Patches by Expand 1.4.3: aligned health display
+-- UI Patches by Expand 1.4.4: aligned health display
 -- One layout of the Body Health System's picture HUD for UI Rework and the default interface: PSY and stamina lines at the
 -- bottom, radiation squares on top while there is radiation. The game's and the mods' own windows draw everything; this file
 -- moves them while the game reads their layout files, and later switches the plate and the radiation row and colors the letters

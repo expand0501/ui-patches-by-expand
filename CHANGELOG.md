@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.4
+
+- PDA Message Background is off by default: turn it on in MCM (Dark background behind messages). If you never changed this setting, the
+  background disappears with this update.
+
 ## 1.4.3
 
 - MCM page reordered into four headed sections: health display, inventory, medicine tolerance, PDA messages and screen. Names and hints are

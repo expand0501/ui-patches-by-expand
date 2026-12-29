@@ -24,7 +24,7 @@ Fade (Expand, 2026-12-25).
   option, no MCM switch. Default inventory (**fixed**): weapons and armor cell 25 units shorter, the cells under them 25 higher,
   quick slots 28 and belt 10 lower. Our picture covers the panel's slots only; the stats part stays the game's. A mod that
   moves the slots turns the wearable row off (`has_game_layout`).
-- **MCM** `ui_patches/`: `wearable_slots`, `mag_slots`, `mag_slot_size` (0 = Auto, 60/75/100/125/150 %), `mag_caliber` (hidden: 0 nowhere, 1 slots = default, 2 grids, 3 both), `health_preview`, `camo_dot`, `grenade_names`, `transition_fade` (all on), `message_bg` (on), `message_bg_align` (on), `message_bg_strength` (10-80, step 5, default 30),
+- **MCM** `ui_patches/`: `wearable_slots`, `mag_slots`, `mag_slot_size` (0 = Auto, 60/75/100/125/150 %), `mag_caliber` (hidden: 0 nowhere, 1 slots = default, 2 grids, 3 both), `health_preview`, `camo_dot`, `grenade_names`, `transition_fade` (all on), `message_bg` (off, Expand 1.4.4), `message_bg_align` (on), `message_bg_strength` (10-80, step 5, default 30),
   `tooltip_mode` (0/1/2, default 1), `wheel_dots` (on), `wheel_min_level` (0-99, default 10). Context menu icons and HD stat icons
   have no switch (textures / ltx only). Everything else **fixed**.
 - Wearable slots: UI cells only, nothing saved. Five slots: bracer, forearm (Promin), wrist, side (glowstick),

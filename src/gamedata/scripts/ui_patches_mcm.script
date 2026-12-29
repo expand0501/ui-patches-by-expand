@@ -1,4 +1,4 @@
--- UI Patches by Expand 1.4.3: settings of all patches, and what several of them share.
+-- UI Patches by Expand 1.4.4: settings of all patches, and what several of them share.
 -- Always installed. The page shows only the patches the installer put in.
 -- luacheck: globals modxml_uip_health_hud
 
@@ -19,7 +19,7 @@ DEFAULTS = {
 	camo_dot = true,
 	grenade_names = true,   -- true = names on grenade icons are hidden
 	transition_fade = true,
-	message_bg = true,
+	message_bg = false,
 	message_bg_align = true,    -- messages start where the health display's shadow starts
 	message_bg_strength = 30,   -- %, as the health panel of UI Rework's "Alternative BHS Style"
 }

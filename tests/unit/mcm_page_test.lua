@@ -53,7 +53,7 @@ T.test("everything installed: each default has its option, four headings, no mar
 	local n = 0
 	for key, def in pairs(M.DEFAULTS) do
 		T.eq(d.option[key] and d.option[key].def, def, key)
-		T.ok(d.shown[key], key .. " is shown")
+		T.eq(d.shown[key] or false, not (key == "message_bg_align" or key == "message_bg_strength"), key .. " is shown")
 	end
 	for _, o in ipairs(d.order) do if d.option[o].type == "title" then n = n + 1 end end
 	T.eq(n, 4)
@@ -87,10 +87,13 @@ T.test("a saved off switch hides its settings when the page opens", function()
 end)
 
 T.test("Default resets hidden settings too, in one drawing", function()
-	local d, M = open(PATCHES, { health_hud = false, health_hud_plate = 80, message_bg = false, message_bg_align = false })
+	local d, M = open(PATCHES, { health_hud = false, health_hud_plate = 80 })
 	d:Reset_opt(d.last_curr_tree, nil, { def = true })
 	T.eq(d.draws, 1)
-	for key, def in pairs(M.DEFAULTS) do T.eq(d.pending[key], def, key) end
+	-- the settings of a switch that is off by default stay as they are, like every hidden option in MCM
+	for key, def in pairs(M.DEFAULTS) do
+		if key ~= "message_bg_align" and key ~= "message_bg_strength" then T.eq(d.pending[key], def, key) end
+	end
 end)
 
 T.test("another page is not redrawn", function()
