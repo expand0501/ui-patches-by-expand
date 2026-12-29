@@ -59,11 +59,16 @@ Fade (Expand, 2026-12-25).
   order; keep the file name early in the alphabet). PDA Expanded's place name row is measured through its `pdax_news_header.sender_place` (2.14.5+; older: it can stick out).
 - Message align (Expand, 2026-12-26; not a wider panel): `ActorMenu.get_messages_menu()` moves left, 6.9 units (13 px) on 16:9, so
   that the panel's edge meets the one of `ui_hud_bhs_bg`; only with `message_bg` on. **Fixed:** the distance.
+- Aligned health display (Expand, 2026-12-29; `modxml_uip_health_hud.script`): one layout and look (UI Rework's) for UI Rework and the default
+  interface, the current size, letters above the bars. PSY (psi sign) and stamina are lines at the bottom; radiation is squares on top only above 1 %
+  (**fixed**), the whole bar from white to a brighter version of the lost-health red (**fixed**). **MCM:** `health_hud` (on; after loading a save),
+  `health_hud_plate` (0-80 %, default 30, 0 = none; at once), `health_hud_radiation` (on; at once). The radiation bar is SidHUD's own, so what other
+  mods write into it counts (Radiation FX: 0 without a charged Geiger counter). Off with Dynamic Aspect Ratio Tweaks.
 - Menu icons: DLTX patch of CMO `menu.ltx`; pictures from `tools/make_icons.py`, new ones at the end of `NAMES`.
 
 ## Tools and tests
 
-- `tools/make_background.py` (UI Rework), `make_background_game.py` (default inventory), `make_layout.py` (slot art and layout), `make_mag_slots.py` (mag strip), `make_icons.py`, `make_message_bg.py`, `grip_pictos.py`.
+- `tools/make_background.py` (UI Rework), `make_background_game.py` (default inventory), `make_layout.py` (slot art and layout), `make_mag_slots.py` (mag strip), `make_icons.py`, `make_message_bg.py`, `make_health_hud.py` (health display), `grip_pictos.py`.
 - `tests/unit/`; in-game list `tests.md`.
 
 ## Related installed mods
@@ -73,7 +78,7 @@ Fade (Expand, 2026-12-25).
 - WearableDevices: `wd_slots`, `d_bracer`, `d_promin`; unlocalizes `zzz_player_injuries` too.
 - GAMMA.Mags.Reloaded: `magazine_binder`, `magazines`, `rax_persistent_highlight`; G.A.M.M.A. Magazine Pouches overrides
   `magazines.loadout_func`; HD_Inventory_Icons_Framework replaces `UICellItem:Set` (icon size).
-- G.A.M.M.A. Medications Balance: winning `zzz_player_injuries.script`.
+- G.A.M.M.A. Medications Balance: winning `zzz_player_injuries.script`. G.A.M.M.A. Minimalist HUD: `ui_sidhud_mcm` (radiation bar), default HUD layout.
 - Gameplay Pharmacokinetics; Quest Item Tooltip (same `ui_item` hooks).
 - PDA Expanded: `on_news_received` and `messages_window.xml` too (portraits, header, frames).
 - context-menu-overhaul-1.4.2; 3D Shader Scopes (`z_3dss_gamma_camo_system`).
@@ -84,6 +89,8 @@ Fade (Expand, 2026-12-25).
   one row of narrower cells, then two rows). 1.0.2: in the default inventory narrower cells use the whole panel width (10.7 cells).
 - 1.0.3: the grids drop hidden items themselves (`filter_refill`); the mod that fills them unfiltered on a player's setup is unknown (`docs/history.md`).
   With the mags mod's option "Sort inventory as magazines are updated" off, gaps stay until the next sort (Expand, 2026-12-28).
+- 1.3.0: aligned health display, tested in `Claude Test` (`uiphud`, `docs/history.md`). Not seen in game: the last one-pixel fix, the default interface,
+  16:10, 4:3 and 21:9 (all offline only).
 - 1.2.2: quick Alt+clicks on several mags (player report); autotest `mag_alt` and `mouse` pass (`20261229-123133`, inventory window only; loot and trade offline).
 - 1.2.1: the 7.62x51 AP sections use our short name (`mod_system_uip_ammo_names.ltx`, installed with Mag Slots, string `st_uip_ammo_762x51_ap`); GAMMA's text mod leaves them the long one. Seen in game (`20261228-170644`).
 - 1.1.1: `fit_labels` keeps the item icon mod's labels inside the slot frame. The autotest `mag_rows` has not run on it (`docs/history.md`).

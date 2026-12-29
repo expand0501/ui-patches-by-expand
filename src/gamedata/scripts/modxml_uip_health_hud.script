@@ -1,0 +1,236 @@
+-- UI Patches by Expand 1.3.0: aligned health display
+-- One layout of the Body Health System's picture HUD for UI Rework and the default interface: PSY and stamina lines at the
+-- bottom, radiation squares on top while there is radiation. The game's and the mods' own windows draw everything; this file
+-- moves them while the game reads their layout files, and later only switches the plate and the radiation row.
+-- luacheck: globals modxml_z_dart_bhs ui_sidhud_mcm
+
+-- Places in pixels of a 1080-line screen from the panel's top left corner, as in tools/make_health_hud.py: x, y, width, height
+local PANEL_TOP = 859
+local PANEL  = { 0, 0, 200, 217 }
+local BODY   = { 71, 56, 48, 124 }
+local PSY    = { 43, 174, 121, 14 }
+local STAMINA = { 43, 188, 121, 14 }
+local LIMB_W, LIMB_H = 39, 5
+local LIMBS  = {		-- BHS mixes up left and right in its names; the letters on the picture are right
+	head     = { 29, 68 },  torso    = { 123, 68 },
+	leftarm  = { 29, 106 }, rightarm = { 123, 106 },
+	leftleg  = { 29, 144 }, rightleg = { 123, 144 },
+}
+local RADIATION = { 44, 45, 119, 7 }
+local RADIATION_ICON = { 28, 41, 14, 14 }
+
+local SHOW_FROM = 1		-- %, radiation row
+local UPDATE_MS = 100
+local NUDGE = 0.01		-- pixels: the engine rounds down to whole pixels, 42.9999 would become 42
+local STATIC = "body_health_system"
+
+local time_global = time_global
+
+local applied			-- is_applied
+local plate_color, radiation_on
+local plate_name		-- picture the plate has
+local next_update = 0
+
+-- pixels -> UI units (the interface is 1024 x 768 units on every screen)
+local function place(rect, left, top)
+	local dev = device()
+	local unit = 768 / 1080
+	local unit_x = unit * (1024 / 768) / (dev.width / dev.height)
+	return {
+		x = (rect[1] - (left or 0) + NUDGE) * unit_x,
+		y = (rect[2] + (top or PANEL_TOP) + NUDGE) * unit,
+		width = rect[3] * unit_x,
+		height = rect[4] * unit,
+	}
+end
+
+local function attrs(rect, left, top)
+	local p = place(rect, left, top)
+	return string.format('x="%.4f" y="%.4f" width="%.4f" height="%.4f" stretch="1"', p.x, p.y, p.width, p.height)
+end
+
+-- name -> node, for the nodes right below one (one pass: the files are long)
+local function children(xml, node)
+	local nodes = {}
+	xml:iterateChildren(node, function(child)
+		local name = xml:getElementName(child)
+		if name and not nodes[name] then
+			nodes[name] = child
+		end
+	end)
+	return nodes
+end
+
+-- node = the same node in new words
+local function replace(xml, node, text)
+	local parent = node.parent
+	xml:removeElement(node)
+	xml:insertFromXMLString(text, parent)
+end
+
+local SUFFIXES = { "", "_43", "_1610" }		-- BHS picks one by the screen's shape
+
+local function patch_statics(xml)
+	local nodes = children(xml, xml:getRoot())
+	for _, suffix in ipairs(SUFFIXES) do
+		local panel = nodes[STATIC .. suffix]
+		if panel then
+			replace(xml, panel, string.format([[
+				<%s %s>
+					<texture a="0">uip_hh_plate_short</texture>
+					<auto_static %s><texture>uip_hh_frame</texture></auto_static>
+				</%s>]], STATIC .. suffix, attrs(PANEL), attrs(PANEL, 0, 0), STATIC .. suffix))
+		end
+		local function move(name, rect)
+			for _, kind in ipairs({ "", "_green", "_bg" }) do
+				local node = nodes[name .. kind .. suffix]
+				if node then
+					xml:setElementAttr(node, place(rect))
+				end
+			end
+		end
+		move("bhs_health_bar", BODY)
+		move("bhs_stamina_bar", STAMINA)
+		for limb, at in pairs(LIMBS) do
+			move("bhs_health_" .. limb .. "_bar", { at[1], at[2], LIMB_W, LIMB_H })
+		end
+	end
+end
+
+local function patch_bars(xml)
+	local nodes = children(xml, xml:getRoot())
+	local function bar(name, w, h, picture)
+		for _, suffix in ipairs(SUFFIXES) do
+			local node = nodes[name .. suffix]
+			if node then
+				local size = place({ 0, 0, w, h })
+				xml:setElementAttr(node, { width = size.width, height = size.height })
+				xml:setText(xml:query("texture", node)[1], picture)
+			end
+		end
+	end
+	bar("bhs_health", BODY[3], BODY[4], "uip_hh_body")
+	bar("bhs_stamina", STAMINA[3], STAMINA[4], "uip_hh_line")
+	bar("bhs_health_bodypart", LIMB_W, LIMB_H, "uip_hh_limb")
+	bar("bhs_health_bodypart_green", LIMB_W, LIMB_H, "uip_hh_limb_green")
+end
+
+local function patch_psy(xml)
+	local states = children(xml, xml:getRoot()).hud_states
+	local node = states and children(xml, states).progress_bar_psy
+	if node then
+		replace(xml, node, string.format([[
+			<progress_bar_psy %s horz="1" min="0" max="100" pos="0">
+				<progress stretch="1"><texture>uip_hh_line</texture></progress>
+			</progress_bar_psy>]], attrs(PSY)))
+	end
+end
+
+-- the radiation bar of G.A.M.M.A. Minimalist HUD, inside its window "sidhud"
+local function patch_radiation(xml)
+	local window = children(xml, xml:getRoot()).sidhud
+	local node = window and children(xml, window).rad_health
+	if not node then return end
+	local at = xml:getElementAttr(window)
+	local top = PANEL_TOP - (tonumber(at.y) or 0) * 1080 / 768
+	-- the bar itself blends the squares from white to the red of lost health, brightened
+	replace(xml, node, string.format([[
+		<rad_health %s>
+			<auto_static %s><texture>uip_hh_rad</texture></auto_static>
+			<value %s horz="1" min="0" max="100" pos="0">
+				<progress stretch="1"><texture>uip_hh_squares</texture></progress>
+				<min_color r="215" g="215" b="215" a="255"/>
+				<middle_color r="193" g="129" b="129" a="255"/>
+				<max_color r="170" g="42" b="42" a="255"/>
+			</value>
+		</rad_health>]], attrs(PANEL, 0, top), attrs(RADIATION_ICON, 0, 0), attrs(RADIATION, 0, 0)))
+end
+
+local function decide()
+	if not zzz_player_injuries then return false end
+	if zzz_player_injuries_mcm.get_config("TEXT_BASED_PATCH") then return false end	-- BHS draws text instead
+	if modxml_z_dart_bhs then
+		printf("[UIP] aligned health display off: Dynamic Aspect Ratio Tweaks moves the same bars")
+		return false
+	end
+	return ui_patches_mcm.get("health_hud")
+end
+
+-- Decided anew for every load, when the game reads ui_custom_msgs. While a save is loaded from a running game that happens
+-- before the script engine restarts: the new one has to decide again for BHS's and SidHUD's files, with the same result.
+local function is_applied(new_load)
+	if new_load or applied == nil then
+		applied = decide()
+	end
+	return applied
+end
+
+local FILES = {
+	{ "^ui\\ui_custom_msgs",       patch_statics },		-- the first one the game reads
+	{ "^ui\\maingame",             patch_psy },
+	{ "^ui\\ui_body_health",       patch_bars },
+	{ "^ui\\ui_sidhud_component",  patch_radiation },
+}
+
+function on_xml_read()
+	RegisterScriptCallback("on_xml_read", function(name, xml)
+		for i, file in ipairs(FILES) do
+			if name:find(file[1]) then
+				if is_applied(i == 1) then
+					file[2](xml)
+				end
+				return
+			end
+		end
+	end)
+end
+
+--------------------------------------------------------------------------------
+
+local function load_settings()
+	local mcm = ui_patches_mcm
+	local strength = math.max(0, math.min(mcm.PLATE_MAX, mcm.get("health_hud_plate")))
+	plate_color = GetARGB(math.floor(strength * 2.55 + 0.5), 255, 255, 255)
+	radiation_on = mcm.get("health_hud_radiation")
+end
+
+-- The row follows the bar, not the actor: other mods set the bar to 0 (Radiation FX Overhaul without a charged Geiger counter).
+local function update_radiation()
+	local sidhud = ui_sidhud_mcm
+	local hud = sidhud and sidhud.HUD
+	if not hud then return false end
+	local show = radiation_on and sidhud.get_setting("radhealthshow") and hud.radhealthbar:GetProgressPos() > SHOW_FROM
+	hud.radhealthwindow:Show(show)
+	return show
+end
+
+-- BHS deletes and remakes its statics whenever its HUD is switched, so the plate is looked up every time and a new one is
+-- known by its color.
+local function actor_on_update()
+	local now = time_global()
+	if now < next_update then return end
+	next_update = now + UPDATE_MS
+
+	local name = update_radiation() and "uip_hh_plate_tall" or "uip_hh_plate_short"
+	local hud = get_hud()
+	local static
+	for _, suffix in ipairs(SUFFIXES) do
+		static = static or hud:GetCustomStatic(STATIC .. suffix)
+	end
+	if not static then return end
+	local wnd = static:wnd()
+	if name ~= plate_name or wnd:GetTextureColor() ~= plate_color then
+		wnd:InitTexture(name)
+		wnd:SetTextureColor(plate_color)
+		plate_name = name
+	end
+end
+
+function on_game_start()
+	RegisterScriptCallback("actor_on_first_update", function()
+		if not is_applied() then return end
+		load_settings()
+		RegisterScriptCallback("on_option_change", load_settings)
+		RegisterScriptCallback("actor_on_update", actor_on_update)
+	end)
+end

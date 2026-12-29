@@ -7,7 +7,7 @@
 		<text>UI Patches by Expand</text>
 	</string>
 	<string id="ui_mcm_ui_patches_credits">
-		<text>Version 1.2.2, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
+		<text>Version 1.3.0, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_wearable_slots">
 		<text>Show wearable slots</text>
@@ -89,6 +89,24 @@
 	</string>
 	<string id="ui_mcm_ui_patches_health_preview_desc">
 		<text>While a healing item is hovered in the inventory or quick action wheel, the Body Health System display shows the state after using it.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_health_hud">
+		<text>Aligned health display</text>
+	</string>
+	<string id="ui_mcm_ui_patches_health_hud_desc">
+		<text>One layout of the Body Health System display for UI Rework and the default interface: every bar starts and ends at the same edge, PSY health is a line at the bottom. Off: the display of the installed interface. Takes effect after loading a save.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_health_hud_plate">
+		<text>Health display background, %</text>
+	</string>
+	<string id="ui_mcm_ui_patches_health_hud_plate_desc">
+		<text>How dark the plate behind the aligned health display is. 0 = no plate, 30 = as in UI Rework, higher values are darker. Applies at once.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_health_hud_radiation">
+		<text>Radiation bar on the health display</text>
+	</string>
+	<string id="ui_mcm_ui_patches_health_hud_radiation_desc">
+		<text>Squares at the top of the aligned health display while you have radiation; they turn red as it rises. Off: no radiation bar. Needs G.A.M.M.A. Minimalist HUD (part of GAMMA). Applies at once.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_camo_dot">
 		<text>Move the camouflage dot off the gun name</text>

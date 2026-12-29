@@ -7,7 +7,7 @@
 		<text>UI Patches by Expand</text>
 	</string>
 	<string id="ui_mcm_ui_patches_credits">
-		<text>Версия 1.2.2, автор Expand. Небольшие правки интерфейса. Здесь показаны только правки, выбранные в установщике.</text>
+		<text>Версия 1.3.0, автор Expand. Небольшие правки интерфейса. Здесь показаны только правки, выбранные в установщике.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_wearable_slots">
 		<text>Показывать слоты устройств</text>
@@ -89,6 +89,24 @@
 	</string>
 	<string id="ui_mcm_ui_patches_health_preview_desc">
 		<text>При наведении на лечебный предмет в инвентаре или колесе быстрых действий индикатор Body Health System показывает состояние после применения.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_health_hud">
+		<text>Выровненный индикатор здоровья</text>
+	</string>
+	<string id="ui_mcm_ui_patches_health_hud_desc">
+		<text>Единый вид индикатора Body Health System для UI Rework и обычного интерфейса: все полосы начинаются и заканчиваются на одной линии, пси-здоровье показано полосой внизу. Выключено: индикатор установленного интерфейса. Вступает в силу после загрузки сохранения.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_health_hud_plate">
+		<text>Фон индикатора здоровья, %</text>
+	</string>
+	<string id="ui_mcm_ui_patches_health_hud_plate_desc">
+		<text>Насколько тёмная подложка под выровненным индикатором здоровья. 0 = без подложки, 30 = как в UI Rework, чем больше, тем темнее. Применяется сразу.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_health_hud_radiation">
+		<text>Полоса радиации на индикаторе здоровья</text>
+	</string>
+	<string id="ui_mcm_ui_patches_health_hud_radiation_desc">
+		<text>Квадраты в верхней части выровненного индикатора, пока вы облучены; с ростом радиации они краснеют. Выключено: полосы радиации нет. Нужен G.A.M.M.A. Minimalist HUD (входит в GAMMA). Применяется сразу.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_camo_dot">
 		<text>Убрать точку камуфляжа с названия оружия</text>

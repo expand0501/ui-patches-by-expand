@@ -1,5 +1,6 @@
--- UI Patches by Expand 1.2.2: settings of all patches, and what several of them share.
+-- UI Patches by Expand 1.3.0: settings of all patches, and what several of them share.
 -- Always installed. The page shows only the patches the installer put in.
+-- luacheck: globals modxml_uip_health_hud
 
 -- the only defaults table
 DEFAULTS = {
@@ -11,6 +12,9 @@ DEFAULTS = {
 	tooltip_mode = 1,       -- tolerance lines: 0 = off, 1 = only effects with tolerance, 2 = always
 	wheel_dots = true,      -- tolerance dots in the Quick Action Wheel
 	wheel_min_level = 10,   -- show a dot only above this tolerance level, %
+	health_hud = true,
+	health_hud_plate = 30,  -- %, dark plate behind it, as in UI Rework
+	health_hud_radiation = true,
 	camo_dot = true,
 	grenade_names = true,   -- true = names on grenade icons are hidden
 	transition_fade = true,
@@ -21,6 +25,8 @@ DEFAULTS = {
 
 -- strength of the message background, %: one texture per step (STEPS in tools/make_message_bg.py)
 STRENGTH_MIN, STRENGTH_MAX, STRENGTH_STEP = 10, 80, 5
+
+PLATE_MAX = 80	-- %, darker hides the dark red of lost health
 
 -- MCM value, or the default without MCM. Not to be called during script load or on_mcm_load.
 function get(key)
@@ -79,6 +85,11 @@ function on_mcm_load()
 		} })
 	end
 	if bhs_use_preview then check("health_preview") end
+	if modxml_uip_health_hud then
+		check("health_hud")
+		add({ id = "health_hud_plate", type = "track", val = 2, def = DEFAULTS.health_hud_plate, min = 0, max = PLATE_MAX, step = 10, prec = 0 })
+		check("health_hud_radiation")
+	end
 	if pharma_tolerance_display then
 		add({ id = "tooltip_mode", type = "list", val = 2, def = DEFAULTS.tooltip_mode, content = {
 			{ 0, "ptd_tt_off" },

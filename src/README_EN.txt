@@ -1,4 +1,4 @@
-UI Patches by Expand 1.2.2
+UI Patches by Expand 1.3.0
 
 Small interface patches. Choose them in the installer:
 
@@ -13,6 +13,8 @@ Small interface patches. Choose them in the installer:
 - Pistol Icon Size: normal icon size for the Colt M1911 Anarchy and the Korth. Needs GAMMA Overhaul for Attachable Tacticoolness.
 - Camo Dot Position: the 3DSS camouflage dot no longer covers the gun name. Needs 3D Shader Scopes.
 - Health Use Preview: health after using a hovered medicine. Needs Body Health System.
+- Aligned Health Display: one tidy layout of the health display for UI Rework and the default interface: PSY and stamina as lines,
+  radiation only while you have it, background strength in MCM. Needs Body Health System. Off with Dynamic Aspect Ratio Tweaks.
 - Pharmacokinetics Tolerance: drug tolerance in tooltips and the quick wheel. Needs Gameplay Pharmacokinetics.
 - Context Menu Extra Icons: icons for right-click entries without one. Needs Context Menu Overhaul.
 - Transition HUD Fade: fade to black on level changes. Needs nothing.
@@ -22,4 +24,5 @@ Install: MO2, below the mods each chosen option needs. Disable my separate mods 
 Settings: MCM > UI Patches by Expand.
 Mid-playthrough: safe to add and remove, nothing is saved.
 
-Slot frames and stat icons are based on the art of UI Rework G.A.M.M.A. Style by Sota and of G.A.M.M.A.
+Slot frames and stat icons are based on the art of UI Rework G.A.M.M.A. Style by Sota and of G.A.M.M.A.; the health display on UI Rework's
+picture of the Body Health System by Grokitach.

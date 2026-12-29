@@ -1,4 +1,4 @@
--- UI Patches by Expand 1.2.2
+-- UI Patches by Expand 1.3.0
 -- A strip of slots on top of the backpack grid for the mags in the loadout of the mags mod.
 -- Works in UI Rework G.A.M.M.A. Style and in the default inventory (plain Anomaly and GAMMA).
 -- The slots are UI only: no engine slots, nothing is saved. Loadout mags stay in the backpack and leave its grid.

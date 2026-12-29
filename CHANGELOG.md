@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0
+
+- New option Aligned Health Display: one layout of the Body Health System display for UI Rework and the default interface. All bars and icons
+  start and end at the same edges, PSY health is a line at the bottom with its own icon, like stamina.
+- Radiation is shown as squares at the top, only while you have radiation, and turns red as it rises (MCM switch).
+- The dark plate behind the display can be made darker or removed (MCM, 0 to 80%).
+- Without this option, or with it off in MCM, the display of the installed interface stays as it was.
+
 ## 1.2.2
 
 - Mag Slots: Alt+click (the mags mod's shortcut) on several magazines in quick succession now moves every one of them. Before, a second click within

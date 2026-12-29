@@ -82,3 +82,9 @@ Restart the game first (new script file).
     pistols (one cell), picture not cut off.
 48. After the cleanup, with a little tolerance to a medicine: its tooltip in the inventory has the tolerance line and the quick wheel
     its dot under the pictogram. Open and close the pause menu, look again: the same, in the inventory and in tooltips outside it.
+
+## Aligned health display (1.3.0)
+
+49. UI Rework, then the default interface: all bars and icons start and end at the same edges, white limb bars sit in the middle of their red frames,
+    the white body covers the dark one. Radiation: squares on top, gone when clean.
+50. MCM: background 0, 30, 80 % and the radiation bar off and on, at once. Aligned display off, load a save: the installed display is back.

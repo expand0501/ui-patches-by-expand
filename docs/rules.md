@@ -12,4 +12,6 @@ From the review of 2026-12-28, kept since 0.8.1. Numbers: `reviews/2026-12-28-fu
 - Never more than two rows of slots, whatever the size; the grid starts right below | `arrange` | 1.2.0
 - An ammo name never ends up empty: a name that is only a caliber stays | `caliber_length` | 1.2.0
 - Every label of a slot lies inside the frame's black rim, whatever the font; too wide: next line; too many lines: the name goes, the count stays | `fit_labels` | 1.1.1
+- All four layout files of one load get the same decision; the script engine restarts between `ui_custom_msgs` / `maingame` and BHS's / SidHUD's files when a save is loaded from a running game. Known limit: setting changed, then the resolution, without a load: mixed until the next load | `is_applied` in `modxml_uip_health_hud` | 1.3.0
+- The plate has the right picture and strength also after BHS remakes its statics | `actor_on_update` there | 1.3.0
 - With Alt held only the mags mod moves a mag; our double-click and the game's do nothing to it | `double_click` | 1.2.2

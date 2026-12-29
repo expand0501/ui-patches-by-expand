@@ -101,3 +101,11 @@ pistol, armor icons and bars sit in their slots. Glowstick not put on by the dou
 `wd_slots.mount` call was logged; also seen in run 20261226-010147). That first run's other fails were runner faults.
 Untested: real mouse drag, loot / trade / repair windows, other screen ratios, message align (0.6.0).
 Expand, by hand, 2026-12-26: double-click with a bracer on does put the glowstick on.
+
+## 2026-12-29: aligned health display (1.3.0), autotest `uiphud`
+
+Profile `Claude Test` (UI Rework), save `claude_test`, Quark, 1920x1080, live link. Run 20261229-140400: `display` PASS (plate 30 / 80 / 0 %),
+`radiation` FAIL: after a load from the running game BHS's and SidHUD's files kept the old layout, because the script engine restarts after
+`ui_custom_msgs` was read. Fixed (`is_applied`), offline test added. Run 20261229-140719: `toggle` and `radiation` PASS; seen in the shots: squares
+at 20, 60, 95 % from white to red, nothing at 0. The shots showed the frame, plate and PSY line one pixel off (42.9999 rounded down); fixed after the run
+(`NUDGE`), offline only. Review before the run: one finding (BHS's text display), fixed with a test.

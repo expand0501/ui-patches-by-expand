@@ -15,3 +15,6 @@ fact | source | mirror | date
 - `Add_Mag_Icon_Text` leaves out manual cells and places its labels from `self.H`; without a section it only hides them | `z_item_icon_info.script:745-770` | UI Rework 1.6.3, Item UI Improvements | 2026-12-28
 - Two clicks within 400 ms in one container are a double-click, also on two different cells | `utils_ui.script:2058-2064` | anomaly-1.5.3 | 2026-12-29
 - The mags mod's Alt+click toggles the mag of the cell after every `On_Mouse1`, double-clicks included | `magazines_loadout_sounds.script:60-65` | G.A.M.M.A. Magazine Pouches | 2026-12-29
+- `ui_custom_msgs.xml` is read at every level load, before `maingame.xml`; HUD statics take `auto_static` children from it | `UIGameCustom.cpp:276-290`, `UIXmlInit.cpp` (InitWindow) | xray-monolith-baseline | 2026-12-29
+- A progress bar with `min_color`, `middle_color`, `max_color` blends its color by its position | `UIProgressBar.cpp` (UpdateProgressBar) | xray-monolith-baseline | 2026-12-29
+- SidHUD shows its radiation bar only in `Refresh`, sets it every 100 ms | `ui_sidhud_mcm.script` | gamma-main | 2026-12-29
