@@ -212,8 +212,8 @@ def main():
     squares[-UP:, :, 3] *= .17
 
     body = np.zeros(fig.shape + (4,))
-    body[..., :3] = (190, 186, 186)
-    body[..., 3] = fig * 242
+    body[..., :3] = 215                                               # the same white as the bars
+    body[..., 3] = fig * 255
     limb = scaled(src[229:234, 0:38], 39, 5)
     limb[1:4, 1:] = 215, 215, 215, 255                                   # one white for all bars: the source's edge rows let the red show through
     limb = double(limb)

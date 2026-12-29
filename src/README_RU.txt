@@ -1,4 +1,4 @@
-UI Patches by Expand 1.4.1
+UI Patches by Expand 1.4.3
 
 Небольшие правки интерфейса. Выбираются в установщике:
 

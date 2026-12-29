@@ -116,3 +116,9 @@ Profile `Claude Test` (UI Rework), save `claude_test`, Quark, 1920x1080, live li
 `radiation` 2) and 20261229-150446 (`display` 6, `toggle` 3): all PASS. Seen in the shots: danger, healing, penalty and hit colors, 3 and 10 squares,
 HP and PSY bars both 215,215,215. Review: one finding (`==` on two SidHUD windows raises an error), made to happen offline, fixed with `rawequal`.
 Not played: Mag Slots with Priler's fork (not installed; offline tests only), the default interface, 16:10, 4:3, 21:9, 4K.
+
+## 2026-12-29: MCM page in sections, white body figure (1.4.3), autotest `uiphud`
+
+Profile `Claude Test`, save `claude_test`, Quark, 1920x1080, live link. Run 20261229-155530: `mcm` 3 checks, `display` 6, all PASS. Seen in the shots:
+four headings, sub-settings hidden and back with their switch, a hint, body figure as white as the bars. After the run only line ends, the version and
+one hint changed. Review: no findings. Not seen: the Russian page in game, a page without some patches (offline test only).

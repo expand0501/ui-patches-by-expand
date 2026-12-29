@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.3
+
+- MCM page reordered into four headed sections: health display, inventory, medicine tolerance, PDA messages and screen. Names and hints are
+  shorter, every hint says when a change applies, and the settings of a switch are hidden while it is off. Your saved settings are kept.
+- Aligned Health Display: the body figure is the same white as the bars. Before, it was slightly darker and pinkish.
+
 ## 1.4.1
 
 - Aligned Health Display: the stamina sign is a solid bolt, as heavy and bright as the PSY sign. In 1.4.0 it was thin and partly grey.
