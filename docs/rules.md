@@ -12,3 +12,4 @@ From the review of 2026-12-28, kept since 0.8.1. Numbers: `reviews/2026-12-28-fu
 - Never more than two rows of slots, whatever the size; the grid starts right below | `arrange` | 1.2.0
 - An ammo name never ends up empty: a name that is only a caliber stays | `caliber_length` | 1.2.0
 - Every label of a slot lies inside the frame's black rim, whatever the font; too wide: next line; too many lines: the name goes, the count stays | `fit_labels` | 1.1.1
+- With Alt held only the mags mod moves a mag; our double-click and the game's do nothing to it | `double_click` | 1.2.2

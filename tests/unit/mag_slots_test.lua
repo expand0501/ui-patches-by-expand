@@ -145,7 +145,7 @@ local function setup(o)
 				for id in pairs(w.carried) do n = n + 1 if n > w.room then w.carried[id] = nil end end
 			end,
 		},
-		magazines_keybinds = {}, DIK_keys = { DIK_LSHIFT = 42, DIK_RSHIFT = 54 },
+		magazines_keybinds = {}, DIK_keys = { DIK_LSHIFT = 42, DIK_RSHIFT = 54, DIK_LMENU = 56 },
 		key_state = function(k) return k == w.key and 1 or 0 end,
 		magazines = { inventory_refresh = function() w.mags_refreshed = (w.mags_refreshed or 0) + 1 end, func_unload_ammo = function(obj) w.unloaded = obj:id() end, loadout_func = function(obj)
 			local id = obj:id()
@@ -564,6 +564,33 @@ T.test("double-click: in the inventory both ways, in loot and trade only out", f
 	T.eq(w.carried[1], nil)
 	w.gui:On_CC_Mouse1_DB("actor_bag", 1)
 	T.eq(w.carried[1], nil) T.eq(w.base.On_CC_Mouse1_DB, 2)
+end)
+
+-- the game counts any two clicks within 0.4 s as a double-click, also on two different cells; the mags mod's Alt+click
+-- moves the mag of the cell after every click, double or not
+T.test("Alt+click on several mags quickly: each one moves once", function()
+	local w = setup()
+	local function alt_click(bag, idx, double)
+		if double then
+			w.gui:On_CC_Mouse1_DB(bag, idx)
+		end
+		local id = w.gui.CC[bag].objs[idx]:id()
+		if w.carried[id] then w.carried[id] = nil else w.carried[id] = {} end
+	end
+	local bag = w.gui.CC.actor_bag
+	bag.objs[1], bag.objs[2], bag.objs[3] = w.add(1, "ak"), w.add(2, "ak"), w.add(3, "ak")
+	w.key = 56
+	alt_click("actor_bag", 1)
+	alt_click("actor_bag", 2, true)
+	T.ok(w.carried[1]) T.ok(w.carried[2], "the second mag stays in")
+	w.gui:UpdateSlots()
+	w.cc.cursor = true
+	alt_click("actor_mags", 1, true)
+	T.eq(w.carried[w.cc:GetObj(1):id()], nil, "out of the slot, and it stays out")
+	w.gui.mode = "loot" -- there the game's own double-click would move the mag into the stash as well
+	w.gui:UpdateStyles()
+	alt_click("actor_bag", 3, true)
+	T.ok(w.carried[3]) T.eq(w.base.On_CC_Mouse1_DB, nil)
 end)
 
 T.test("hovering a spare mag lights the slot it would take, once", function()

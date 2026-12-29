@@ -13,3 +13,5 @@ fact | source | mirror | date
 - `-keep_lua` skips the restart of the script engine | `alife_simulator.cpp:30` | xray-monolith-baseline | 2026-12-28
 - The item picker opens only for stacks of weapons, outfits, headgear, ammo or items with `use_condition` (of the wearables: the Promin) | `ui_inventory.script:1931-1936` | anomaly-1.5.3 | 2026-12-28
 - `Add_Mag_Icon_Text` leaves out manual cells and places its labels from `self.H`; without a section it only hides them | `z_item_icon_info.script:745-770` | UI Rework 1.6.3, Item UI Improvements | 2026-12-28
+- Two clicks within 400 ms in one container are a double-click, also on two different cells | `utils_ui.script:2058-2064` | anomaly-1.5.3 | 2026-12-29
+- The mags mod's Alt+click toggles the mag of the cell after every `On_Mouse1`, double-clicks included | `magazines_loadout_sounds.script:60-65` | G.A.M.M.A. Magazine Pouches | 2026-12-29

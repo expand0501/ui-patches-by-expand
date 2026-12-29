@@ -1,8 +1,8 @@
--- UI Patches by Expand 1.2.1
+-- UI Patches by Expand 1.2.2
 -- A strip of slots on top of the backpack grid for the mags in the loadout of the mags mod.
 -- Works in UI Rework G.A.M.M.A. Style and in the default inventory (plain Anomaly and GAMMA).
 -- The slots are UI only: no engine slots, nothing is saved. Loadout mags stay in the backpack and leave its grid.
--- luacheck: globals ui_patches_mcm
+-- luacheck: globals ui_patches_mcm key_state
 
 
 local TAG = "[UIMS] "
@@ -770,23 +770,28 @@ local function drag_drop(gui, bag_from, idx_from)
 	return true
 end
 
+-- Alt+click belongs to the mags mod: it moves the mag after every click. Two quick clicks reach us as a double-click, also
+-- on two different mags; if we moved the mag too, it would go in and straight out again
 local function double_click(gui, bag, idx)
+	local alt = key_state(DIK_keys.DIK_LMENU) ~= 0
 	if bag == BAG then
 		local obj = is_on(gui) and gui.CC[BAG]:GetObj(idx)
-		if obj then
+		if obj and not alt then
 			take_out(gui, obj)
 		end
 		return true
 	end
 	-- loot and trade keep their own double-click: it moves the item
-	if gui.mode ~= "inventory" or not is_on(gui) then
+	if not is_on(gui) or not alt and gui.mode ~= "inventory" then
 		return false
 	end
 	local obj = gui.CC[bag]:GetObj(idx)
-	if not obj or not magazine_binder.is_magazine(obj) or gui:Picker_Ownership(bag, idx, obj) ~= "actor_bag" then
+	if not obj or not magazine_binder.is_magazine(obj) or gui:Picker_Ownership(bag, idx, obj) ~= ANCHORS[gui.mode] then
 		return false
 	end
-	put_in(gui, obj)
+	if not alt then
+		put_in(gui, obj)
+	end
 	return true
 end
 

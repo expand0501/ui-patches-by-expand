@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.2
+
+- Mag Slots: Alt+click (the mags mod's shortcut) on several magazines in quick succession now moves every one of them. Before, a second click within
+  0.4 seconds put its magazine into a slot and straight out again, back to the end of the backpack. The same in the loot and trade windows,
+  where that click also moved the magazine to the other side.
+
 ## 1.2.1
 
 - Mag Slots: magazines loaded with 7.62x51 AP rounds show AP again. The rounds' short name was the whole long one, which did not
