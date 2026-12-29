@@ -90,6 +90,7 @@ Fade (Expand, 2026-12-25).
   one row of narrower cells, then two rows). 1.0.2: in the default inventory narrower cells use the whole panel width (10.7 cells).
 - 1.0.3: the grids drop hidden items themselves (`filter_refill`); the mod that fills them unfiltered on a player's setup is unknown (`docs/history.md`).
   With the mags mod's option "Sort inventory as magazines are updated" off, gaps stay until the next sort (Expand, 2026-12-28).
+- 1.4.1: solid stamina bolt (Expand's pick; the psi sign stays); picture only, compared with the mockup, no game run.
 - 1.4.0: health warnings, pictures at 2x, HP bars the same white; `uiphud` all PASS (`docs/history.md`). Not seen in game: the default interface,
   16:10, 4:3, 21:9 and 4K; Mag Slots hotkeys with Priler's fork (not installed; offline only).
 - 1.2.2: quick Alt+clicks on several mags (player report); autotest `mag_alt` and `mouse` pass (`20261229-123133`, inventory window only; loot and trade offline).

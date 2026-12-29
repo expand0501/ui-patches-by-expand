@@ -3,7 +3,7 @@
 Writes src/gamedata: textures/ui/uip_health_hud.dds and configs/ui/textures_descr/uip_health_hud.xml
 All places are pixels of a 1080-line screen, counted from the panel's top left corner; the same numbers are in
 modxml_uip_health_hud.script. The pictures have twice as many pixels (UP), one for each pixel of a 4K screen: straight edges
-and letters are doubled, the PSY and stamina signs get finer corners, the body figure and the radiation sign are drawn from coordinates. Needs the installed UI Rework (mods folder: workspace.paths.json).
+and letters are doubled, the PSY sign gets finer corners, the stamina sign is our own solid bolt, the body figure and the radiation sign are drawn from coordinates. Needs the installed UI Rework (mods folder: workspace.paths.json).
 """
 import json
 import subprocess
@@ -41,6 +41,16 @@ FIGURE = [
     [(30.8, 63.4), (27.4, 63.2), (24.3, 66), (23.1, 71), (24.3, 77.5), (27, 84.5), (29.6, 91.5), (31.8, 98), (33.4, 105), (34, 112),
      (34.2, 119.6), (35.5, 121), (36.8, 119.6), (36.9, 112), (36.2, 105), (35.5, 97.5), (34.4, 90), (33.7, 81), (32.6, 72)],
 ]
+BOLT = """.....##..
+....###..
+...###...
+..####...
+.########
+########.
+...####..
+...###...
+..###....
+..##....."""         # stamina, full white: smoothed thin strokes turn grey at 1080 lines
 PSI = """##..##..##
 ##..##..##
 ##..##..##
@@ -175,9 +185,8 @@ def main():
     round_[:3 * UP], round_[-UP:] = tips[:3 * UP], tips[-UP:]           # only the bowl is round
     psi = icon(round_)
     over(frame, psi, (LEFT - 1) * UP, (175 + DOWN) * UP)
-    bolt = bare[TOP + 189:TOP + 202, 14:26]
-    bolt = icon(finer(bolt[..., 3] * (bolt[..., :3].max(2) > 120) > 128))
-    over(frame, bolt, (LEFT - 2) * UP, (188 + DOWN) * UP)               # its middle under the middle of the PSY sign
+    bolt = np.array([[c == '#' for c in r] for r in BOLT.split()])
+    over(frame, icon(double(bolt)), LEFT * UP, (189 + DOWN) * UP)       # its middle under the middle of the PSY sign
 
     # dark plate at full strength; the short one starts lower, for the time without the radiation row
     fx = np.minimum(src[130, :W, 3], PLATE) / PLATE

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1
+
+- Aligned Health Display: the stamina sign is a solid bolt, as heavy and bright as the PSY sign. In 1.4.0 it was thin and partly grey.
+
 ## 1.4.0
 
 - Aligned Health Display, health warnings (MCM switch, on): the head's or torso's letter and bar pulse red at 3 points or less, a limb that was

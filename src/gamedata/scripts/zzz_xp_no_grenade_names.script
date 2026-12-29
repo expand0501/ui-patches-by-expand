@@ -1,4 +1,4 @@
--- UI Patches by Expand 1.4.0: no grenade names
+-- UI Patches by Expand 1.4.1: no grenade names
 -- Removes the item name drawn by z_item_icon_info (UI Rework / Item UI Improvements) on grenades, IEDs and mines.
 -- Launchers keep their name. Other labels on the same icons are not touched.
 
