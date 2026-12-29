@@ -1,4 +1,4 @@
--- UI Patches by Expand 1.3.0: settings of all patches, and what several of them share.
+-- UI Patches by Expand 1.4.0: settings of all patches, and what several of them share.
 -- Always installed. The page shows only the patches the installer put in.
 -- luacheck: globals modxml_uip_health_hud
 
@@ -15,6 +15,7 @@ DEFAULTS = {
 	health_hud = true,
 	health_hud_plate = 30,  -- %, dark plate behind it, as in UI Rework
 	health_hud_radiation = true,
+	health_hud_warnings = true,
 	camo_dot = true,
 	grenade_names = true,   -- true = names on grenade icons are hidden
 	transition_fade = true,
@@ -89,6 +90,7 @@ function on_mcm_load()
 		check("health_hud")
 		add({ id = "health_hud_plate", type = "track", val = 2, def = DEFAULTS.health_hud_plate, min = 0, max = PLATE_MAX, step = 10, prec = 0 })
 		check("health_hud_radiation")
+		check("health_hud_warnings")
 	end
 	if pharma_tolerance_display then
 		add({ id = "tooltip_mode", type = "list", val = 2, def = DEFAULTS.tooltip_mode, content = {

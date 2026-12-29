@@ -1,35 +1,49 @@
--- UI Patches by Expand 1.3.0: aligned health display
+-- UI Patches by Expand 1.4.0: aligned health display
 -- One layout of the Body Health System's picture HUD for UI Rework and the default interface: PSY and stamina lines at the
 -- bottom, radiation squares on top while there is radiation. The game's and the mods' own windows draw everything; this file
--- moves them while the game reads their layout files, and later only switches the plate and the radiation row.
+-- moves them while the game reads their layout files, and later switches the plate and the radiation row and colors the letters
+-- and bars of limbs in trouble.
 -- luacheck: globals modxml_z_dart_bhs ui_sidhud_mcm
 
 -- Places in pixels of a 1080-line screen from the panel's top left corner, as in tools/make_health_hud.py: x, y, width, height
 local PANEL_TOP = 859
 local PANEL  = { 0, 0, 200, 217 }
-local BODY   = { 71, 56, 48, 124 }
-local PSY    = { 43, 174, 121, 14 }
-local STAMINA = { 43, 188, 121, 14 }
+local BODY   = { 73, 63, 48, 109 }
+local PSY    = { 43, 177, 121, 14 }
+local STAMINA = { 43, 191, 121, 14 }
 local LIMB_W, LIMB_H = 39, 5
 local LIMBS  = {		-- BHS mixes up left and right in its names; the letters on the picture are right
 	head     = { 29, 68 },  torso    = { 123, 68 },
 	leftarm  = { 29, 106 }, rightarm = { 123, 106 },
 	leftleg  = { 29, 144 }, rightleg = { 123, 144 },
 }
-local RADIATION = { 44, 45, 119, 7 }
-local RADIATION_ICON = { 28, 41, 14, 14 }
+local LETTER_W, LETTER_H = 27, 10
+local RADIATION = { 44, 42, 119, 7 }
+local RADIATION_ICON = { 28, 39, 12, 12 }
+local SQUARES, SQUARE_STEP, SQUARE_GAP = 16, 7.7, 2		-- pixels from one square to the next, cut inside the gap
 
 local SHOW_FROM = 1		-- %, radiation row
 local UPDATE_MS = 100
+local PULSE_UPDATE_MS = 33	-- while a color changes
+local PULSE_MS = 1500
+local HIT_MS = 1000
+local DANGER = 3		-- points of 11: head and torso kill at 0
+local RED, YELLOW, LOST = { 235, 60, 50 }, { 245, 190, 50 }, { 255, 135, 115 }
 local NUDGE = 0.01		-- pixels: the engine rounds down to whole pixels, 42.9999 would become 42
 local STATIC = "body_health_system"
+local WARN = "uip_hh_warn"		-- our own HUD static, there only while something is colored
+local SEEN = "uip_seen"
 
 local time_global = time_global
 
 local applied			-- is_applied
-local plate_color, radiation_on
+local plate_color, radiation_on, warnings_on
+local weak_leg, weak_arms	-- fewer points than this: limping, shaking hands
 local plate_name		-- picture the plate has
 local next_update = 0
+local squares, squares_hud	-- our radiation bar and the SidHUD it belongs to
+local warn			-- limbs = limb -> its pictures in our static
+local last, seen_hit, before_hit = {}, {}, {}	-- limb -> points, time of the last hit, points before it
 
 -- pixels -> UI units (the interface is 1024 x 768 units on every screen)
 local function place(rect, left, top)
@@ -95,6 +109,7 @@ local function patch_statics(xml)
 			move("bhs_health_" .. limb .. "_bar", { at[1], at[2], LIMB_W, LIMB_H })
 		end
 	end
+	xml:insertFromXMLString(string.format("<%s %s></%s>", WARN, attrs(PANEL), WARN), xml:getRoot())
 end
 
 local function patch_bars(xml)
@@ -104,7 +119,8 @@ local function patch_bars(xml)
 			local node = nodes[name .. suffix]
 			if node then
 				local size = place({ 0, 0, w, h })
-				xml:setElementAttr(node, { width = size.width, height = size.height })
+				-- the picture is exactly as high as the figure, BHS's own ones are not (their range makes up for it)
+				xml:setElementAttr(node, { width = size.width, height = size.height, min = 0, max = 100 })
 				xml:setText(xml:query("texture", node)[1], picture)
 			end
 		end
@@ -133,17 +149,21 @@ local function patch_radiation(xml)
 	if not node then return end
 	local at = xml:getElementAttr(window)
 	local top = PANEL_TOP - (tonumber(at.y) or 0) * 1080 / 768
-	-- the bar itself blends the squares from white to the red of lost health, brightened
+	-- "value" is SidHUD's bar: it stays, unseen, as other mods set it. "squares" is ours and shows whole squares only; the bar
+	-- itself blends them from white to the red of lost health, brightened
 	replace(xml, node, string.format([[
 		<rad_health %s>
 			<auto_static %s><texture>uip_hh_rad</texture></auto_static>
 			<value %s horz="1" min="0" max="100" pos="0">
+				<progress stretch="1"><texture>uip_hh_none</texture></progress>
+			</value>
+			<squares %s horz="1" min="0" max="100" pos="0" snap_no_delay="1">
 				<progress stretch="1"><texture>uip_hh_squares</texture></progress>
 				<min_color r="215" g="215" b="215" a="255"/>
 				<middle_color r="193" g="129" b="129" a="255"/>
 				<max_color r="170" g="42" b="42" a="255"/>
-			</value>
-		</rad_health>]], attrs(PANEL, 0, top), attrs(RADIATION_ICON, 0, 0), attrs(RADIATION, 0, 0)))
+			</squares>
+		</rad_health>]], attrs(PANEL, 0, top), attrs(RADIATION_ICON, 0, 0), attrs(RADIATION, 0, 0), attrs(RADIATION, 0, 0)))
 end
 
 local function decide()
@@ -192,6 +212,14 @@ local function load_settings()
 	local strength = math.max(0, math.min(mcm.PLATE_MAX, mcm.get("health_hud_plate")))
 	plate_color = GetARGB(math.floor(strength * 2.55 + 0.5), 255, 255, 255)
 	radiation_on = mcm.get("health_hud_radiation")
+	warnings_on = mcm.get("health_hud_warnings")
+	local bhs, max = zzz_player_injuries_mcm.get_config, zzz_player_injuries.maxhp
+	if bhs("NEW_LIMB_PENALTIES_FEATURE") then
+		weak_leg = max.leftleg * bhs("leg_penalty_minimum_hp") * 0.2
+		weak_arms = (max.leftarm + max.rightarm) * bhs("arm_penalty_minimum_hp") * 0.1
+	else
+		weak_leg, weak_arms = 1, nil		-- BHS's older rules: a limb at 0
+	end
 end
 
 -- The row follows the bar, not the actor: other mods set the bar to 0 (Radiation FX Overhaul without a charged Geiger counter).
@@ -199,9 +227,174 @@ local function update_radiation()
 	local sidhud = ui_sidhud_mcm
 	local hud = sidhud and sidhud.HUD
 	if not hud then return false end
-	local show = radiation_on and sidhud.get_setting("radhealthshow") and hud.radhealthbar:GetProgressPos() > SHOW_FROM
+	local pos = hud.radhealthbar:GetProgressPos()
+	local show = radiation_on and sidhud.get_setting("radhealthshow") and pos > SHOW_FROM
 	hud.radhealthwindow:Show(show)
+	if show then
+		if not rawequal(squares_hud, hud) then		-- == on two HUD windows is an error
+			local xml = CScriptXmlInit()
+			xml:ParseFile("ui_sidhud_component.xml")
+			squares = xml:InitProgressBar("sidhud:rad_health:squares", hud.radhealthwindow)
+			squares_hud = hud
+		end
+		local n = math.max(1, math.min(SQUARES, math.floor(SQUARES * pos / 100 + 0.5)))
+		squares:SetProgressPos((n * SQUARE_STEP - SQUARE_GAP) / RADIATION[3] * 100)
+	end
 	return show
+end
+
+--------------------------------------------------------------------------------
+-- Warnings: hit = red for a second, danger = red pulse, only healing that wears off = yellow pulse (bar), penalty = red letter
+
+local function find_static(name)
+	local hud = get_hud()
+	for _, suffix in ipairs(SUFFIXES) do
+		local static = hud:GetCustomStatic(name .. suffix)
+		if static then
+			return static:wnd()
+		end
+	end
+end
+
+local function is_weak(limb, health)
+	if limb == "leftleg" or limb == "rightleg" then
+		return health[limb] < weak_leg
+	elseif limb == "leftarm" or limb == "rightarm" then
+		if weak_arms then
+			return health.leftarm + health.rightarm < weak_arms
+		end
+		return health[limb] < 1
+	end
+	return false
+end
+
+-- color of the letter and of the bar with their strengths 0..1; nil = as usual. The last one: points the hit took
+local function get_warning(limb, bhs, now)
+	local points = bhs.health[limb]
+	local hit = bhs.hud_blink_timer[limb]
+	if hit ~= seen_hit[limb] then
+		if now - (seen_hit[limb] or hit) >= HIT_MS then		-- a second hit while the first one still shows adds up
+			before_hit[limb] = last[limb]
+		end
+		seen_hit[limb] = hit
+	end
+	last[limb] = points
+
+	local age = now - hit
+	if hit > 0 and age < HIT_MS then
+		local k = math.min(1, 1.3 * (1 - age / HIT_MS))
+		return RED, k, RED, k, math.max(0, (before_hit[limb] or points) - points)
+	end
+	if limb == "head" or limb == "torso" then
+		local k = (1 - math.cos(2 * math.pi * (now % PULSE_MS) / PULSE_MS)) / 2
+		if points <= DANGER then
+			return RED, k, RED, k, 0
+		elseif bhs.timedhp[limb] >= points then
+			return nil, 0, YELLOW, k, 0
+		end
+	elseif is_weak(limb, bhs.health) then
+		return RED, 1
+	end
+end
+
+local function new_picture(xml, parent, texture, rect)
+	local wnd = xml:InitStatic("picture", parent)
+	wnd:InitTexture(texture)
+	local p = place(rect, 0, 0)
+	wnd:SetWndPos(vector2():set(p.x, p.y))
+	wnd:SetWndSize(vector2():set(p.width, p.height))
+	wnd:Show(false)
+	return wnd
+end
+
+local function add_warnings()
+	local hud = get_hud()
+	hud:AddCustomStatic(WARN, true)
+	local parent = hud:GetCustomStatic(WARN):wnd()
+	local xml = CScriptXmlInit()
+	xml:ParseFile("uip_health_hud.xml")
+	warn = { limbs = {} }
+	for limb, at in pairs(LIMBS) do
+		local bar = { at[1], at[2], LIMB_W, LIMB_H }
+		local letter_x = at[1] < PANEL[3] / 2 and 27 or 140
+		warn.limbs[limb] = {
+			letter = new_picture(xml, parent, "uip_hh_letter_" .. limb, { letter_x, at[2] - 13, LETTER_W, LETTER_H }),
+			bar = new_picture(xml, parent, "uip_hh_limb_warn", bar),
+			lost = new_picture(xml, parent, "uip_hh_limb_warn", bar),
+		}
+	end
+	local r = warn.limbs.head.bar:GetTextureRect()
+	warn.rect = { r.x1, r.y1, r.x2 - r.x1, r.y2 }		-- of the whole bar in the texture
+end
+
+local function remove_warnings()
+	if warn then
+		get_hud():RemoveCustomStatic(WARN)
+		warn = nil
+	end
+end
+
+local function paint(wnd, color, strength)
+	wnd:Show(color ~= nil)
+	if color then
+		wnd:SetTextureColor(GetARGB(math.floor(strength * 255 + 0.5), color[1], color[2], color[3]))
+	end
+end
+
+-- the part of a bar between two shares of its length, cut out of the bar's own picture
+local function cut(wnd, limb, from, to)
+	local at = LIMBS[limb]
+	local p = place({ at[1] + LIMB_W * from, at[2], LIMB_W * (to - from), LIMB_H }, 0, 0)
+	wnd:SetWndPos(vector2():set(p.x, p.y))
+	wnd:SetWndSize(vector2():set(p.width, p.height))
+	local r = warn.rect
+	wnd:SetTextureRect(Frect():set(r[1] + r[3] * from, r[2], r[1] + r[3] * to, r[4]))
+end
+
+-- true while colors change
+local function update_warnings(panel, now)
+	local bhs = zzz_player_injuries
+	local states, moving = nil, false
+	for limb in pairs(LIMBS) do
+		local letter, letter_k, bar, bar_k, lost = get_warning(limb, bhs, now)
+		if letter or bar then
+			states = states or {}
+			states[limb] = { letter, letter_k, bar, bar_k, lost }
+			moving = moving or bar ~= nil
+		end
+	end
+
+	-- BHS makes this bar last. Ours must be younger, or BHS's bars cover it: made again after every switch of BHS's HUD
+	local newest = find_static("bhs_health_leftleg_bar")
+	if not (states and warnings_on and newest) then
+		remove_warnings()
+		return false
+	end
+	if newest:WindowName() ~= SEEN then
+		newest:SetWindowName(SEEN)
+		remove_warnings()
+	end
+	if not (warn and get_hud():GetCustomStatic(WARN)) then
+		add_warnings()
+	end
+
+	local preview = next(bhs.preview.health) ~= nil		-- the bars show what a medicine would do
+	for limb, wnd in pairs(warn.limbs) do
+		local state = states[limb] or {}
+		paint(wnd.letter, panel and state[1], state[2])		-- without the panel there are no letters
+		local color = not preview and state[3] or nil
+		paint(wnd.bar, color, state[4])
+		paint(wnd.lost, color and state[5] > 0 and LOST or nil, state[4])
+		if color then
+			local share = math.max(0, bhs.health[limb]) / bhs.maxhp[limb]
+			if wnd.share ~= share or wnd.taken ~= state[5] then
+				wnd.share, wnd.taken = share, state[5]
+				cut(wnd.bar, limb, 0, share)
+				cut(wnd.lost, limb, share, share + state[5] / bhs.maxhp[limb])
+			end
+		end
+	end
+	return moving
 end
 
 -- BHS deletes and remakes its statics whenever its HUD is switched, so the plate is looked up every time and a new one is
@@ -209,17 +402,11 @@ end
 local function actor_on_update()
 	local now = time_global()
 	if now < next_update then return end
-	next_update = now + UPDATE_MS
 
 	local name = update_radiation() and "uip_hh_plate_tall" or "uip_hh_plate_short"
-	local hud = get_hud()
-	local static
-	for _, suffix in ipairs(SUFFIXES) do
-		static = static or hud:GetCustomStatic(STATIC .. suffix)
-	end
-	if not static then return end
-	local wnd = static:wnd()
-	if name ~= plate_name or wnd:GetTextureColor() ~= plate_color then
+	local wnd = find_static(STATIC)
+	next_update = now + (update_warnings(wnd, now) and PULSE_UPDATE_MS or UPDATE_MS)
+	if wnd and (name ~= plate_name or wnd:GetTextureColor() ~= plate_color) then
 		wnd:InitTexture(name)
 		wnd:SetTextureColor(plate_color)
 		plate_name = name

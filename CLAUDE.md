@@ -63,7 +63,8 @@ Fade (Expand, 2026-12-25).
   interface, the current size, letters above the bars. PSY (psi sign) and stamina are lines at the bottom; radiation is squares on top only above 1 %
   (**fixed**), the whole bar from white to a brighter version of the lost-health red (**fixed**). **MCM:** `health_hud` (on; after loading a save),
   `health_hud_plate` (0-80 %, default 30, 0 = none; at once), `health_hud_radiation` (on; at once). The radiation bar is SidHUD's own, so what other
-  mods write into it counts (Radiation FX: 0 without a charged Geiger counter). Off with Dynamic Aspect Ratio Tweaks.
+  mods write into it counts (Radiation FX: 0 without a charged Geiger counter); drawn by our own bar in whole squares. **Warnings** (Expand, 1.4.0; **MCM**
+  `health_hud_warnings`, on, at once; **fixed:** 3 points, 1 s, pulse 1.5 s): colors of letter and bar only, table in `tests.md` 51. Pictures at 2x. Off with Dynamic Aspect Ratio Tweaks.
 - Menu icons: DLTX patch of CMO `menu.ltx`; pictures from `tools/make_icons.py`, new ones at the end of `NAMES`.
 
 ## Tools and tests
@@ -89,8 +90,8 @@ Fade (Expand, 2026-12-25).
   one row of narrower cells, then two rows). 1.0.2: in the default inventory narrower cells use the whole panel width (10.7 cells).
 - 1.0.3: the grids drop hidden items themselves (`filter_refill`); the mod that fills them unfiltered on a player's setup is unknown (`docs/history.md`).
   With the mags mod's option "Sort inventory as magazines are updated" off, gaps stay until the next sort (Expand, 2026-12-28).
-- 1.3.0: aligned health display, tested in `Claude Test` (`uiphud`, `docs/history.md`). Not seen in game: the last one-pixel fix, the default interface,
-  16:10, 4:3 and 21:9 (all offline only).
+- 1.4.0: health warnings, pictures at 2x, HP bars the same white; `uiphud` all PASS (`docs/history.md`). Not seen in game: the default interface,
+  16:10, 4:3, 21:9 and 4K; Mag Slots hotkeys with Priler's fork (not installed; offline only).
 - 1.2.2: quick Alt+clicks on several mags (player report); autotest `mag_alt` and `mouse` pass (`20261229-123133`, inventory window only; loot and trade offline).
 - 1.2.1: the 7.62x51 AP sections use our short name (`mod_system_uip_ammo_names.ltx`, installed with Mag Slots, string `st_uip_ammo_762x51_ap`); GAMMA's text mod leaves them the long one. Seen in game (`20261228-170644`).
 - 1.1.1: `fit_labels` keeps the item icon mod's labels inside the slot frame. The autotest `mag_rows` has not run on it (`docs/history.md`).

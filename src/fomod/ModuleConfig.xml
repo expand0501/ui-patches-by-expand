@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
-  <moduleName>UI Patches by Expand 1.3.0</moduleName>
+  <moduleName>UI Patches by Expand 1.4.0</moduleName>
   <requiredInstallFiles>
     <file source="README_EN.txt" destination="README_EN.txt" />
     <file source="README_RU.txt" destination="README_RU.txt" />
@@ -103,9 +103,10 @@
               <typeDescriptor><type name="Optional" /></typeDescriptor>
             </plugin>
             <plugin name="Aligned Health Display">
-              <description>One tidy layout of the health display for UI Rework and the default interface, background and radiation bar in MCM. Requires Body Health System.&#10;&#10;Единый ровный вид индикатора здоровья для UI Rework и обычного интерфейса, фон и полоса радиации в MCM. Требуется Body Health System.</description>
+              <description>One tidy layout of the health display for UI Rework and the default interface, color warnings; background, radiation bar and warnings in MCM. Requires Body Health System.&#10;&#10;Единый ровный вид индикатора здоровья для UI Rework и обычного интерфейса, цветные предупреждения; фон, полоса радиации и предупреждения в MCM. Требуется Body Health System.</description>
               <files>
                 <file source="gamedata\scripts\modxml_uip_health_hud.script" destination="gamedata\scripts\modxml_uip_health_hud.script" />
+                <file source="gamedata\configs\ui\uip_health_hud.xml" destination="gamedata\configs\ui\uip_health_hud.xml" />
                 <file source="gamedata\configs\ui\textures_descr\uip_health_hud.xml" destination="gamedata\configs\ui\textures_descr\uip_health_hud.xml" />
                 <file source="gamedata\textures\ui\uip_health_hud.dds" destination="gamedata\textures\ui\uip_health_hud.dds" />
               </files>

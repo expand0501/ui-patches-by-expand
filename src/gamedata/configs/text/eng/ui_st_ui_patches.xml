@@ -7,7 +7,7 @@
 		<text>UI Patches by Expand</text>
 	</string>
 	<string id="ui_mcm_ui_patches_credits">
-		<text>Version 1.3.0, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
+		<text>Version 1.4.0, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_wearable_slots">
 		<text>Show wearable slots</text>
@@ -107,6 +107,12 @@
 	</string>
 	<string id="ui_mcm_ui_patches_health_hud_radiation_desc">
 		<text>Squares at the top of the aligned health display while you have radiation; they turn red as it rises. Off: no radiation bar. Needs G.A.M.M.A. Minimalist HUD (part of GAMMA). Applies at once.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_health_hud_warnings">
+		<text>Health warnings on the health display</text>
+	</string>
+	<string id="ui_mcm_ui_patches_health_hud_warnings_desc">
+		<text>Letters and bars of the aligned health display change color. Head or torso at 3 points or less: red pulse (0 is death). A hit: that limb is red for a second, lighter red is what it lost. Head or torso with only temporary healing left: the bar pulses yellow. A red letter: the arm or leg is weak enough for a penalty. Applies at once.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_camo_dot">
 		<text>Move the camouflage dot off the gun name</text>

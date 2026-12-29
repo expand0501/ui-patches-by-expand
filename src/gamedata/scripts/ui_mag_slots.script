@@ -1,9 +1,8 @@
--- UI Patches by Expand 1.3.0
+-- UI Patches by Expand 1.4.0
 -- A strip of slots on top of the backpack grid for the mags in the loadout of the mags mod.
 -- Works in UI Rework G.A.M.M.A. Style and in the default inventory (plain Anomaly and GAMMA).
 -- The slots are UI only: no engine slots, nothing is saved. Loadout mags stay in the backpack and leave its grid.
--- luacheck: globals ui_patches_mcm key_state
-
+-- luacheck: globals ui_patches_mcm key_state simple_load_magazine mag_marks
 
 local TAG = "[UIMS] "
 local BAG = "actor_mags"          -- id of our cell container in UIInventory.CC
@@ -836,8 +835,50 @@ local function filter_refill(gui, cc)
 	end
 end
 
+-- hover keys of forks of the mags mod (Priler's): they skip any bag but the game's own, so on a mag in a slot they are
+-- ours. mag_marks is the fork's: without it the base mod's get_config crashes on a key it does not know
+local function hover_key(gui, dik)
+	local get = magazines_mcm and magazines_mcm.get_config
+	-- with BWais's Magazine UI Overhaul (simple_load_magazine) the fork leaves the keys to it
+	if not (mag_marks and get) or simple_load_magazine or gui.mode ~= "inventory" and gui.mode ~= "loot" then
+		return
+	end
+	local hover = gui.hover
+	local obj = hover and hover.bag == BAG and hover.idx and gui.CC[BAG]:GetObj(hover.idx)
+	if not obj then
+		return
+	end
+	if dik == get("key_loadout_mag") then
+		take_out(gui, obj)
+	elseif magazines.action_in_progress and magazines.action_in_progress() then
+		return
+	elseif dik == get("key_unload_mag") then
+		magazines.func_unload_ammo(obj)
+	elseif dik == get("key_load_mag") then
+		local mark = mag_marks.get_mark(obj:id())
+		local ammo
+		if mark then
+			ammo = mag_marks.find_best_ammo(obj, mark)
+		elseif get("untagged_load") then
+			ammo = mag_marks.find_auto_ammo(obj)
+		end
+		if ammo then
+			magazines.begin_mag_load(obj, ammo)
+		end
+	end
+end
+
 local function patch_inventory()
 	local class = ui_inventory.UIInventory
+
+	local OnKeyboard = class.OnKeyboard
+	class.OnKeyboard = function(self, dik, keyboard_action)
+		local result = OnKeyboard(self, dik, keyboard_action)
+		if keyboard_action == ui_events.WINDOW_KEY_PRESSED and is_on(self) then
+			hover_key(self, dik)
+		end
+		return result
+	end
 
 	local InitControls = class.InitControls
 	class.InitControls = function(self)

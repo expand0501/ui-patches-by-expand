@@ -56,7 +56,7 @@ local function setup(o)
 	o = o or {}
 	local w = { inv = {}, carried = {}, cap = { small = 4, medium = 4, large = 1 }, msgs = {}, callbacks = {}, base = {}, now = 1000, refreshed = 0 }
 	local class = {}
-	for _, name in ipairs({ "InitControls", "UpdateSlots", "Update", "On_CC_DragDrop", "On_CC_Mouse1", "On_CC_Mouse1_DB", "On_CC_Hover" }) do
+	for _, name in ipairs({ "InitControls", "UpdateSlots", "Update", "On_CC_DragDrop", "On_CC_Mouse1", "On_CC_Mouse1_DB", "On_CC_Hover", "OnKeyboard" }) do
 		class[name] = function() w.base[name] = (w.base[name] or 0) + 1 end
 	end
 	class.UpdateStyles = function(self) -- remembers what UI Rework finds: the grids must be in their own place
@@ -824,6 +824,45 @@ T.test("thrown out mags are forgotten: option off and on, another game, taken ou
 		w.validate(4)
 		T.eq(count(w.carried), 0, how)
 	end
+end)
+
+T.test("hover keys of a mags mod fork work on a mag in a slot", function()
+	local w = setup()
+	w.add(1, "ak", 5)
+	w.gui.mode = "inventory"
+	w.gui:UpdateSlots()
+	local keys = { key_load_mag = 19, key_unload_mag = 45, key_loadout_mag = 46, untagged_load = true }
+	local loaded
+	w.stubs.magazines.begin_mag_load = function(obj, ammo) loaded = ammo end
+	w.env.ui_events = { WINDOW_KEY_PRESSED = 1 }
+	w.env.simple_load_magazine = false -- BWais's mod is not there
+	w.env.magazines_mcm = { get_config = function(k) return keys[k] end }
+	w.env.mag_marks = { get_mark = function() end, find_auto_ammo = function() return "box" end }
+	w.gui.hover = { bag = "actor_mags", idx = 1 }
+	w.gui:OnKeyboard(19, 1) T.eq(loaded, "box")
+	w.gui:OnKeyboard(45, 1) T.eq(w.unloaded, 1)
+	w.gui:OnKeyboard(46, 0) T.ok(w.carried[1]) -- a key release
+	w.gui.mode = "trade"
+	w.gui:OnKeyboard(46, 1) T.ok(w.carried[1])
+	w.gui.mode = "inventory"
+	w.gui.hover.bag = "actor_bag"
+	w.gui:OnKeyboard(46, 1) T.ok(w.carried[1]) -- the fork's own
+	w.gui.hover.bag = "actor_mags"
+	w.gui:OnKeyboard(46, 1) T.eq(w.carried[1], nil)
+	T.eq(w.base.OnKeyboard, 6)
+end)
+
+T.test("hover keys: without the fork its config is never asked (the base mod's errors on unknown keys)", function()
+	local w = setup()
+	w.add(1, "ak", 5)
+	w.gui.mode = "inventory"
+	w.gui:UpdateSlots()
+	w.env.ui_events = { WINDOW_KEY_PRESSED = 1 }
+	w.env.simple_load_magazine, w.env.mag_marks = false, false
+	w.env.magazines_mcm = { get_config = function(k) error("unknown key " .. k) end }
+	w.gui.hover = { bag = "actor_mags", idx = 1 }
+	w.gui:OnKeyboard(46, 1)
+	T.ok(w.carried[1])
 end)
 
 return T.run()

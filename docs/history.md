@@ -109,3 +109,10 @@ Profile `Claude Test` (UI Rework), save `claude_test`, Quark, 1920x1080, live li
 `ui_custom_msgs` was read. Fixed (`is_applied`), offline test added. Run 20261229-140719: `toggle` and `radiation` PASS; seen in the shots: squares
 at 20, 60, 95 % from white to red, nothing at 0. The shots showed the frame, plate and PSY line one pixel off (42.9999 rounded down); fixed after the run
 (`NUDGE`), offline only. Review before the run: one finding (BHS's text display), fixed with a test.
+
+## 2026-12-29: health warnings, pictures at 2x, same white (1.4.0), autotest `uiphud`
+
+Profile `Claude Test` (UI Rework), save `claude_test`, Quark, 1920x1080, live link, one launch. Runs 20261229-150205 (`warnings` 10 checks,
+`radiation` 2) and 20261229-150446 (`display` 6, `toggle` 3): all PASS. Seen in the shots: danger, healing, penalty and hit colors, 3 and 10 squares,
+HP and PSY bars both 215,215,215. Review: one finding (`==` on two SidHUD windows raises an error), made to happen offline, fixed with `rawequal`.
+Not played: Mag Slots with Priler's fork (not installed; offline tests only), the default interface, 16:10, 4:3, 21:9, 4K.

@@ -1,4 +1,4 @@
-UI Patches by Expand 1.3.0
+UI Patches by Expand 1.4.0
 
 Небольшие правки интерфейса. Выбираются в установщике:
 
@@ -14,7 +14,7 @@ UI Patches by Expand 1.3.0
 - Camo Dot Position: точка камуфляжа 3DSS не закрывает название оружия. Нужен 3D Shader Scopes.
 - Health Use Preview: здоровье после применения лекарства при наведении. Нужен Body Health System.
 - Aligned Health Display: единый ровный вид индикатора здоровья для UI Rework и обычного интерфейса: пси-здоровье и выносливость
-  полосами, радиация только при облучении, яркость фона в MCM. Нужен Body Health System. Не работает вместе с Dynamic Aspect Ratio Tweaks.
+  полосами, радиация только при облучении, буквы и полосы предупреждают цветом. Настройки в MCM. Нужен Body Health System. Не работает вместе с Dynamic Aspect Ratio Tweaks.
 - Pharmacokinetics Tolerance: привыкание к препаратам в подсказках и колесе. Нужен Gameplay Pharmacokinetics.
 - Context Menu Extra Icons: значки для пунктов контекстного меню без значка. Нужен Context Menu Overhaul.
 - Transition HUD Fade: затемнение при переходах. Ничего не требует.

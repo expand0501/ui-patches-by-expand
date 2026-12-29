@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.0
+
+- Aligned Health Display, health warnings (MCM switch, on): the head's or torso's letter and bar pulse red at 3 points or less, a limb that was
+  hit is red for a second with the lost part in lighter red, the bar pulses yellow when the head or torso has only temporary healing left, and
+  the letter of an arm or leg stays red while it is weak enough for a penalty.
+- All its pictures have twice the resolution: sharp on 1440p and 4K screens. The body figure has smooth edges and stands in the middle.
+- The radiation sign lines up with the PSY and stamina signs, radiation shows whole squares only, the letters are brighter, and there is more
+  space above the letters and below the feet.
+- The health bars are the same solid white as the PSY and stamina bars. Before, the red behind them showed through.
+- Mag Slots: with Mags Reloaded Fork by Priler, its hotkeys (load, unload, loadout) now work on magazines in the slots too. Before,
+  a magazine could not be taken out of the loadout with the key.
+
 ## 1.3.0
 
 - New option Aligned Health Display: one layout of the Body Health System display for UI Rework and the default interface. All bars and icons

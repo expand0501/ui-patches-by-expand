@@ -1,4 +1,4 @@
-UI Patches by Expand 1.3.0
+UI Patches by Expand 1.4.0
 
 Small interface patches. Choose them in the installer:
 
@@ -14,7 +14,7 @@ Small interface patches. Choose them in the installer:
 - Camo Dot Position: the 3DSS camouflage dot no longer covers the gun name. Needs 3D Shader Scopes.
 - Health Use Preview: health after using a hovered medicine. Needs Body Health System.
 - Aligned Health Display: one tidy layout of the health display for UI Rework and the default interface: PSY and stamina as lines,
-  radiation only while you have it, background strength in MCM. Needs Body Health System. Off with Dynamic Aspect Ratio Tweaks.
+  radiation only while you have it, letters and bars change color as a warning. Settings in MCM. Needs Body Health System. Off with Dynamic Aspect Ratio Tweaks.
 - Pharmacokinetics Tolerance: drug tolerance in tooltips and the quick wheel. Needs Gameplay Pharmacokinetics.
 - Context Menu Extra Icons: icons for right-click entries without one. Needs Context Menu Overhaul.
 - Transition HUD Fade: fade to black on level changes. Needs nothing.

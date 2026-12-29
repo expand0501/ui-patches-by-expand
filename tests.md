@@ -88,3 +88,9 @@ Restart the game first (new script file).
 49. UI Rework, then the default interface: all bars and icons start and end at the same edges, white limb bars sit in the middle of their red frames,
     the white body covers the dark one. Radiation: squares on top, gone when clean.
 50. MCM: background 0, 30, 80 % and the radiation bar off and on, at once. Aligned display off, load a save: the installed display is back.
+
+## Health warnings (1.4.0)
+
+51. Danger (head or torso at 3 or less): letter and bar pulse red. Hit: letter and bar red, lost part lighter, fades in 1 s. Only temporary healing left
+    (head, torso): the bar pulses yellow, the letter stays white. Weak arm or leg: steady red letter. MCM switch off: none of it, at once.
+52. During a warning press BHS's display key three times: colors are on top of the bars again a few seconds later. Hover a medkit: preview, no colored bars.
