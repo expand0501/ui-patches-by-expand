@@ -7,7 +7,7 @@
 		<text>UI Patches by Expand</text>
 	</string>
 	<string id="ui_mcm_ui_patches_credits">
-		<text>Version 1.5.0-test8, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
+		<text>Version 1.5.0-test9, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_sec_health">
 		<text>HEALTH DISPLAY</text>
@@ -251,5 +251,26 @@
 	</string>
 	<string id="st_uip_ammo_762x51_ap">
 		<text>7.62x51 AP</text>
+	</string>
+	<string id="ui_mcm_ui_patches_sec_menus">
+		<text>MENUS</text>
+	</string>
+	<string id="ui_mcm_ui_patches_craft_marks">
+		<text>Craft list marks</text>
+	</string>
+	<string id="ui_mcm_ui_patches_craft_marks_desc">
+		<text>A tick on what you can craft now, and the gun name on ammo for your equipped guns, listed first. Applies the next time you pick a craft category.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_mcm_memory">
+		<text>MCM remembers your page</text>
+	</string>
+	<string id="ui_mcm_ui_patches_mcm_memory_desc">
+		<text>MCM reopens on the page you left, and its search box filters as you type. Applies at once.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_save_name">
+		<text>Fill in the save name</text>
+	</string>
+	<string id="ui_mcm_ui_patches_save_name_desc">
+		<text>The save window suggests &quot;name - hardsave_N&quot;. You can change it. Applies the next time you open the window.</text>
 	</string>
 </string_table>

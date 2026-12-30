@@ -2,6 +2,10 @@
 
 ## 1.5.0
 
+- New patch, Craft List Marks (ticked): a tick on what you can craft now; ammo for your equipped guns shows the gun name and is listed first.
+  Disable Crafting UI Tweaks, whose idea it is.
+- New patch, MCM Remembers Last Tab (ticked): from the mod of that name, search box fixes by simonwdev. Disable the separate mod.
+- New patch, Save Name (ticked): the save window suggests "name - hardsave_N". From Manual Save Auto-Titling; disable it.
 - New patch, FPS Counter: current, average and 1% low FPS and frame time in a screen corner; off until you turn it on in MCM.
 - New patch, Clean Main Menu (ticked in the installer): no corner logos and no disclaimer in the main menu.
 - New patch, Grey MCM Bars (not ticked): neutral grey instead of brownish bars in MCM.

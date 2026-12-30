@@ -1,4 +1,4 @@
-UI Patches by Expand 1.5.0-test8
+UI Patches by Expand 1.5.0-test9
 
 Small interface patches. Choose them in the installer:
 
@@ -17,6 +17,9 @@ Small interface patches. Choose them in the installer:
   radiation only while you have it, letters and bars change color as a warning. Settings in MCM. Needs Body Health System. Off with Dynamic Aspect Ratio Tweaks.
 - Pharmacokinetics Tolerance: drug tolerance in tooltips and the quick wheel. Needs Gameplay Pharmacokinetics.
 - Context Menu Extra Icons: icons for right-click entries without one. Needs Context Menu Overhaul.
+- Craft List Marks: a tick on what you can craft now; ammo for your guns shows the gun name and comes first. Replaces Crafting UI Tweaks.
+- MCM Remembers Last Tab: MCM reopens on your last page, search filters as you type. Based on the mod of the same name; search part by simonwdev. Needs MCM.
+- Save Name: the save window suggests "name - hardsave_N". Based on Manual Save Auto-Titling.
 - FPS Counter: FPS, average, 1% low and frame time in a screen corner. Off until you turn it on in MCM. Needs nothing.
 - Transition HUD Fade: fade to black on level changes. Needs nothing.
 - Clean Main Menu: no corner logos and no disclaimer in the main menu. Needs GAMMA.
@@ -26,7 +29,7 @@ Small interface patches. Choose them in the installer:
 
 Install: MO2, below the mods each chosen option needs. Disable my separate mods of the same patches, including "UI Rework by Sota - Patches by Expand".
 Settings: MCM > UI Patches by Expand.
-Mid-playthrough: safe to add and remove, nothing is saved.
+Mid-playthrough: safe to add and remove. Only Save Name keeps one number in your save.
 
 Slot frames and stat icons are based on the art of UI Rework G.A.M.M.A. Style by Sota and of G.A.M.M.A.; the health display on UI Rework's
 picture of the Body Health System by Grokitach.

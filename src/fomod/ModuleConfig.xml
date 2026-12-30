@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
-  <moduleName>UI Patches by Expand 1.5.0-test8</moduleName>
+  <moduleName>UI Patches by Expand 1.5.0-test9</moduleName>
   <requiredInstallFiles>
     <file source="README_EN.txt" destination="README_EN.txt" />
     <file source="README_RU.txt" destination="README_RU.txt" />
@@ -18,6 +18,16 @@
       <optionalFileGroups order="Explicit">
         <group name="Inventory / Инвентарь" type="SelectAny">
           <plugins order="Explicit">
+            <plugin name="Craft List Marks">
+              <description>A tick on what you can craft now, the gun name on ammo for your guns. Replaces Crafting UI Tweaks.&#10;&#10;Галочка на том, что можно создать, название оружия на патронах для ваших стволов. Заменяет Crafting UI Tweaks.</description>
+              <files>
+                <file source="gamedata\scripts\uip_craft_marks.script" destination="gamedata\scripts\uip_craft_marks.script" />
+                <file source="gamedata\configs\ui\uip_craft_marks.xml" destination="gamedata\configs\ui\uip_craft_marks.xml" />
+                <file source="gamedata\configs\ui\textures_descr\uip_craft_marks.xml" destination="gamedata\configs\ui\textures_descr\uip_craft_marks.xml" />
+                <file source="gamedata\textures\ui\uip_craft_marks.dds" destination="gamedata\textures\ui\uip_craft_marks.dds" />
+              </files>
+              <typeDescriptor><type name="Recommended" /></typeDescriptor>
+            </plugin>
             <plugin name="Wearable Slots">
               <description>Inventory slots for Wearable Devices. Default inventory or UI Rework. Requires WearableDevices 0.10.2.&#10;&#10;Слоты для Wearable Devices в инвентаре. Обычный инвентарь или UI Rework. Требуется WearableDevices 0.10.2.</description>
               <files>
@@ -135,6 +145,20 @@
         </group>
         <group name="Menu and loading screen / Меню и загрузка" type="SelectAny">
           <plugins order="Explicit">
+            <plugin name="MCM Remembers Last Tab">
+              <description>MCM reopens on your last page; its search filters as you type. Needs MCM.&#10;&#10;MCM открывается на последней странице, поиск работает по мере ввода. Требуется MCM.</description>
+              <files>
+                <file source="gamedata\scripts\uip_mcm_tab_mcm.script" destination="gamedata\scripts\uip_mcm_tab_mcm.script" />
+              </files>
+              <typeDescriptor><type name="Recommended" /></typeDescriptor>
+            </plugin>
+            <plugin name="Save Name">
+              <description>The save window suggests a name.&#10;&#10;Окно сохранения подставляет имя.</description>
+              <files>
+                <file source="gamedata\scripts\uip_save_name.script" destination="gamedata\scripts\uip_save_name.script" />
+              </files>
+              <typeDescriptor><type name="Recommended" /></typeDescriptor>
+            </plugin>
             <plugin name="Minimal Loading Screen">
               <description>Black loading screen with a grey progress bar; loading tips off (MCM). Needs GAMMA.&#10;&#10;Чёрный экран загрузки с серой полосой; подсказки выключены (MCM). Требуется GAMMA.</description>
               <files>

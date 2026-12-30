@@ -1,0 +1,172 @@
+-- Craft list marks: a tick on what you can craft now, the gun's name on ammo for an equipped gun (those come first).
+-- Own code; the idea is from Crafting UI Tweaks, which does it by tinting the whole icon.
+-- luacheck: globals IterateStashesInRange
+
+local XML = "uip_craft_marks.xml"
+local GUN_SLOTS = { 3, 2 }	-- rifle first: its name wins when both guns take the round
+local TICK = 13				-- UI units, 18 px at 1080p
+local LETTER = 7			-- UI units a letter of the name takes, before the screen ratio
+local STASH_RANGE = 10		-- without the range setting of Craft From Stashes
+
+local function enabled()
+	return ui_patches_mcm.get("craft_marks")
+end
+
+-- equipped guns: ammo section -> short name of the gun
+local function gun_ammo()
+	local guns = {}
+	for _, slot in ipairs(GUN_SLOTS) do
+		local wpn = db.actor:item_in_slot(slot)
+		if wpn and IsWeapon(wpn) then
+			local sec = wpn:section()
+			local name = game.translate_string(ini_sys:r_string_ex(sec, "inv_name_short") or ini_sys:r_string_ex(sec, "inv_name") or sec)
+			for _, ammo in ipairs(utils_item.get_ammo(sec, wpn:id()) or {}) do
+				guns[ammo] = guns[ammo] or name
+			end
+		end
+	end
+	return guns
+end
+
+-- What the craft window itself would count: carried (not on the belt), the workshop's stash and the stashes in range
+local function count_items(window)
+	local have, partial, belt = {}, {}, {}
+	db.actor:iterate_belt(function(_, item) belt[item:id()] = true end)
+	local function add(_, item)
+		if belt[item:id()] then return end
+		local sec = item:section()
+		if IsItem("ammo", sec) then
+			local rounds, box = item:ammo_get_count(), item:ammo_box_size()
+			if rounds >= box then
+				have[sec] = (have[sec] or 0) + 1
+			elseif not partial[sec] then
+				partial[sec] = rounds
+			elseif partial[sec] > 0 and partial[sec] + rounds >= box then
+				-- the window joins one pair of part boxes
+				have[sec] = (have[sec] or 0) + 1
+				partial[sec] = 0
+			end
+		else
+			have[sec] = (have[sec] or 0) + (IsItem("multiuse", nil, item) and item:get_remaining_uses() or 1)
+		end
+	end
+	db.actor:iterate_inventory(add, nil)
+
+	local stash_id = window.stashId or (window.owner and window.owner.stashId)
+	local stash = stash_id and get_object_by_id(stash_id)
+	if stash then stash:iterate_inventory_box(add, nil) end
+	if IterateStashesInRange then
+		IterateStashesInRange(add, ui_mcm and ui_mcm.get("craft_from_stashes/range") or STASH_RANGE, stash_id)
+	end
+	return have
+end
+
+local function can_craft(window, recipe, have)
+	if not window.recipes_items[recipe.rsp] then return false end
+	if window.toolkits_state and not window.toolkits_state[recipe.tool] then return false end
+	for i = 1, 4 do
+		local part = recipe[i]
+		if part and (have[part[1]] or 0) < part[2] then return false end
+	end
+	return true
+end
+
+local xml
+
+local function widgets(cell)
+	if not cell.uip_marks then
+		if not xml then
+			xml = CScriptXmlInit()
+			xml:ParseFile(XML)
+		end
+		cell.uip_marks = {
+			shade = xml:InitStatic("shade", cell.cell),
+			name = xml:InitTextWnd("name", cell.cell),
+			tick = xml:InitStatic("tick", cell.cell),
+		}
+	end
+	return cell.uip_marks
+end
+
+local function mark(window, guns)
+	local container = window.CC.list
+	local recipes = window.last_type and window.recipes[window.last_type]
+	local on = enabled() and recipes
+	local have = on and count_items(window)
+	local ratio = utils_xml.screen_ratio()
+	for _, cell in pairs(container.cell) do
+		local recipe = on and cell:IsShown() and recipes[cell.flags.info]
+		local craft = recipe and can_craft(window, recipe, have)
+		local gun = recipe and guns[recipe.sec]
+		if cell.uip_marks or craft or gun then
+			local w = widgets(cell)
+			local width = cell.cell:GetWidth()
+			w.tick:Show(craft and true or false)
+			if craft then
+				w.tick:SetWndSize(vector2():set(TICK * ratio, TICK))
+				w.tick:SetWndPos(vector2():set(width - (TICK + 1) * ratio, 1))
+			end
+			w.name:Show(gun and true or false)
+			w.shade:Show(gun and true or false)
+			if gun then
+				-- shortcut: letters counted, not measured; a long name is cut so it does not run under the tick
+				local letters = math.max(3, math.floor((width / ratio - (craft and TICK or 0)) / LETTER))
+				local text = gun:sub(1, letters)
+				w.name:SetText(text)
+				w.shade:SetWndSize(vector2():set(math.min(width, (#text * LETTER + 8) * ratio), 14))
+			end
+		end
+	end
+end
+
+local function install()
+	local class = ui_workshop.UIWorkshopCraft
+	local containers = utils_ui.UICellContainer
+
+	local sort_method = containers.GetSortMethod
+	containers.GetSortMethod = function(container)
+		local base = sort_method(container)
+		local guns = container.uip_guns
+		if not guns then return base end
+		return function(t, a, b)
+			local first_a, first_b = guns[t[a]] ~= nil, guns[t[b]] ~= nil
+			if first_a ~= first_b then return first_a end
+			return base(t, a, b)
+		end
+	end
+
+	local list_items = class.ListItems
+	class.ListItems = function(self, ...)
+		local guns = enabled() and gun_ammo() or {}
+		self.uip_guns = guns
+		self.CC.list.uip_guns = next(guns) and guns or nil
+		local result = list_items(self, ...)
+		self.CC.list.uip_guns = nil
+		mark(self, guns)
+		return result
+	end
+
+	-- a click also follows a craft: the counts may have changed
+	local click = class.On_CC_Mouse1
+	class.On_CC_Mouse1 = function(self, container, ...)
+		local result = click(self, container, ...)
+		if container == "list" then mark(self, self.uip_guns or {}) end
+		return result
+	end
+end
+
+function on_game_start()
+	if zzz_craft_ui_tweaks then
+		printf("[UI Patches] craft list marks off: Crafting UI Tweaks is enabled")
+		return
+	end
+	local missing = ui_patches_mcm.find_missing({
+		{ "ui_workshop", ui_workshop, { "UIWorkshopCraft" } },
+		{ "utils_ui", utils_ui, { "UICellContainer" } },
+	})
+	if missing then
+		printf("[UI Patches] craft list marks off: %s is missing", missing)
+		return
+	end
+	install()
+end

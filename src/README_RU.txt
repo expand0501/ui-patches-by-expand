@@ -1,4 +1,4 @@
-UI Patches by Expand 1.5.0-test8
+UI Patches by Expand 1.5.0-test9
 
 Небольшие правки интерфейса. Выбираются в установщике:
 
@@ -17,6 +17,9 @@ UI Patches by Expand 1.5.0-test8
   полосами, радиация только при облучении, буквы и полосы предупреждают цветом. Настройки в MCM. Нужен Body Health System. Не работает вместе с Dynamic Aspect Ratio Tweaks.
 - Pharmacokinetics Tolerance: привыкание к препаратам в подсказках и колесе. Нужен Gameplay Pharmacokinetics.
 - Context Menu Extra Icons: значки для пунктов контекстного меню без значка. Нужен Context Menu Overhaul.
+- Craft List Marks: галочка на том, что можно создать; патроны для ваших стволов подписаны названием оружия и идут первыми. Заменяет Crafting UI Tweaks.
+- MCM Remembers Last Tab: MCM открывается на последней странице, поиск фильтрует по мере ввода. По одноимённому моду; поиск — simonwdev. Требуется MCM.
+- Save Name: окно сохранения подставляет «имя - hardsave_N». По моду Manual Save Auto-Titling.
 - FPS Counter: FPS, средний, 1% low и время кадра в углу экрана. Выключен, пока вы не включите его в MCM. Ничего не требует.
 - Transition HUD Fade: затемнение при переходах. Ничего не требует.
 - Clean Main Menu: без значков в углу и без текста предупреждения в главном меню. Требуется GAMMA.
@@ -26,7 +29,7 @@ UI Patches by Expand 1.5.0-test8
 
 Установка: MO2, ниже модов, нужных выбранным правкам. Отключите мои отдельные моды с этими же правками, включая «UI Rework by Sota - Patches by Expand».
 Настройки: MCM > UI Patches by Expand.
-Можно ставить и удалять по ходу игры, в сохранение ничего не пишется.
+Можно ставить и удалять по ходу игры, только Save Name хранит в сохранении одно число.
 
 Рамки слотов и значки характеристик сделаны на основе графики UI Rework G.A.M.M.A. Style (автор Sota) и G.A.M.M.A.; индикатор здоровья сделан из
 картинки UI Rework для Body Health System (автор Grokitach).

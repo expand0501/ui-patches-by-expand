@@ -1,0 +1,75 @@
+-- Fills the box of the save dialog with "<name> - hardsave_<n>".
+-- Taken from Manual Save Auto-Titling, shortened.
+
+local count = 0		-- manual saves of this playthrough
+local offered		-- number in the box of the open dialog
+
+-- highest n among "<owner> - hardsave_<n>" save files, so that the offer never names an existing one
+local function highest_on_disk(owner)
+	local highest = 0
+	local ext = ui_load_dialog and ui_load_dialog.saved_game_extension or ".scop"
+	local list = getFS():file_list_open_ex("$game_saves$", bit_or(FS.FS_ListFiles, FS.FS_RootOnly), "*" .. ext)
+	if not list then return 0 end
+	local prefix = owner .. " - hardsave_"
+	for i = 0, list:Size() - 1 do
+		local name = list:GetAt(i):NameFull():lower():match("([^\\/]+)$")
+		if name and name:sub(1, #prefix) == prefix then
+			local n = tonumber(name:sub(#prefix + 1, -#ext - 1):match("^%d+$"))
+			if n and n > highest then highest = n end
+		end
+	end
+	return highest
+end
+
+local function prefill(dialog)
+	if not ui_patches_mcm.get("save_name") then return end
+	-- the characters the dialog rejects
+	local owner = db.actor:character_name():gsub("%%c%[[^%]]*%]", ""):gsub("[%c/\\%%?*:|\"<>.]", "")
+	owner = owner:gsub("^%s+", ""):gsub("%s+$", ""):lower()
+	if owner == "" then owner = "stalker" end
+	offered = math.max(count, highest_on_disk(owner)) + 1
+	dialog.editbox:SetText(owner .. " - hardsave_" .. offered)
+end
+
+local function save_state(data)
+	data.uip_hardsaves = count
+end
+
+local function load_state(data)
+	-- the key of the separate mod, for a playthrough that used it
+	count = data.uip_hardsaves or data.msat_hardsave_count or 0
+end
+
+local function install()
+	local class = ui_save_dialog.UISaveDialog
+
+	local fill = class.FillList
+	class.FillList = function(self, ...)
+		fill(self, ...)
+		prefill(self)
+	end
+
+	local save = class.SaveFile
+	class.SaveFile = function(self, name, ...)
+		if name and name ~= "" then
+			count = math.max(count + 1, offered or 0)
+			offered = nil
+		end
+		return save(self, name, ...)
+	end
+end
+
+function on_game_start()
+	if zzz_msat_manual_save_auto_titling then
+		printf("[UI Patches] save name off: Manual Save Auto-Titling is enabled")
+		return
+	end
+	local missing = ui_patches_mcm.find_missing({ { "ui_save_dialog", ui_save_dialog, { "UISaveDialog" } } })
+	if missing then
+		printf("[UI Patches] save name off: %s is missing", missing)
+		return
+	end
+	RegisterScriptCallback("save_state", save_state)
+	RegisterScriptCallback("load_state", load_state)
+	install()
+end

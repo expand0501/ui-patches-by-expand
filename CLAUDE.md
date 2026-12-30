@@ -94,6 +94,12 @@ Fade (Expand, 2026-12-25).
 
 ## Open items
 
+- **1.5.0-test9 (Expand, 2026-12-30), seen in game 2026-12-31 on `Claude Test`:** craft list marks (own code; idea: Crafting UI
+  Tweaks): olive tick (150,172,112, 18 px at 1080p) top right = craftable, toolkit included; amber gun name (214,180,108) top left
+  on a soft shadow = ammo for an equipped gun (rifle's name if both), sorted to the top; beside a tick a long name is cut.
+  Pictures: `tools/make_craft_marks.py`. MCM Remembers Last Tab and Manual Save Auto-Titling, taken over with credit (search
+  fixes: simonwdev). Each an installer option with an MCM switch (**MCM** `craft_marks`, `mcm_memory`, `save_name`, all on).
+  Not seen in game: one-cell ammo (no Kos GRIP icons).
 - **Saved for later (Expand, 2026-12-30):** "Figure A", body parts of the figure show their own limb's health, total health becomes a line:
   `docs/notes.md`. Not to be built before Expand says so.
 - 1.0.0 (2026-12-28): first public release, same code as 0.8.1. 1.0.1: no empty second row in the mag strip (`arrange`: one normal row,

@@ -7,7 +7,7 @@
 		<text>UI Patches by Expand</text>
 	</string>
 	<string id="ui_mcm_ui_patches_credits">
-		<text>Версия 1.5.0-test8, автор Expand. Небольшие правки интерфейса. Здесь показаны только правки, выбранные в установщике.</text>
+		<text>Версия 1.5.0-test9, автор Expand. Небольшие правки интерфейса. Здесь показаны только правки, выбранные в установщике.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_sec_health">
 		<text>ИНДИКАТОР ЗДОРОВЬЯ</text>
@@ -251,5 +251,26 @@
 	</string>
 	<string id="st_uip_ammo_762x51_ap">
 		<text>7,62x51 мм НАТО AP</text>
+	</string>
+	<string id="ui_mcm_ui_patches_sec_menus">
+		<text>МЕНЮ</text>
+	</string>
+	<string id="ui_mcm_ui_patches_craft_marks">
+		<text>Метки в списке крафта</text>
+	</string>
+	<string id="ui_mcm_ui_patches_craft_marks_desc">
+		<text>Галочка на том, что можно создать сейчас, и название оружия на патронах для ваших стволов; такие патроны идут первыми. Действует при следующем выборе категории.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_mcm_memory">
+		<text>MCM помнит страницу</text>
+	</string>
+	<string id="ui_mcm_ui_patches_mcm_memory_desc">
+		<text>MCM открывается на странице, где вы его закрыли, а поиск фильтрует по мере ввода. Действует сразу.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_save_name">
+		<text>Подставлять имя сохранения</text>
+	</string>
+	<string id="ui_mcm_ui_patches_save_name_desc">
+		<text>Окно сохранения предлагает «имя - hardsave_N». Его можно изменить. Действует при следующем открытии окна.</text>
 	</string>
 </string_table>

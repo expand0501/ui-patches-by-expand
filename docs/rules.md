@@ -18,3 +18,7 @@ From the review of 2026-12-28, kept since 0.8.1. Numbers: `reviews/2026-12-28-fu
 - One HUD static of ours for all warnings, only while something is colored: above 32 HUD statics the engine's sort may mix their order. It must be younger than BHS's last bar | `update_warnings` | 1.4.0
 - Order: hit, red danger, yellow healing; a steady red letter only when none of them shows. While BHS previews a medicine its bars are not colored | `get_warning`, `update_warnings` | 1.4.0
 - With Alt held only the mags mod moves a mag; our double-click and the game's do nothing to it | `double_click` | 1.2.2
+- A craft tick shows only when the window itself would allow the craft: unlocked, toolkit, all parts (carried not belt, workshop stash, stashes in range) | `can_craft`, `count_items` in `uip_craft_marks` | 1.5.0
+- Every listed cell gets its marks set again, shown or hidden: cells are reused between categories | `mark` | 1.5.0
+- With its switch off a 1.5.0 patch behaves as the game; with the separate mod it replaces enabled it patches nothing | `enabled`, `on_game_start` / `on_mcm_load` in `uip_craft_marks`, `uip_mcm_tab_mcm`, `uip_save_name` | 1.5.0
+- The save count rises only on a confirmed save and travels in the save | `SaveFile` patch, `save_state` in `uip_save_name` | 1.5.0

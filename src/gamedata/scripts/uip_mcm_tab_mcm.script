@@ -1,0 +1,271 @@
+-- MCM reopens on the page you left, and its search box filters as you type.
+-- From MCM Remembers Last Tab 1.2; the search box part is by simonwdev. One switch for both.
+-- MCM calls on_mcm_load before any window is built: that is where the patches go in. MCM files are not edited.
+
+local SECTION = "uip_mcm_tab"	-- own section of axr_options.ltx
+local DEBOUNCE_MS = 250			-- filter this long after the last keystroke: every change rebuilds the addon list
+
+local function enabled()
+	return ui_patches_mcm.get("mcm_memory")
+end
+
+local stored_path, stored_scroll, read_done = nil, 0, false
+local patched, placeholder = false, nil
+
+local function read_stored()
+	if read_done then return end
+	read_done = true
+	local cfg = axr_main.config
+	local p = cfg:r_value(SECTION, "path", 0)
+	if p and p ~= "" then stored_path = p end
+	stored_scroll = cfg:r_value(SECTION, "scroll", 2, 0) or 0
+end
+
+local function write_stored(path, scroll)
+	read_done = true
+	if stored_path == path and stored_scroll == scroll then return end
+	stored_path, stored_scroll = path, scroll
+	local cfg = axr_main.config
+	cfg:w_value(SECTION, "path", path)
+	cfg:w_value(SECTION, "scroll", scroll)
+	cfg:save()
+end
+
+-- The far left tree is the only list long enough to be worth restoring.
+-- Note that MCM throws this scroll view away and builds a new one every
+-- time Register_Tree(1, ...) runs, so never hold on to the result.
+local function tree_scroll(gui)
+	return gui.tree and gui.tree[1] and gui.tree[1][""]
+end
+
+local function scroll_get(sv)
+	return math.floor(sv:GetCurrentScrollPos() or 0)
+end
+
+local function scroll_set(sv, pos)
+	-- A freshly filled CUIScrollView reports a stale (usually zero) range
+	-- until its position has been set once, so asking for Min/Max before
+	-- priming it just clamps everything back to 0. GAMMA's own
+	-- utils_ui.script primes around the same quirk in UICellContainer.
+	sv:SetScrollPos(1)
+
+	local min = sv:GetMinScrollPos() or 0
+	local max = sv:GetMaxScrollPos() or 0
+	if max <= min then
+		return -- list is shorter than the window, nothing to scroll
+	end
+
+	sv:SetScrollPos(clamp(math.floor(pos), min, max))
+end
+
+local function get_placeholder()
+	if not placeholder then
+		local s = game.translate_string("ui_mcm_menu_search")
+		-- translate_string hands the id straight back when the string
+		-- table has no entry for it. There is nothing to strip then.
+		placeholder = (s == "ui_mcm_menu_search") and "" or s
+	end
+	return placeholder
+end
+
+-- Catches the placeholder sitting in front of or behind what was typed.
+-- Emptying the box when it takes focus (the MOUSE_1 branch in OnKeyboard)
+-- does most of the work. This only has to handle text that reaches the
+-- buffer some other way, such as Open_to rewriting it while you are
+-- typing. The find is plain rather than pattern based, because
+-- "Search..." is mostly magic characters.
+local function strip_placeholder(txt)
+	local ph = get_placeholder()
+	if ph == "" then
+		return txt
+	end
+	local s, e = string.find(txt, ph, 1, true)
+	while s do
+		txt = string.sub(txt, 1, s - 1) .. string.sub(txt, e + 1)
+		s, e = string.find(txt, ph, 1, true)
+	end
+	return txt
+end
+
+-- nil rather than "" for the empty case, to match what MCM stores in
+-- self.search_filter and tests for in Register_Tree.
+local function normalize(txt)
+	txt = strip_placeholder(txt or "")
+	txt = string.gsub(txt, "^%s+", "")
+	txt = string.gsub(txt, "%s+$", "")
+	if txt == "" then
+		return nil
+	end
+	return txt
+end
+
+------------------------------------------------------------
+-- Filtering
+------------------------------------------------------------
+
+local function apply_filter(self, filter)
+	-- MCM hands the filter to string.find as a pattern: a lone "(" or "%" typed into the box would be a Lua error
+	filter = filter and filter:gsub("%p", "%%%0")
+	if self.search_filter == filter then
+		return
+	end
+	self.search_filter = filter
+	self:Register_Tree(1, "", ui_mcm.options, 1)
+end
+
+-- Pass show_placeholder when the box is about to sit unfocused. A
+-- right-click clear keeps focus, so that one has to leave the box empty.
+-- Putting the placeholder back would only mean the next keystroke lands
+-- inside "Search..." all over again.
+local function clear_search(self, show_placeholder)
+	self.mcmsf_pending = false
+	self.mod_search:SetText(show_placeholder and get_placeholder() or "")
+	self.mcmsf_text = self.mod_search:GetText() or ""
+	apply_filter(self, nil)
+end
+
+local function install()
+	if patched then return end
+	patched = true
+	local base_reset_last = ui_mcm.UI_MCM.Reset_last_opt
+	local base_on_cancel  = ui_mcm.UI_MCM.On_Cancel
+
+	-- Called by main_menu every time the MCM button is pressed. On the
+	-- first call for a given dialog last_path is whatever Register_Tree
+	-- auto selected during construction, so that is where we slot the
+	-- remembered path in. Later calls reuse the live value.
+	ui_mcm.UI_MCM.Reset_last_opt = function(self)
+		local want_path, want_scroll
+
+		if not self.mlt_restored then
+			self.mlt_restored = true
+			read_stored()
+			if stored_path and enabled() then
+				want_path      = stored_path
+				self.last_path = stored_path
+				want_scroll = stored_scroll
+			end
+		end
+
+		base_reset_last(self)
+
+		-- Only move the list if Open_to actually landed on the page we
+		-- asked for. A stale path (uninstalled addon, renamed section)
+		-- silently falls back to the first entry, and scrolling away
+		-- from a selection sitting at the top would just be confusing.
+		if want_scroll and want_scroll > 0 and self.last_path == want_path then
+			local sv = tree_scroll(self)
+			if sv then
+				scroll_set(sv, want_scroll)
+			end
+		end
+	end
+
+	-- Every way out of MCM funnels through here: Apply, Cancel, Escape
+	-- and the discard-changes message box.
+	ui_mcm.UI_MCM.On_Cancel = function(self)
+		if self.last_path and enabled() then
+			local pos = 0
+			local sv  = tree_scroll(self)
+			if sv then
+				pos = scroll_get(sv)
+			end
+			write_stored(self.last_path, pos)
+		end
+
+		base_on_cancel(self)
+	end
+
+	local base_update   = ui_mcm.UI_MCM.Update
+	local base_keyboard = ui_mcm.UI_MCM.OnKeyboard
+	local base_search   = ui_mcm.UI_MCM.OnSearch
+
+	ui_mcm.UI_MCM.Update = function(self)
+		local box = self.mod_search
+		if box and enabled() then
+			local txt = box:GetText() or ""
+
+			if txt ~= (self.mcmsf_text or "") then
+				-- Strip on the keystroke rather than on the delay, so
+				-- the caret only jumps once, at the first character.
+				-- An empty result means the box still holds the
+				-- untouched placeholder, which should stay visible.
+				local stripped = strip_placeholder(txt)
+				if stripped ~= txt and stripped ~= "" then
+					box:SetText(stripped)
+					txt = stripped
+				end
+				self.mcmsf_text    = txt
+				self.mcmsf_pending = true
+				self.mcmsf_time    = time_continual()
+
+			elseif self.mcmsf_pending and (time_continual() - (self.mcmsf_time or 0)) >= DEBOUNCE_MS then
+				self.mcmsf_pending = false
+				apply_filter(self, normalize(txt))
+			end
+		end
+
+		base_update(self)
+	end
+
+	ui_mcm.UI_MCM.OnKeyboard = function(self, dik, keyboard_action)
+		if not enabled() then return base_keyboard(self, dik, keyboard_action) end
+
+		-- A left click over the box means CUICustomEdit::OnMouseAction
+		-- has already handed it the keyboard, so this is where focus
+		-- arrives. Empty the placeholder now, before a character can land
+		-- in the middle of it. After that the buffer reads "Seaxrch..."
+		-- and there is nothing left to match on.
+		if dik == DIK_keys.MOUSE_1 and keyboard_action == ui_events.WINDOW_KEY_PRESSED
+			and self.mod_search and self.mod_search:IsCursorOverWindow() then
+			if (self.mod_search:GetText() or "") == get_placeholder() then
+				self.mod_search:SetText("")
+				self.mcmsf_text = ""
+			end
+			-- Fall through: the edit control still needs this click.
+		end
+
+		if dik == DIK_keys.MOUSE_2 and self.mod_search and self.mod_search:IsCursorOverWindow() then
+			if keyboard_action == ui_events.WINDOW_KEY_PRESSED then
+				clear_search(self, false)
+				self.mod_search:CaptureFocus(true)
+			end
+			-- Swallow both edges, so the edit control never sees MOUSE_2
+			-- and cannot commit or take focus back behind us.
+			return true
+		end
+
+		return base_keyboard(self, dik, keyboard_action)
+	end
+
+	-- Enter, Tab and focus loss all arrive here. This replaces MCM's
+	-- version, which fell through a missing return in its empty-text
+	-- branch and left search_filter as "" instead of nil.
+	ui_mcm.UI_MCM.OnSearch = function(self)
+		if not enabled() then return base_search(self) end
+		self.mcmsf_pending = false
+
+		local raw    = self.mod_search:GetText() or ""
+		local filter = normalize(raw)
+
+		if not filter then
+			-- Commit means focus has gone, so the hint goes back.
+			clear_search(self, true)
+			return
+		end
+
+		if filter ~= raw then
+			self.mod_search:SetText(filter)
+		end
+		self.mcmsf_text = self.mod_search:GetText() or ""
+		apply_filter(self, filter)
+	end
+end
+
+function on_mcm_load()
+	if zzz_mcm_last_tab_mcm then
+		printf("[UI Patches] MCM memory off: MCM Remembers Last Tab is enabled")
+		return
+	end
+	install()
+end
