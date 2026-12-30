@@ -124,7 +124,7 @@ def icon(fine):
     return s
 
 
-def trefoil(n=10 * UP, r_out=5.2 * UP, r_in=1.9 * UP, r_mid=1.1 * UP, up=24):
+def trefoil(n=12 * UP, r_out=6 * UP, r_in=2.5 * UP, r_mid=1.45 * UP, up=24):
     g = (np.arange(n * up) + .5) / up - n / 2
     x, y = np.meshgrid(g, g)
     r, a = np.hypot(x, y), np.degrees(np.arctan2(y, x)) % 360

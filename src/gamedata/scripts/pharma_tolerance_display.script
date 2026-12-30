@@ -1,4 +1,4 @@
--- UI Patches by Expand 1.5.0-test7: Pharmacokinetics tolerance display
+-- UI Patches by Expand 1.5.0-test8: Pharmacokinetics tolerance display
 -- Patch for "Gameplay Pharmacokinetics" (ayaneo, scripts item_effect_stacking*):
 --   1. item tooltip + item description: one line per boost effect of the item with how much of its nominal
 --      duration a new dose gets right now (the mod's own "new dose" percentage) and the tolerance value T.

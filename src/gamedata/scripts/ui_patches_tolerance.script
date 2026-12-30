@@ -1,4 +1,4 @@
--- UI Patches by Expand 1.5.0-test7: tolerance data of Gameplay Pharmacokinetics, for the tolerance display and the health preview.
+-- UI Patches by Expand 1.5.0-test8: tolerance data of Gameplay Pharmacokinetics, for the tolerance display and the health preview.
 -- Always installed. Without that mod every dose counts in full.
 -- Source: the PUBLIC function item_effect_stacking.tolerance_dump() (text "t0(key)=T f=F win=N ..."), parsed here.
 
