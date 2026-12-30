@@ -122,3 +122,10 @@ Not played: Mag Slots with Priler's fork (not installed; offline tests only), th
 Profile `Claude Test`, save `claude_test`, Quark, 1920x1080, live link. Run 20261229-155530: `mcm` 3 checks, `display` 6, all PASS. Seen in the shots:
 four headings, sub-settings hidden and back with their switch, a hint, body figure as white as the bars. After the run only line ends, the version and
 one hint changed. Review: no findings. Not seen: the Russian page in game, a page without some patches (offline test only).
+
+## 2026-12-30: limb bars, letters, FPS Counter, loading screen, menu (1.5.0-test3), autotest `uiphud`
+
+Profile `Claude Test` (UI Rework), save `claude_test`, Quark, 1920x1080, live link. Run 20261230-214023 (`-Stay`): `extras` 3 checks, `mcm` 3,
+`display` 6, `warnings` 10, all PASS. Seen in the shots: closed bar frames, bigger letters, hit, danger, healing and penalty colors; FPS line top right
+(small) and bottom right (large); black loading screen without tips. The disclaimer was checked in the layout file only. Not seen: the main menu
+itself, the default interface, other screen shapes. Run 20261230-203913 tested nothing (save did not fit profile `Claude Test V2`).
