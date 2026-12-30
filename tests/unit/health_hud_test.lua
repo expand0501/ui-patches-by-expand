@@ -179,11 +179,11 @@ T.test("default interface, 1080 lines: every picture pixel is one screen pixel",
 	local msgs, bars, main = G.read("ui_custom_msgs"), G.read("ui_body_health"), G.read("maingame_16")
 	near4(msgs, "body_health_system", { 0, 859, 200, 217 })
 	near4(msgs, "bhs_health_bar", { 73, 922, 48, 109 })
-	near4(msgs, "bhs_stamina_bar", { 43, 1050, 121, 14 })
-	near4(msgs, "bhs_stamina_bar_bg", { 43, 1050, 121, 14 })
+	near4(msgs, "bhs_stamina_bar", { 43, 1050, 120, 14 })
+	near4(msgs, "bhs_stamina_bar_bg", { 43, 1050, 120, 14 })
 	near4(msgs, "bhs_health_torso_bar", { 123, 927, 39, 5 })
 	near4(msgs, "bhs_health_leftleg_bar_green", { 29, 1003, 39, 5 })
-	near4(main, "progress_bar_psy", { 43, 1036, 121, 14 })
+	near4(main, "progress_bar_psy", { 43, 1036, 120, 14 })
 	T.near(attr(bars, "bhs_health", "width") * 1.875, 48, 0.02)
 	T.eq(attr(bars, "bhs_health", "max"), 100, "the picture is as high as the figure")
 	T.ok(msgs:find("<uip_hh_warn", 1, true))
@@ -198,8 +198,8 @@ T.test("radiation row: places inside the window of the other mod", function()
 	T.near(attr(text, "rad_health", "y") * 1080 / 768 + 700 * 1080 / 768, 859, 0.05)
 	T.near(attr(text, "auto_static", "x") * 1.875, 28, 0.02)
 	local value = text:match("<rad_health.-</rad_health>")
-	near4(value, "value", { 44, 42, 119, 7 })
-	near4(value, "squares", { 44, 42, 119, 7 })
+	near4(value, "value", { 44, 42, 118, 7 })
+	near4(value, "squares", { 44, 42, 118, 7 })
 	T.eq(attr(value, "value", "max"), 100)
 	T.ok(text:find("bleeding_health", 1, true), "the rest of the file stays")
 end)
@@ -311,8 +311,8 @@ T.test("radiation: whole squares only, at least one, our bar made once", functio
 	for pos, n in pairs({ [1.5] = 1, [20] = 3, [50] = 8, [95] = 15, [100] = 16 }) do
 		G.bar.pos = pos
 		G.tick()
-		local px = G.squares.pos * 1.19
-		T.near(px, n * 7.7 - 2, 0.01, pos .. " %")
+		local px = G.squares.pos * 1.18
+		T.near(px, n * 7.57 - 2, 0.01, pos .. " %")
 	end
 	T.eq(G.squares.made, 1)
 	-- SidHUD switched off and on makes a second window; the game raises an error for == on two of them

@@ -19,7 +19,7 @@ GD = Path(sys.argv[1]) if len(sys.argv) > 1 else MOD / 'src/gamedata'
 SOURCE = 'UI Rework G.A.M.M.A. Style v1.6.3_beta1_ds/gamedata/textures/ui/ui_body_health_system3.dds'
 W, H = 200, 217             # panel
 TOP = 12                    # first row of the panel in the source picture
-LEFT, RIGHT, LONG = 29, 163, 44     # left edge, right edge, start of the long bars
+LEFT, RIGHT, LONG = 29, 162, 44     # left edge, one pixel behind the white of the bars, start of the long bars
 PLATE = 76                  # alpha of the source's dark plate
 UP = 2                      # picture pixels for one screen pixel at 1080 lines
 LINES = 177, 191            # PSY and stamina tracks in the source
@@ -222,7 +222,7 @@ def main():
     squares = np.zeros((7 * UP, (RIGHT - LONG) * UP, 4))
     fine = np.zeros((RIGHT - LONG) * 10)
     for i in range(16):
-        fine[round(i * 77):round(i * 77) + 34] = 1
+        fine[round(i * 75.7):round(i * 75.7) + 34] = 1
     squares[..., :3] = 255                                              # colored by the bar itself
     squares[..., 3] = fine.reshape(-1, 10 // UP).mean(1) * 255
     squares[:UP, :, 3] *= .78

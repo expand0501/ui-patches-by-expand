@@ -1,4 +1,4 @@
--- UI Patches by Expand 1.5.0-test6: aligned health display
+-- UI Patches by Expand 1.5.0-test7: aligned health display
 -- One layout of the Body Health System's picture HUD for UI Rework and the default interface: PSY and stamina lines at the
 -- bottom, radiation squares on top while there is radiation. The game's and the mods' own windows draw everything; this file
 -- moves them while the game reads their layout files, and later switches the plate and the radiation row and colors the letters
@@ -9,8 +9,8 @@
 local PANEL_TOP = 859
 local PANEL  = { 0, 0, 200, 217 }
 local BODY   = { 73, 63, 48, 109 }
-local PSY    = { 43, 177, 121, 14 }
-local STAMINA = { 43, 191, 121, 14 }
+local PSY    = { 43, 177, 120, 14 }
+local STAMINA = { 43, 191, 120, 14 }
 local LIMB_W, LIMB_H = 39, 5
 local LIMBS  = {		-- BHS mixes up left and right in its names; the letters on the picture are right
 	head     = { 29, 68 },  torso    = { 123, 68 },
@@ -18,9 +18,9 @@ local LIMBS  = {		-- BHS mixes up left and right in its names; the letters on th
 	leftleg  = { 29, 144 }, rightleg = { 123, 144 },
 }
 local LETTER_W, LETTER_H = 27, 10
-local RADIATION = { 44, 42, 119, 7 }
+local RADIATION = { 44, 42, 118, 7 }
 local RADIATION_ICON = { 28, 39, 12, 12 }
-local SQUARES, SQUARE_STEP, SQUARE_GAP = 16, 7.7, 2		-- pixels from one square to the next, cut inside the gap
+local SQUARES, SQUARE_STEP, SQUARE_GAP = 16, 7.57, 2		-- pixels from one square to the next, cut inside the gap
 
 local SHOW_FROM = 1		-- %, radiation row
 local UPDATE_MS = 100
