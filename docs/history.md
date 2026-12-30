@@ -129,3 +129,6 @@ Profile `Claude Test` (UI Rework), save `claude_test`, Quark, 1920x1080, live li
 `display` 6, `warnings` 10, all PASS. Seen in the shots: closed bar frames, bigger letters, hit, danger, healing and penalty colors; FPS line top right
 (small) and bottom right (large); black loading screen without tips. The disclaimer was checked in the layout file only. Not seen: the main menu
 itself, the default interface, other screen shapes. Run 20261230-203913 tested nothing (save did not fit profile `Claude Test V2`).
+
+Up to 1.5.0-test8 (same day): letters 6 x 7 in line with the white of the bars, long rows end with the limb bars, bigger radiation sign. Run
+20261230-223224 on test8 (`display` 6, `radiation` 2): PASS. Seen in the shots: 3 and 10 squares, new sign, letters and right edges in line.
