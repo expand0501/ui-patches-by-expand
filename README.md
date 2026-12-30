@@ -1,6 +1,6 @@
 # UI Patches by Expand
 
-Seventeen small interface patches for **S.T.A.L.K.E.R. Anomaly** and **G.A.M.M.A.** in one installer. Take only the ones you want.
+Twenty small interface patches for **S.T.A.L.K.E.R. Anomaly** and **G.A.M.M.A.** in one installer. Take only the ones you want.
 
 **[Download (latest release)](https://github.com/expand0501/ui-patches-by-expand/releases/latest)** · [Русский](#русский)
 
@@ -19,6 +19,9 @@ Seventeen small interface patches for **S.T.A.L.K.E.R. Anomaly** and **G.A.M.M.A
 | Aligned Health Display | one tidy layout of the health display with PSY health, radiation and color warnings. Settings in MCM. | Body Health System |
 | Pharmacokinetics Tolerance | drug tolerance in tooltips and the quick wheel. | Gameplay Pharmacokinetics |
 | Context Menu Extra Icons | icons for right-click entries that have none. | Context Menu Overhaul |
+| Craft List Marks | a tick on what you can craft now; ammo for your equipped guns shows the gun name and comes first. Replaces Crafting UI Tweaks. | nothing |
+| MCM Remembers Last Tab | MCM reopens on your last page, search filters as you type. Replaces the separate mod. | MCM |
+| Save Name | the save window suggests "name - hardsave_N". Replaces Manual Save Auto-Titling. | nothing |
 | Clean Main Menu | no corner logos and no disclaimer in the main menu. | G.A.M.M.A. |
 | Grey MCM Bars | neutral grey instead of brownish bars in MCM. | MCM |
 | Minimal Loading Screen | black loading screen and side panels, grey progress bar, no loading tips (switch in MCM). | G.A.M.M.A. |
@@ -34,7 +37,7 @@ Wearable Slots and Mag Slots work in the default inventory and in UI Rework G.A.
 2. Place it below the mods that the chosen patches need.
 3. Settings: MCM > UI Patches by Expand.
 
-Safe to add and remove mid-playthrough: nothing is saved.
+Safe to add and remove mid-playthrough: only Save Name keeps one number in your save.
 Changes per version: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Bug reports
@@ -45,7 +48,8 @@ Open an [issue](https://github.com/expand0501/ui-patches-by-expand/issues) with 
 ## Credits and license
 
 By Expand. Slot frames and stat icons are based on the art of UI Rework G.A.M.M.A. Style by Sota and of G.A.M.M.A. The grey bars are the Mod Configuration Menu picture by RavenAscendant with the colour removed; the clean menu
-and loading screen follow LCKR's Main Menu & MCM UI Tweaks.
+and loading screen follow LCKR's Main Menu & MCM UI Tweaks. MCM Remembers Last Tab (search fixes by simonwdev) and Save Name are based on the mods of the same purpose named above; the idea of
+Craft List Marks is from Crafting UI Tweaks.
 [CC BY-NC-SA 4.0](LICENSE): you may share and change this mod, including in modpacks, if you credit Expand,
 do not use it commercially and keep the same license.
 
@@ -53,7 +57,7 @@ do not use it commercially and keep the same license.
 
 ## Русский
 
-Семнадцать небольших правок интерфейса для **S.T.A.L.K.E.R. Anomaly** и **G.A.M.M.A.** в одном установщике. Ставьте только нужные.
+Двадцать небольших правок интерфейса для **S.T.A.L.K.E.R. Anomaly** и **G.A.M.M.A.** в одном установщике. Ставьте только нужные.
 
 **[Скачать (последняя версия)](https://github.com/expand0501/ui-patches-by-expand/releases/latest)**
 
@@ -70,6 +74,9 @@ do not use it commercially and keep the same license.
 | Aligned Health Display | единый ровный вид индикатора здоровья с пси-здоровьем, радиацией и цветными предупреждениями. Настройки в MCM. | Body Health System |
 | Pharmacokinetics Tolerance | привыкание к препаратам в подсказках и быстром колесе. | Gameplay Pharmacokinetics |
 | Context Menu Extra Icons | значки для пунктов контекстного меню, у которых их нет. | Context Menu Overhaul |
+| Craft List Marks | галочка на том, что можно создать; патроны для ваших стволов подписаны названием оружия и идут первыми. Заменяет Crafting UI Tweaks. | ничего |
+| MCM Remembers Last Tab | MCM открывается на последней странице, поиск фильтрует по мере ввода. Заменяет отдельный мод. | MCM |
+| Save Name | окно сохранения подставляет «имя - hardsave_N». Заменяет Manual Save Auto-Titling. | ничего |
 | Clean Main Menu | без значков в углу и без текста предупреждения в главном меню. | G.A.M.M.A. |
 | Grey MCM Bars | нейтральные серые панели в MCM вместо коричневатых. | MCM |
 | Minimal Loading Screen | чёрный экран загрузки и боковые панели, серая полоса, без подсказок (переключатель в MCM). | G.A.M.M.A. |
@@ -85,7 +92,7 @@ Wearable Slots и Mag Slots работают в обычном инвентар�
 2. Поставьте мод ниже модов, которые нужны выбранным правкам.
 3. Настройки: MCM > UI Patches by Expand.
 
-Можно ставить и удалять посреди прохождения: в сохранение ничего не пишется.
+Можно ставить и удалять посреди прохождения: только Save Name хранит в сохранении одно число.
 
 Об ошибках пишите в [Issues](https://github.com/expand0501/ui-patches-by-expand/issues): название правки, настройки MCM и строки с ошибкой из
 `Anomaly\appdata\logs\xray_*.log`.

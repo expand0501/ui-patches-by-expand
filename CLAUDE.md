@@ -94,7 +94,7 @@ Fade (Expand, 2026-12-25).
 
 ## Open items
 
-- **1.5.0-test10 (Expand, 2026-12-31):** gun name in the small pixel font; ammo several equipped guns take: "AK-74N +1" (first gun by slot 3, 2, 1;
+- **1.5.0 released 2026-12-31** (= test10). In it (Expand, 2026-12-31): gun name in the small pixel font; ammo several equipped guns take: "AK-74N +1" (first gun by slot 3, 2, 1;
   same name counted once). A pistol in the knife slot (1) counts.
 - **1.5.0-test9 (Expand, 2026-12-30), seen in game 2026-12-31 on `Claude Test`:** craft list marks (own code; idea: Crafting UI
   Tweaks): olive tick (150,172,112, 18 px at 1080p) top right = craftable, toolkit included; amber gun name (214,180,108) top left
