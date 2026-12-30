@@ -106,11 +106,11 @@ def grow(f):
 
 
 def letters_of(limb):
-    """a limb's letters in their window of 27 x 10 screen pixels, one pixel free below them; they end where the limb's bar ends"""
+    """a limb's letters in their window of 27 x 10 screen pixels, one pixel free below them; they start and end with the white of the limb's bar"""
     out = np.zeros((10, 27))
     glyphs = [[[c == '#' for c in row] for row in GLYPHS[letter].split()] for letter in NAMES[limb]]
     sign = np.hstack([np.pad(g, ((0, 0), (0, 1))) for g in glyphs])[:, :-1]
-    x = 2 if LIMBS[limb][0] < W / 2 else 22 - sign.shape[1]
+    x = 3 if LIMBS[limb][0] < W / 2 else 21 - sign.shape[1]
     out[2:9, x:x + sign.shape[1]] = sign
     return out
 

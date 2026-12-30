@@ -1,4 +1,4 @@
--- UI Patches by Expand 1.5.0-test5: settings of all patches, and what several of them share.
+-- UI Patches by Expand 1.5.0-test6: settings of all patches, and what several of them share.
 -- Always installed. The page shows only the patches the installer put in.
 -- luacheck: globals modxml_uip_health_hud uip_fps_counter
 

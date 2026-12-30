@@ -1,4 +1,4 @@
-UI Patches by Expand 1.5.0-test5
+UI Patches by Expand 1.5.0-test6
 
 Небольшие правки интерфейса. Выбираются в установщике:
 
