@@ -95,14 +95,14 @@ end)
 
 local function wpn(sec) return { section = function() return sec end, id = function() return 1 end } end
 
-T.test("rounds of the guns come first with the gun's name, the rifle's when both take them", function()
+T.test("rounds of the guns come first with the gun's name, +1 when a second gun takes them", function()
 	local by = setup{ slots = { [3] = wpn("rifle"), [2] = wpn("pistol") },
 		guns = { rifle = { name = "AK-74", ammo = { "ammo_b" } }, pistol = { name = "PM", ammo = { "ammo_b", "ammo_c" } } },
 		recipes = { recipe("ammo_a", "x", 1), recipe("ammo_b", "x", 1), recipe("ammo_c", "x", 1) } }
 	T.eq(by.ammo_b.at, 1)
 	T.eq(by.ammo_c.at, 2)
 	T.eq(by.ammo_a.at, 3)
-	T.eq(by.ammo_b.marks.name.text, "AK-74")
+	T.eq(by.ammo_b.marks.name.text, "AK-74 +1")
 	T.eq(by.ammo_c.marks.name.text, "PM")
 	T.ok(not by.ammo_a.marks)
 end)
@@ -110,15 +110,24 @@ end)
 T.test("a long gun name is cut, shorter beside a tick", function()
 	local opts = { slots = { [3] = wpn("r") }, guns = { r = { name = "Very Long Rifle Name", ammo = { "ammo_a" } } },
 		recipes = { recipe("ammo_a", "x", 1) } }
-	T.eq(setup(opts).ammo_a.marks.name.text, "Very Long ")
+	T.eq(setup(opts).ammo_a.marks.name.text, "Very Long Rifl")
 	opts.carried = { item(1, "x") }
-	T.eq(setup(opts).ammo_a.marks.name.text, "Very Lon")
+	T.eq(setup(opts).ammo_a.marks.name.text, "Very Long R")
 end)
 
 T.test("a one-cell round with no tick gives the name the whole cell", function()
 	local by = setup{ width = 35 * 0.75, slots = { [3] = wpn("r") }, guns = { r = { name = "PP-19 Bizon", ammo = { "ammo_a" } } },
 		recipes = { recipe("ammo_a", "x", 1) } }
-	T.eq(by.ammo_a.marks.name.text, "PP-19")
+	T.eq(by.ammo_a.marks.name.text, "PP-19 B")
+end)
+
+T.test("a pistol in the knife slot counts; two of the same gun are one name; a cut keeps the +", function()
+	local guns = { pm = { name = "PM", ammo = { "ammo_a" } }, tt = { name = "TT", ammo = { "ammo_a" } }, long = { name = "Very Long Rifle Name", ammo = { "ammo_a" } } }
+	local function text(slots) return setup{ slots = slots, guns = guns, recipes = { recipe("ammo_a", "x", 1) } }.ammo_a.marks.name.text end
+	T.eq(text{ [1] = wpn("pm") }, "PM")
+	T.eq(text{ [2] = wpn("pm"), [1] = wpn("pm") }, "PM")
+	T.eq(text{ [3] = wpn("tt"), [2] = wpn("pm"), [1] = wpn("tt") }, "TT +1")
+	T.eq(text{ [3] = wpn("long"), [2] = wpn("pm"), [1] = wpn("tt") }, "Very Long R +2")
 end)
 
 T.test("off: no marks, the list keeps its order", function()

@@ -7,6 +7,6 @@
 		<texture>uip_craft_shade</texture>
 	</shade>
 	<name x="3" y="1" width="80" height="12">
-		<text font="letterica16" r="214" g="180" b="108" a="255" align="l"/>
+		<text font="small" r="214" g="180" b="108" a="255" align="l"/>
 	</name>
 </w>

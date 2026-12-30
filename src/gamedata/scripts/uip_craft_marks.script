@@ -3,16 +3,16 @@
 -- luacheck: globals IterateStashesInRange
 
 local XML = "uip_craft_marks.xml"
-local GUN_SLOTS = { 3, 2 }	-- rifle first: its name wins when both guns take the round
+local GUN_SLOTS = { 3, 2, 1 }	-- the first gun that takes the round gives its name; a pistol also fits the knife slot (1)
 local TICK = 13				-- UI units, 18 px at 1080p
-local LETTER = 7			-- UI units a letter of the name takes, before the screen ratio
+local LETTER = 5			-- UI units a letter of the name takes, before the screen ratio
 local STASH_RANGE = 10		-- without the range setting of Craft From Stashes
 
 local function enabled()
 	return ui_patches_mcm.get("craft_marks")
 end
 
--- equipped guns: ammo section -> short name of the gun
+-- equipped guns: ammo section -> short names of the guns that take it, each name once
 local function gun_ammo()
 	local guns = {}
 	for _, slot in ipairs(GUN_SLOTS) do
@@ -21,7 +21,9 @@ local function gun_ammo()
 			local sec = wpn:section()
 			local name = game.translate_string(ini_sys:r_string_ex(sec, "inv_name_short") or ini_sys:r_string_ex(sec, "inv_name") or sec)
 			for _, ammo in ipairs(utils_item.get_ammo(sec, wpn:id()) or {}) do
-				guns[ammo] = guns[ammo] or name
+				local names = guns[ammo] or {}
+				guns[ammo] = names
+				if names[#names] ~= name and names[1] ~= name then names[#names + 1] = name end
 			end
 		end
 	end
@@ -111,9 +113,10 @@ local function mark(window, guns)
 			if gun then
 				-- shortcut: letters counted, not measured; a long name is cut so it does not run under the tick
 				local letters = math.max(3, math.floor((width / ratio - (craft and TICK or 0)) / LETTER))
-				local text = gun:sub(1, letters)
+				local more = #gun > 1 and " +" .. (#gun - 1) or ""
+				local text = gun[1]:sub(1, math.max(3, letters - #more)) .. more
 				w.name:SetText(text)
-				w.shade:SetWndSize(vector2():set(math.min(width, (#text * LETTER + 8) * ratio), 14))
+				w.shade:SetWndSize(vector2():set(math.min(width, (#text * LETTER + 8) * ratio), 10))
 			end
 		end
 	end

@@ -44,7 +44,7 @@ def main():
           '\t<tick x="0" y="0" width="10" height="13" stretch="1">\n\t\t<texture>uip_craft_tick</texture>\n\t</tick>\n'
           '\t<shade x="0" y="0" width="40" height="14" stretch="1">\n\t\t<texture>uip_craft_shade</texture>\n\t</shade>\n'
           '\t<name x="3" y="1" width="80" height="12">\n'
-          f'\t\t<text font="letterica16" r="{AMBER[0]}" g="{AMBER[1]}" b="{AMBER[2]}" a="255" align="l"/>\n\t</name>\n</w>\n')
+          f'\t\t<text font="small" r="{AMBER[0]}" g="{AMBER[1]}" b="{AMBER[2]}" a="255" align="l"/>\n\t</name>\n</w>\n')
     work = ROOT / 'reports/craft-mock'
     work.mkdir(parents=True, exist_ok=True)
     png = work / 'uip_craft_marks.png'

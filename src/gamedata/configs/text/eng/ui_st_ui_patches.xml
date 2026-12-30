@@ -7,7 +7,7 @@
 		<text>UI Patches by Expand</text>
 	</string>
 	<string id="ui_mcm_ui_patches_credits">
-		<text>Version 1.5.0-test9, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
+		<text>Version 1.5.0-test10, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_sec_health">
 		<text>HEALTH DISPLAY</text>
@@ -259,7 +259,7 @@
 		<text>Craft list marks</text>
 	</string>
 	<string id="ui_mcm_ui_patches_craft_marks_desc">
-		<text>A tick on what you can craft now, and the gun name on ammo for your equipped guns, listed first. Applies the next time you pick a craft category.</text>
+		<text>A tick on what you can craft now, and the gun name on ammo for your equipped guns, listed first; +1 means another equipped gun takes it too. Applies the next time you pick a craft category.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_mcm_memory">
 		<text>MCM remembers your page</text>

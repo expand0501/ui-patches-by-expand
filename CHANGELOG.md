@@ -2,7 +2,8 @@
 
 ## 1.5.0
 
-- New patch, Craft List Marks (ticked): a tick on what you can craft now; ammo for your equipped guns shows the gun name and is listed first.
+- New patch, Craft List Marks (ticked): a tick on what you can craft now; ammo for your equipped guns shows the gun name (+1: another
+  equipped gun takes it too) and is listed first.
   Disable Crafting UI Tweaks, whose idea it is.
 - New patch, MCM Remembers Last Tab (ticked): from the mod of that name, search box fixes by simonwdev. Disable the separate mod.
 - New patch, Save Name (ticked): the save window suggests "name - hardsave_N". From Manual Save Auto-Titling; disable it.

@@ -132,3 +132,9 @@ itself, the default interface, other screen shapes. Run 20261230-203913 tested n
 
 Up to 1.5.0-test8 (same day): letters 6 x 7 in line with the white of the bars, long rows end with the limb bars, bigger radiation sign. Run
 20261230-223224 on test8 (`display` 6, `radiation` 2): PASS. Seen in the shots: 3 and 10 squares, new sign, letters and right edges in line.
+
+## 2026-12-31: ammo shared by several guns (1.5.0-test10), autotest `uiphud`
+
+Profile `Claude Test` (UI Rework), save `claude_test`, Quark, 1920x1080, live link. `craft` PASS (open game, 20261231-014240): two 5.45 rifles in
+slots 3 and 2 give "AK-74N +1", a pistol in the knife slot gives "Makarov PM"; seen in the shots in the small pixel font. Not seen: a name beside a tick
+in the new font, one-cell ammo, "+2" (offline tests).
