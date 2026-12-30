@@ -60,7 +60,7 @@ Fade (Expand, 2026-12-25).
 - Message align (Expand, 2026-12-26; not a wider panel): `ActorMenu.get_messages_menu()` moves left, 6.9 units (13 px) on 16:9, so
   that the panel's edge meets the one of `ui_hud_bhs_bg`; only with `message_bg` on. **Fixed:** the distance.
 - Aligned health display (Expand, 2026-12-29; `modxml_uip_health_hud.script`): one layout and look (UI Rework's) for UI Rework and the default
-  interface, the current size, letters above the bars (own 6 x 8 glyphs, Expand 1.5.0). PSY (psi sign) and stamina are lines at the bottom; radiation is squares on top only above 1 %
+  interface, the current size, letters above the bars (own 5 x 7 glyphs, Expand 1.5.0; 6 x 8 was too big). PSY (psi sign) and stamina are lines at the bottom; radiation is squares on top only above 1 %
   (**fixed**), the whole bar from white to a brighter version of the lost-health red (**fixed**). **MCM:** `health_hud` (on; after loading a save),
   `health_hud_plate` (0-80 %, default 30, 0 = none; at once), `health_hud_radiation` (on; at once). The radiation bar is SidHUD's own, so what other
   mods write into it counts (Radiation FX: 0 without a charged Geiger counter); drawn by our own bar in whole squares. **Warnings** (Expand, 1.4.0; **MCM**

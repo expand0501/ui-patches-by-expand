@@ -52,10 +52,10 @@ BOLT = """.....##..
 ...###...
 ..###....
 ..##....."""         # stamina, full white: smoothed thin strokes turn grey at 1080 lines
-GLYPHS = {              # letters of the limbs, 6 x 8 screen pixels
-    'H': '##..## ##..## ##..## ###### ###### ##..## ##..## ##..##', 'T': '###### ###### ..##.. ..##.. ..##.. ..##.. ..##.. ..##..',
-    'R': '#####. ##..## ##..## #####. ####.. ##.##. ##..## ##..##', 'A': '.####. ##..## ##..## ###### ###### ##..## ##..## ##..##',
-    'L': '##.... ##.... ##.... ##.... ##.... ##.... ###### ######',
+GLYPHS = {              # letters of the limbs, 5 x 7 screen pixels; the T, always alone, is 6 wide for a stem as thick as the others
+    'H': '##.## ##.## ##.## ##### ##.## ##.## ##.##', 'T': '###### ###### ..##.. ..##.. ..##.. ..##.. ..##..',
+    'R': '####. ##.## ##.## ####. ##.## ##.## ##.##', 'A': '.###. ##.## ##.## ##### ##.## ##.## ##.##',
+    'L': '##... ##... ##... ##... ##... ##### #####',
 }
 NAMES = {'head': 'H', 'torso': 'T', 'leftarm': 'RA', 'rightarm': 'LA', 'leftleg': 'RL', 'rightleg': 'LL'}   # BHS mixes up left and right
 PSI = """##..##..##
@@ -106,12 +106,12 @@ def grow(f):
 
 
 def letters_of(limb):
-    """a limb's letters in their window of 27 x 10 screen pixels, one pixel free around them; they end where the limb's bar ends"""
+    """a limb's letters in their window of 27 x 10 screen pixels, one pixel free below them; they end where the limb's bar ends"""
     out = np.zeros((10, 27))
-    name = NAMES[limb]
-    x = 2 if LIMBS[limb][0] < W / 2 else 22 - (7 * len(name) - 1)
-    for i, letter in enumerate(name):
-        out[1:9, x + 7 * i:x + 7 * i + 6] = [[c == '#' for c in row] for row in GLYPHS[letter].split()]
+    glyphs = [[[c == '#' for c in row] for row in GLYPHS[letter].split()] for letter in NAMES[limb]]
+    sign = np.hstack([np.pad(g, ((0, 0), (0, 1))) for g in glyphs])[:, :-1]
+    x = 2 if LIMBS[limb][0] < W / 2 else 22 - sign.shape[1]
+    out[2:9, x:x + sign.shape[1]] = sign
     return out
 
 
