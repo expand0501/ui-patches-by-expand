@@ -52,10 +52,10 @@ BOLT = """.....##..
 ...###...
 ..###....
 ..##....."""         # stamina, full white: smoothed thin strokes turn grey at 1080 lines
-GLYPHS = {              # letters of the limbs, 5 x 7 screen pixels; the T, always alone, is 6 wide for a stem as thick as the others
-    'H': '##.## ##.## ##.## ##### ##.## ##.## ##.##', 'T': '###### ###### ..##.. ..##.. ..##.. ..##.. ..##..',
-    'R': '####. ##.## ##.## ####. ##.## ##.## ##.##', 'A': '.###. ##.## ##.## ##### ##.## ##.## ##.##',
-    'L': '##... ##... ##... ##... ##... ##### #####',
+GLYPHS = {              # letters of the limbs, 6 x 7 screen pixels: strokes and the gaps between them are 2 wide
+    'H': '##..## ##..## ##..## ###### ##..## ##..## ##..##', 'T': '###### ###### ..##.. ..##.. ..##.. ..##.. ..##..',
+    'R': '#####. ##..## ##..## #####. ##.##. ##..## ##..##', 'A': '.####. ##..## ##..## ###### ##..## ##..## ##..##',
+    'L': '##.... ##.... ##.... ##.... ##.... ###### ######',
 }
 NAMES = {'head': 'H', 'torso': 'T', 'leftarm': 'RA', 'rightarm': 'LA', 'leftleg': 'RL', 'rightleg': 'LL'}   # BHS mixes up left and right
 PSI = """##..##..##
