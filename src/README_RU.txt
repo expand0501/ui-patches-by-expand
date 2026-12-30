@@ -1,4 +1,4 @@
-UI Patches by Expand 1.4.4
+UI Patches by Expand 1.5.0-test1
 
 Небольшие правки интерфейса. Выбираются в установщике:
 
@@ -18,6 +18,9 @@ UI Patches by Expand 1.4.4
 - Pharmacokinetics Tolerance: привыкание к препаратам в подсказках и колесе. Нужен Gameplay Pharmacokinetics.
 - Context Menu Extra Icons: значки для пунктов контекстного меню без значка. Нужен Context Menu Overhaul.
 - Transition HUD Fade: затемнение при переходах. Ничего не требует.
+- Clean Main Menu: без значков в углу и без текста предупреждения в главном меню. Требуется GAMMA.
+- Grey MCM Bars: серые панели в MCM. Требуется MCM.
+- Minimal Loading Screen: чёрный экран загрузки с серой полосой, подсказки выключены (MCM). Требуется GAMMA.
 - PDA Message Background: тёмный фон под сообщениями КПК. Выключен, пока вы не включите его в MCM. Ничего не требует.
 
 Установка: MO2, ниже модов, нужных выбранным правкам. Отключите мои отдельные моды с этими же правками, включая «UI Rework by Sota - Patches by Expand».

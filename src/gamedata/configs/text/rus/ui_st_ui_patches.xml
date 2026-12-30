@@ -7,7 +7,7 @@
 		<text>UI Patches by Expand</text>
 	</string>
 	<string id="ui_mcm_ui_patches_credits">
-		<text>Версия 1.4.4, автор Expand. Небольшие правки интерфейса. Здесь показаны только правки, выбранные в установщике.</text>
+		<text>Версия 1.5.0-test1, автор Expand. Небольшие правки интерфейса. Здесь показаны только правки, выбранные в установщике.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_sec_health">
 		<text>ИНДИКАТОР ЗДОРОВЬЯ</text>
@@ -143,6 +143,12 @@
 	</string>
 	<string id="ui_mcm_ui_patches_transition_fade_desc">
 		<text>Экран и интерфейс плавно темнеют при переходе, вместо застывшего кадра. Применяется при следующем переходе.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_loading_tips">
+		<text>Показывать подсказки при загрузке</text>
+	</string>
+	<string id="ui_mcm_ui_patches_loading_tips_desc">
+		<text>Подсказки на экране загрузки в одиночной игре. Выключено: чистый экран. Применяется со следующей загрузки.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_message_bg">
 		<text>Тёмный фон под сообщениями</text>

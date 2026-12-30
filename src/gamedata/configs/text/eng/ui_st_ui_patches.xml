@@ -7,7 +7,7 @@
 		<text>UI Patches by Expand</text>
 	</string>
 	<string id="ui_mcm_ui_patches_credits">
-		<text>Version 1.4.4, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
+		<text>Version 1.5.0-test1, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_sec_health">
 		<text>HEALTH DISPLAY</text>
@@ -143,6 +143,12 @@
 	</string>
 	<string id="ui_mcm_ui_patches_transition_fade_desc">
 		<text>Screen and HUD fade to black while you travel, instead of a frozen picture. Applies to the next level change.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_loading_tips">
+		<text>Show tips on the loading screen</text>
+	</string>
+	<string id="ui_mcm_ui_patches_loading_tips_desc">
+		<text>Single-player loading tips. Off: a clean loading screen. Applies to the next load.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_message_bg">
 		<text>Dark background behind messages</text>

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.0
+
+- New patch, Clean Main Menu (ticked in the installer): no corner logos and no disclaimer in the main menu.
+- New patch, Grey MCM Bars (not ticked): neutral grey instead of brownish bars in MCM.
+- New patch, Minimal Loading Screen (ticked in the installer): black loading screen and side panels, grey progress bar, loading tips off
+  (MCM: Show tips on the loading screen). Replaces the separate GAMMA Minimal Loading Screen mod: disable that one. Tip suppression as in
+  LCKR's Main Menu & MCM UI Tweaks.
+
 ## 1.4.4
 
 - PDA Message Background is off by default: turn it on in MCM (Dark background behind messages). If you never changed this setting, the

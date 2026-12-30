@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
-  <moduleName>UI Patches by Expand 1.4.4</moduleName>
+  <moduleName>UI Patches by Expand 1.5.0-test1</moduleName>
   <requiredInstallFiles>
     <file source="README_EN.txt" destination="README_EN.txt" />
     <file source="README_RU.txt" destination="README_RU.txt" />
@@ -128,6 +128,37 @@
                 <file source="gamedata\configs\plugins\context_menu_overhaul\mod_menu_cmoei_icons.ltx" destination="gamedata\configs\plugins\context_menu_overhaul\mod_menu_cmoei_icons.ltx" />
                 <file source="gamedata\configs\ui\textures_descr\ui_cmoei_icons.xml" destination="gamedata\configs\ui\textures_descr\ui_cmoei_icons.xml" />
                 <file source="gamedata\textures\ui\cmoei_icons.dds" destination="gamedata\textures\ui\cmoei_icons.dds" />
+              </files>
+              <typeDescriptor><type name="Optional" /></typeDescriptor>
+            </plugin>
+          </plugins>
+        </group>
+        <group name="Menu and loading screen / Меню и загрузка" type="SelectAny">
+          <plugins order="Explicit">
+            <plugin name="Minimal Loading Screen">
+              <description>Black loading screen with a grey progress bar; loading tips off (MCM). Needs GAMMA.&#10;&#10;Чёрный экран загрузки с серой полосой; подсказки выключены (MCM). Требуется GAMMA.</description>
+              <files>
+                <file source="gamedata\scripts\loadscreen.script" destination="gamedata\scripts\loadscreen.script" />
+                <file source="gamedata\textures\ui\ui_actor_loadgame_screen.dds" destination="gamedata\textures\ui\ui_actor_loadgame_screen.dds" />
+                <file source="gamedata\textures\ui\ui_actor_widescreen_sidepanels.dds" destination="gamedata\textures\ui\ui_actor_widescreen_sidepanels.dds" />
+              </files>
+              <typeDescriptor><type name="Recommended" /></typeDescriptor>
+            </plugin>
+            <plugin name="Clean Main Menu">
+              <description>No corner logos and no disclaimer in the main menu. Needs GAMMA.&#10;&#10;Без значков в углу и без текста предупреждения в главном меню. Требуется GAMMA.</description>
+              <files>
+                <file source="gamedata\scripts\modxml_uip_clean_menu.script" destination="gamedata\scripts\modxml_uip_clean_menu.script" />
+                <file source="gamedata\textures\LogoAMCM.dds" destination="gamedata\textures\LogoAMCM.dds" />
+                <file source="gamedata\textures\LogoGAMMA.dds" destination="gamedata\textures\LogoGAMMA.dds" />
+                <file source="gamedata\textures\ui\moty2018.dds" destination="gamedata\textures\ui\moty2018.dds" />
+                <file source="gamedata\textures\ui\moty2019.dds" destination="gamedata\textures\ui\moty2019.dds" />
+              </files>
+              <typeDescriptor><type name="Recommended" /></typeDescriptor>
+            </plugin>
+            <plugin name="Grey MCM Bars">
+              <description>Neutral grey instead of brownish bars in MCM. Requires MCM.&#10;&#10;Нейтральные серые панели в MCM вместо коричневатых. Требуется MCM.</description>
+              <files>
+                <file source="gamedata\textures\ui\ui_mcm.dds" destination="gamedata\textures\ui\ui_mcm.dds" />
               </files>
               <typeDescriptor><type name="Optional" /></typeDescriptor>
             </plugin>

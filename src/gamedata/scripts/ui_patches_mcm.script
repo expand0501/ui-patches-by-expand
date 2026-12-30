@@ -1,4 +1,4 @@
--- UI Patches by Expand 1.4.4: settings of all patches, and what several of them share.
+-- UI Patches by Expand 1.5.0-test1: settings of all patches, and what several of them share.
 -- Always installed. The page shows only the patches the installer put in.
 -- luacheck: globals modxml_uip_health_hud
 
@@ -19,6 +19,7 @@ DEFAULTS = {
 	camo_dot = true,
 	grenade_names = true,   -- true = names on grenade icons are hidden
 	transition_fade = true,
+	loading_tips = false,
 	message_bg = false,
 	message_bg_align = true,    -- messages start where the health display's shadow starts
 	message_bg_strength = 30,   -- %, as the health panel of UI Rework's "Alternative BHS Style"
@@ -171,6 +172,7 @@ function on_mcm_load()
 		check("message_bg_align", "message_bg")
 	end
 	if transition_hud_fade then check("transition_fade") end
+	if loadscreen and loadscreen.uip_loadscreen then check("loading_tips") end
 
 	page[#page + 1] = { id = "drawn", type = "line", precondition = { end_drawing } }
 	return { id = PAGE, sh = true, gr = page }

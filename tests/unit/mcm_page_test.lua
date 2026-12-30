@@ -3,14 +3,14 @@
 local T = require("harness")
 
 local PATCHES = { "modxml_uip_health_hud", "bhs_use_preview", "ui_wearable_slots", "ui_mag_slots", "zzz_xp_no_grenade_names",
-	"zzz_xp_camo_icon_pos", "pharma_tolerance_display", "modxml_uip_message_bg", "transition_hud_fade" }
+	"zzz_xp_camo_icon_pos", "pharma_tolerance_display", "modxml_uip_message_bg", "transition_hud_fade", "loadscreen" }
 
 local function open(installed, saved)
 	local on_menu
 	local env = { ui_mcm = { get = function(path) return saved and saved[path:match("/(.+)$")] end },
 		RegisterScriptCallback = function(name, f) if name == "main_menu_on_init" then on_menu = f end end }
 	for _, name in ipairs(PATCHES) do env[name] = false end
-	for _, name in ipairs(installed) do env[name] = {} end
+	for _, name in ipairs(installed) do env[name] = { uip_loadscreen = true } end
 	local M = T.load_script("ui_patches_mcm", env)
 	local tree = M.on_mcm_load()
 	local d = { last_path = "ui_patches", last_curr_tree = tree, pending = {}, draws = 0, scroll_opt = {

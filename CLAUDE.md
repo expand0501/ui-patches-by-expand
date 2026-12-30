@@ -65,6 +65,11 @@ Fade (Expand, 2026-12-25).
   `health_hud_plate` (0-80 %, default 30, 0 = none; at once), `health_hud_radiation` (on; at once). The radiation bar is SidHUD's own, so what other
   mods write into it counts (Radiation FX: 0 without a charged Geiger counter); drawn by our own bar in whole squares. **Warnings** (Expand, 1.4.0; **MCM**
   `health_hud_warnings`, on, at once; **fixed:** 3 points, 1 s, pulse 1.5 s): colors of letter and bar only, table in `tests.md` 51. Pictures at 2x. Off with Dynamic Aspect Ratio Tweaks.
+- Minimal Loading Screen (Expand, 2026-12-30; from `gamma-minimal-loading-screen`): installer option, ticked (`Recommended`). `loadscreen.script`
+  (marker `uip_loadscreen`), opaque atlas (backdrop alpha, pixel rows 0-1539 except the bar slot x 516-1535 y 1196-1207) and black side panels.
+  **MCM** `loading_tips` (off). Must win over G.A.M.M.A. UI and CS Eden loading screens.
+- Clean Main Menu (Expand, 2026-12-30): installer option, ticked. Blank `LogoAMCM`, `LogoGAMMA`, `moty2018/2019`; disclaimer moved off screen by
+  `modxml_uip_clean_menu.script`. Grey MCM Bars: own option, unticked. The logo stays the game's. Pictures: `tools/make_menu_textures.py`.
 - Menu icons: DLTX patch of CMO `menu.ltx`; pictures from `tools/make_icons.py`, new ones at the end of `NAMES`.
 
 ## Tools and tests

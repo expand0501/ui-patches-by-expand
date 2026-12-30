@@ -1,6 +1,6 @@
 # UI Patches by Expand
 
-Twelve small interface patches for **S.T.A.L.K.E.R. Anomaly** and **G.A.M.M.A.** in one installer. Take only the ones you want.
+Sixteen small interface patches for **S.T.A.L.K.E.R. Anomaly** and **G.A.M.M.A.** in one installer. Take only the ones you want.
 
 **[Download (latest release)](https://github.com/expand0501/ui-patches-by-expand/releases/latest)** · [Русский](#русский)
 
@@ -19,6 +19,9 @@ Twelve small interface patches for **S.T.A.L.K.E.R. Anomaly** and **G.A.M.M.A.**
 | Aligned Health Display | one tidy layout of the health display with PSY health, radiation and color warnings. Settings in MCM. | Body Health System |
 | Pharmacokinetics Tolerance | drug tolerance in tooltips and the quick wheel. | Gameplay Pharmacokinetics |
 | Context Menu Extra Icons | icons for right-click entries that have none. | Context Menu Overhaul |
+| Clean Main Menu | no corner logos and no disclaimer in the main menu. | G.A.M.M.A. |
+| Grey MCM Bars | neutral grey instead of brownish bars in MCM. | MCM |
+| Minimal Loading Screen | black loading screen and side panels, grey progress bar, no loading tips (switch in MCM). | G.A.M.M.A. |
 | PDA Message Background | a dark background behind PDA messages on the HUD. Off until you turn it on in MCM. | nothing |
 | Transition HUD Fade | fade to black on level changes. | nothing |
 
@@ -40,7 +43,8 @@ Open an [issue](https://github.com/expand0501/ui-patches-by-expand/issues) with 
 
 ## Credits and license
 
-By Expand. Slot frames and stat icons are based on the art of UI Rework G.A.M.M.A. Style by Sota and of G.A.M.M.A.
+By Expand. Slot frames and stat icons are based on the art of UI Rework G.A.M.M.A. Style by Sota and of G.A.M.M.A. The grey bars are the Mod Configuration Menu picture by RavenAscendant with the colour removed; the clean menu
+and loading screen follow LCKR's Main Menu & MCM UI Tweaks.
 [CC BY-NC-SA 4.0](LICENSE): you may share and change this mod, including in modpacks, if you credit Expand,
 do not use it commercially and keep the same license.
 
@@ -48,7 +52,7 @@ do not use it commercially and keep the same license.
 
 ## Русский
 
-Двенадцать небольших правок интерфейса для **S.T.A.L.K.E.R. Anomaly** и **G.A.M.M.A.** в одном установщике. Ставьте только нужные.
+Шестнадцать небольших правок интерфейса для **S.T.A.L.K.E.R. Anomaly** и **G.A.M.M.A.** в одном установщике. Ставьте только нужные.
 
 **[Скачать (последняя версия)](https://github.com/expand0501/ui-patches-by-expand/releases/latest)**
 
@@ -65,6 +69,9 @@ do not use it commercially and keep the same license.
 | Aligned Health Display | единый ровный вид индикатора здоровья с пси-здоровьем, радиацией и цветными предупреждениями. Настройки в MCM. | Body Health System |
 | Pharmacokinetics Tolerance | привыкание к препаратам в подсказках и быстром колесе. | Gameplay Pharmacokinetics |
 | Context Menu Extra Icons | значки для пунктов контекстного меню, у которых их нет. | Context Menu Overhaul |
+| Clean Main Menu | без значков в углу и без текста предупреждения в главном меню. | G.A.M.M.A. |
+| Grey MCM Bars | нейтральные серые панели в MCM вместо коричневатых. | MCM |
+| Minimal Loading Screen | чёрный экран загрузки и боковые панели, серая полоса, без подсказок (переключатель в MCM). | G.A.M.M.A. |
 | PDA Message Background | тёмный фон под сообщениями КПК на экране. Выключен, пока вы не включите его в MCM. | ничего |
 | Transition HUD Fade | затемнение экрана при переходах между локациями. | ничего |
 

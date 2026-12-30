@@ -1,4 +1,4 @@
-UI Patches by Expand 1.4.4
+UI Patches by Expand 1.5.0-test1
 
 Small interface patches. Choose them in the installer:
 
@@ -18,6 +18,9 @@ Small interface patches. Choose them in the installer:
 - Pharmacokinetics Tolerance: drug tolerance in tooltips and the quick wheel. Needs Gameplay Pharmacokinetics.
 - Context Menu Extra Icons: icons for right-click entries without one. Needs Context Menu Overhaul.
 - Transition HUD Fade: fade to black on level changes. Needs nothing.
+- Clean Main Menu: no corner logos and no disclaimer in the main menu. Needs GAMMA.
+- Grey MCM Bars: neutral grey bars in MCM. Needs MCM.
+- Minimal Loading Screen: black loading screen with a grey progress bar, tips off (MCM). Needs GAMMA.
 - PDA Message Background: dark background behind PDA messages. Off until you turn it on in MCM. Needs nothing.
 
 Install: MO2, below the mods each chosen option needs. Disable my separate mods of the same patches, including "UI Rework by Sota - Patches by Expand".

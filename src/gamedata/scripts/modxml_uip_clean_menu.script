@@ -1,0 +1,19 @@
+-- UI Patches by Expand 1.5.0-test1: Clean Main Menu moves the disclaimer off the screen (DXML; the logos are blank textures)
+-- The element stays: ui_main_menu.script creates it and would crash without it.
+
+local MENU_FILES = {
+	[ [[ui\ui_mm_main.xml]] ]    = true,
+	[ [[ui\ui_mm_main_16.xml]] ] = true,
+	[ [[ui\ui_mm_main_21.xml]] ] = true,
+}
+
+function on_xml_read()
+	RegisterScriptCallback("on_xml_read", function(xml_file_name, xml_obj)
+		if not MENU_FILES[xml_file_name] then return end
+		local res = xml_obj:query("static_disclaimer")
+		local el = res and res[1]
+		if el then
+			xml_obj:setElementAttr(el, { x = -5000 })
+		end
+	end)
+end
