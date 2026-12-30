@@ -3,7 +3,8 @@
 Writes src/gamedata: textures/ui/uip_health_hud.dds and configs/ui/textures_descr/uip_health_hud.xml
 All places are pixels of a 1080-line screen, counted from the panel's top left corner; the same numbers are in
 modxml_uip_health_hud.script. The pictures have twice as many pixels (UP), one for each pixel of a 4K screen: straight edges
-and letters are doubled, the PSY sign gets finer corners, the stamina sign is our own solid bolt, the body figure and the radiation sign are drawn from coordinates. Needs the installed UI Rework (mods folder: workspace.paths.json).
+are doubled, the PSY sign gets finer corners, the letters, the frames of the limb bars and the stamina sign are our own, the body figure and the
+radiation sign are drawn from coordinates. Needs the installed UI Rework (mods folder: workspace.paths.json).
 """
 import json
 import subprocess
@@ -51,6 +52,12 @@ BOLT = """.....##..
 ...###...
 ..###....
 ..##....."""         # stamina, full white: smoothed thin strokes turn grey at 1080 lines
+GLYPHS = {              # letters of the limbs, 6 x 8 screen pixels
+    'H': '##..## ##..## ##..## ###### ###### ##..## ##..## ##..##', 'T': '###### ###### ..##.. ..##.. ..##.. ..##.. ..##.. ..##..',
+    'R': '#####. ##..## ##..## #####. ####.. ##.##. ##..## ##..##', 'A': '.####. ##..## ##..## ###### ###### ##..## ##..## ##..##',
+    'L': '##.... ##.... ##.... ##.... ##.... ##.... ###### ######',
+}
+NAMES = {'head': 'H', 'torso': 'T', 'leftarm': 'RA', 'rightarm': 'LA', 'leftleg': 'RL', 'rightleg': 'LL'}   # BHS mixes up left and right
 PSI = """##..##..##
 ##..##..##
 ##..##..##
@@ -95,6 +102,16 @@ def grow(f):
     for dy in range(-n, n + 1):
         for dx in range(-n, n + 1):
             out = np.maximum(out, np.roll(np.roll(f, dy, 0), dx, 1))
+    return out
+
+
+def letters_of(limb):
+    """a limb's letters in their window of 27 x 10 screen pixels, one pixel free around them; they end where the limb's bar ends"""
+    out = np.zeros((10, 27))
+    name = NAMES[limb]
+    x = 2 if LIMBS[limb][0] < W / 2 else 22 - (7 * len(name) - 1)
+    for i, letter in enumerate(name):
+        out[1:9, x + 7 * i:x + 7 * i + 6] = [[c == '#' for c in row] for row in GLYPHS[letter].split()]
     return out
 
 
@@ -145,7 +162,7 @@ def main():
                 and (Path(v) / 'ModOrganizer.ini').exists())
     src = np.array(Image.open(mods / SOURCE).convert('RGBA')).astype(float)
 
-    # the source without its plate: letters, outlines and tracks only
+    # the source without its plate
     bare = src.copy()
     a = bare[..., 3]
     bare[..., 3] = np.where(bare[..., :3].sum(2) == 0, np.clip((a - PLATE) / (255 - PLATE), 0, 1) * 255, a)
@@ -154,14 +171,14 @@ def main():
     frame = np.zeros((H * UP, W * UP, 4))
     letters = {}
     for limb, (x, y) in LIMBS.items():
-        track = bare[TOP + y - 2:TOP + y + 7, x - 2:x + 41]
-        over(frame, double(track), (x - 2) * UP, (y - 2) * UP)
+        track = np.zeros((5, 39, 4))                                    # closed dark red frame around the part for the bar
+        track[:] = 89, 8, 8, 122
+        track[1:4, 1:38] = 80, 45, 45, 138
+        over(frame, double(track), x * UP, y * UP)
         x0 = 27 if x < 100 else 140
-        text = bare[TOP + y - 13:TOP + y - 3, x0:x0 + 27]
-        full = text[..., 3] * (text[..., :3].max(2) > 120) > 128
         sign = np.zeros((10 * UP, 27 * UP, 4))
         sign[..., :3] = 255                                             # white: the script colors it for a warning
-        sign[..., 3] = double(full) * 255
+        sign[..., 3] = double(letters_of(limb)) * 255
         letters[limb] = sign
         white = sign.copy()
         white[..., :3] = 235
@@ -214,14 +231,18 @@ def main():
     body = np.zeros(fig.shape + (4,))
     body[..., :3] = 215                                               # the same white as the bars
     body[..., 3] = fig * 255
-    limb = scaled(src[229:234, 0:38], 39, 5)
-    limb[1:4, 1:] = 215, 215, 215, 255                                   # one white for all bars: the source's edge rows let the red show through
+    limb = np.zeros((5, 39, 4))                                         # its first and last column are the frame's
+    limb[1:4, 1:38] = 215, 215, 215, 255
+    limb[[1, 3], 1:38, :3] = 181, 177, 177                              # soft edge rows as in the original, where some of the red shows through; solid
+                                                                        # here, because the bar of temporary healing lies between the two
     limb = double(limb)
     green = scaled(src[229:234, 38:76], 39, 5)
     green[:, 1:3] = green[:, 3:4]                                       # the source starts with a white pixel
-    green[:, 0] = 0
-    mask = limb.copy()
-    mask[..., :3] = 255
+    green[:, [0, 38]] = 0
+    mask = np.zeros((5, 39, 4))                                         # colored bar, the same edge rows
+    mask[1:4, 1:38] = 255
+    mask[[1, 3], 1:38, :3] = 210
+    mask = double(mask)
     parts = {'frame': frame, 'plate_short': plate['short'], 'plate_tall': plate['tall'], 'body': body[UP:-UP, UP:-UP],
              'limb': limb, 'limb_green': double(green), 'limb_warn': mask,
              'line': double(scaled(src[235:249, :134], RIGHT - LONG + 2, 14)), 'squares': squares, 'rad': icon(trefoil()),

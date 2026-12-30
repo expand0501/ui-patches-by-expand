@@ -85,7 +85,8 @@ Restart the game first (new script file).
 
 ## Aligned health display (1.3.0)
 
-49. UI Rework, then the default interface: all bars and icons start and end at the same edges, white limb bars sit in the middle of their red frames,
+49. UI Rework, then the default interface: all bars and icons start and end at the same edges, white limb bars sit in the middle of their closed red
+    frames (no line at the end, edge rows a little darker), letters end where the bars end,
     the white body covers the dark one. Radiation: squares on top, gone when clean.
 50. MCM: background 0, 30, 80 % and the radiation bar off and on, at once. Aligned display off, load a save: the installed display is back.
 

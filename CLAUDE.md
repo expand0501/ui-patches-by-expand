@@ -60,11 +60,11 @@ Fade (Expand, 2026-12-25).
 - Message align (Expand, 2026-12-26; not a wider panel): `ActorMenu.get_messages_menu()` moves left, 6.9 units (13 px) on 16:9, so
   that the panel's edge meets the one of `ui_hud_bhs_bg`; only with `message_bg` on. **Fixed:** the distance.
 - Aligned health display (Expand, 2026-12-29; `modxml_uip_health_hud.script`): one layout and look (UI Rework's) for UI Rework and the default
-  interface, the current size, letters above the bars. PSY (psi sign) and stamina are lines at the bottom; radiation is squares on top only above 1 %
+  interface, the current size, letters above the bars (own 6 x 8 glyphs, Expand 1.5.0). PSY (psi sign) and stamina are lines at the bottom; radiation is squares on top only above 1 %
   (**fixed**), the whole bar from white to a brighter version of the lost-health red (**fixed**). **MCM:** `health_hud` (on; after loading a save),
   `health_hud_plate` (0-80 %, default 30, 0 = none; at once), `health_hud_radiation` (on; at once). The radiation bar is SidHUD's own, so what other
   mods write into it counts (Radiation FX: 0 without a charged Geiger counter); drawn by our own bar in whole squares. **Warnings** (Expand, 1.4.0; **MCM**
-  `health_hud_warnings`, on, at once; **fixed:** 3 points, 1 s, pulse 1.5 s): colors of letter and bar only, table in `tests.md` 51. Pictures at 2x. Off with Dynamic Aspect Ratio Tweaks.
+  `health_hud_warnings`, on, at once; **fixed:** 3 points, 1 s, pulse 1.5 s): colors of letter and bar only, table in `tests.md` 51. Pictures at 2x. Limb bars (Expand, 2026-12-30, "bars A"): closed dark red frame, no end line, darker edge rows as in the original. Off with Dynamic Aspect Ratio Tweaks.
 - Minimal Loading Screen (Expand, 2026-12-30; from `gamma-minimal-loading-screen`): installer option, ticked (`Recommended`). `loadscreen.script`
   (marker `uip_loadscreen`), opaque atlas (backdrop alpha, pixel rows 0-1539 except the bar slot x 516-1535 y 1196-1207) and black side panels.
   **MCM** `loading_tips` (off). Must win over G.A.M.M.A. UI and CS Eden loading screens.
@@ -94,6 +94,8 @@ Fade (Expand, 2026-12-25).
 
 ## Open items
 
+- **Saved for later (Expand, 2026-12-30):** "Figure A", body parts of the figure show their own limb's health, total health becomes a line:
+  `docs/notes.md`. Not to be built before Expand says so.
 - 1.0.0 (2026-12-28): first public release, same code as 0.8.1. 1.0.1: no empty second row in the mag strip (`arrange`: one normal row,
   one row of narrower cells, then two rows). 1.0.2: in the default inventory narrower cells use the whole panel width (10.7 cells).
 - 1.0.3: the grids drop hidden items themselves (`filter_refill`); the mod that fills them unfiltered on a player's setup is unknown (`docs/history.md`).

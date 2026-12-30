@@ -8,6 +8,8 @@
 - New patch, Minimal Loading Screen (ticked in the installer): black loading screen and side panels, grey progress bar, loading tips off
   (MCM: Show tips on the loading screen). Replaces the separate GAMMA Minimal Loading Screen mod: disable that one. Tip suppression as in
   LCKR's Main Menu & MCM UI Tweaks.
+- Aligned Health Display: the limb letters are bigger and bolder. The limb bars have a closed frame instead of a white line at the end, which stuck
+  out when the bar was full, and the soft edges of the original display are back.
 
 ## 1.4.4
 
