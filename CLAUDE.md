@@ -70,6 +70,9 @@ Fade (Expand, 2026-12-25).
   **MCM** `loading_tips` (off). Must win over G.A.M.M.A. UI and CS Eden loading screens.
 - Clean Main Menu (Expand, 2026-12-30): installer option, ticked. Blank `LogoAMCM`, `LogoGAMMA`, `moty2018/2019`; disclaimer moved off screen by
   `modxml_uip_clean_menu.script`. Grey MCM Bars: own option, unticked. The logo stays the game's. Pictures: `tools/make_menu_textures.py`.
+- FPS Counter (Expand, 2026-12-30; own code instead of Simple FPS Monitor by Private Pirate, which has no license): installer option, ticked;
+  **MCM** `fps_counter` (off), `fps_current/avg/low/frametime` (on), `fps_corner` (1 = top right), `fps_size`. **Fixed:** 10 s window, 0.5 s refresh.
+  Wall clock (`time_continual`), not `f_time_delta` (smoothed, capped).
 - Menu icons: DLTX patch of CMO `menu.ltx`; pictures from `tools/make_icons.py`, new ones at the end of `NAMES`.
 
 ## Tools and tests

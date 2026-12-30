@@ -1,4 +1,4 @@
--- UI Patches by Expand 1.5.0-test1: dark background behind PDA messages
+-- UI Patches by Expand 1.5.0-test2: dark background behind PDA messages
 -- One soft-edged panel per message, made when the message arrives. It is a direct child of the message, so the engine
 -- fades it together with the text.
 -- This file must run its on_game_start before other mods that add pictures to messages (they are drawn in the order they

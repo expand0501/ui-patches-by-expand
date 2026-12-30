@@ -2,6 +2,7 @@
 
 ## 1.5.0
 
+- New patch, FPS Counter: current, average and 1% low FPS and frame time in a screen corner; off until you turn it on in MCM.
 - New patch, Clean Main Menu (ticked in the installer): no corner logos and no disclaimer in the main menu.
 - New patch, Grey MCM Bars (not ticked): neutral grey instead of brownish bars in MCM.
 - New patch, Minimal Loading Screen (ticked in the installer): black loading screen and side panels, grey progress bar, loading tips off

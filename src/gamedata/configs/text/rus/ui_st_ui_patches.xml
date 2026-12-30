@@ -7,7 +7,7 @@
 		<text>UI Patches by Expand</text>
 	</string>
 	<string id="ui_mcm_ui_patches_credits">
-		<text>Версия 1.5.0-test1, автор Expand. Небольшие правки интерфейса. Здесь показаны только правки, выбранные в установщике.</text>
+		<text>Версия 1.5.0-test2, автор Expand. Небольшие правки интерфейса. Здесь показаны только правки, выбранные в установщике.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_sec_health">
 		<text>ИНДИКАТОР ЗДОРОВЬЯ</text>
@@ -149,6 +149,78 @@
 	</string>
 	<string id="ui_mcm_ui_patches_loading_tips_desc">
 		<text>Подсказки на экране загрузки в одиночной игре. Выключено: чистый экран. Применяется со следующей загрузки.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_fps_counter">
+		<text>Счётчик FPS</text>
+	</string>
+	<string id="ui_mcm_ui_patches_fps_counter_desc">
+		<text>Строка с частотой кадров в углу экрана. Скрывается вместе с интерфейсом. Применяется сразу.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_fps_current">
+		<text>Текущий FPS</text>
+	</string>
+	<string id="ui_mcm_ui_patches_fps_current_desc">
+		<text>Среднее за последние полсекунды. Применяется сразу.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_fps_avg">
+		<text>Средний FPS</text>
+	</string>
+	<string id="ui_mcm_ui_patches_fps_avg_desc">
+		<text>За последние 10 секунд. Применяется сразу.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_fps_low">
+		<text>1% low</text>
+	</string>
+	<string id="ui_mcm_ui_patches_fps_low_desc">
+		<text>Частота по 1% самых долгих кадров за 10 секунд: показывает рывки. Применяется сразу.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_fps_frametime">
+		<text>Время кадра</text>
+	</string>
+	<string id="ui_mcm_ui_patches_fps_frametime_desc">
+		<text>Миллисекунды на кадр. Применяется сразу.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_fps_corner">
+		<text>Угол</text>
+	</string>
+	<string id="ui_mcm_ui_patches_fps_corner_desc">
+		<text>Где показывать строку. Применяется сразу.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_fps_size">
+		<text>Размер текста</text>
+	</string>
+	<string id="ui_mcm_ui_patches_fps_size_desc">
+		<text>Применяется сразу.</text>
+	</string>
+	<string id="ui_mcm_lst_uip_corner_tl">
+		<text>Сверху слева</text>
+	</string>
+	<string id="ui_mcm_lst_uip_corner_tr">
+		<text>Сверху справа</text>
+	</string>
+	<string id="ui_mcm_lst_uip_corner_bl">
+		<text>Снизу слева</text>
+	</string>
+	<string id="ui_mcm_lst_uip_corner_br">
+		<text>Снизу справа</text>
+	</string>
+	<string id="ui_mcm_lst_uip_fps_small">
+		<text>Мелкий</text>
+	</string>
+	<string id="ui_mcm_lst_uip_fps_medium">
+		<text>Средний</text>
+	</string>
+	<string id="ui_mcm_lst_uip_fps_large">
+		<text>Крупный</text>
+	</string>
+	<string id="st_uip_fps_avg">
+		<text>сред.</text>
+	</string>
+	<string id="st_uip_fps_low">
+		<text>1% low</text>
+	</string>
+	<string id="st_uip_fps_ms">
+		<text>мс</text>
 	</string>
 	<string id="ui_mcm_ui_patches_message_bg">
 		<text>Тёмный фон под сообщениями</text>

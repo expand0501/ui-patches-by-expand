@@ -1,6 +1,6 @@
 {
   "name": "UI Patches by Expand",
-  "version": "1.5.0-test1",
+  "version": "1.5.0-test2",
   "zip": "UI_Patches_by_Expand_{version}",
   "versionFiles": [
     "src/README_EN.txt",
@@ -22,6 +22,7 @@
     "src/gamedata/scripts/zzz_xp_camo_icon_pos.script",
     "src/gamedata/scripts/zzz_xp_no_grenade_names.script",
     "src/gamedata/scripts/loadscreen.script",
+    "src/gamedata/scripts/uip_fps_counter.script",
     "src/gamedata/scripts/modxml_uip_clean_menu.script"
   ]
 }

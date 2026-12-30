@@ -1,4 +1,4 @@
-UI Patches by Expand 1.5.0-test1
+UI Patches by Expand 1.5.0-test2
 
 Небольшие правки интерфейса. Выбираются в установщике:
 
@@ -17,6 +17,7 @@ UI Patches by Expand 1.5.0-test1
   полосами, радиация только при облучении, буквы и полосы предупреждают цветом. Настройки в MCM. Нужен Body Health System. Не работает вместе с Dynamic Aspect Ratio Tweaks.
 - Pharmacokinetics Tolerance: привыкание к препаратам в подсказках и колесе. Нужен Gameplay Pharmacokinetics.
 - Context Menu Extra Icons: значки для пунктов контекстного меню без значка. Нужен Context Menu Overhaul.
+- FPS Counter: FPS, средний, 1% low и время кадра в углу экрана. Выключен, пока вы не включите его в MCM. Ничего не требует.
 - Transition HUD Fade: затемнение при переходах. Ничего не требует.
 - Clean Main Menu: без значков в углу и без текста предупреждения в главном меню. Требуется GAMMA.
 - Grey MCM Bars: серые панели в MCM. Требуется MCM.

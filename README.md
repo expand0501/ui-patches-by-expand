@@ -1,6 +1,6 @@
 # UI Patches by Expand
 
-Sixteen small interface patches for **S.T.A.L.K.E.R. Anomaly** and **G.A.M.M.A.** in one installer. Take only the ones you want.
+Seventeen small interface patches for **S.T.A.L.K.E.R. Anomaly** and **G.A.M.M.A.** in one installer. Take only the ones you want.
 
 **[Download (latest release)](https://github.com/expand0501/ui-patches-by-expand/releases/latest)** · [Русский](#русский)
 
@@ -23,6 +23,7 @@ Sixteen small interface patches for **S.T.A.L.K.E.R. Anomaly** and **G.A.M.M.A.*
 | Grey MCM Bars | neutral grey instead of brownish bars in MCM. | MCM |
 | Minimal Loading Screen | black loading screen and side panels, grey progress bar, no loading tips (switch in MCM). | G.A.M.M.A. |
 | PDA Message Background | a dark background behind PDA messages on the HUD. Off until you turn it on in MCM. | nothing |
+| FPS Counter | FPS, average, 1% low and frame time in a screen corner. Off until you turn it on in MCM. | nothing |
 | Transition HUD Fade | fade to black on level changes. | nothing |
 
 Wearable Slots and Mag Slots work in the default inventory and in UI Rework G.A.M.M.A. Style.
@@ -52,7 +53,7 @@ do not use it commercially and keep the same license.
 
 ## Русский
 
-Шестнадцать небольших правок интерфейса для **S.T.A.L.K.E.R. Anomaly** и **G.A.M.M.A.** в одном установщике. Ставьте только нужные.
+Семнадцать небольших правок интерфейса для **S.T.A.L.K.E.R. Anomaly** и **G.A.M.M.A.** в одном установщике. Ставьте только нужные.
 
 **[Скачать (последняя версия)](https://github.com/expand0501/ui-patches-by-expand/releases/latest)**
 
@@ -73,6 +74,7 @@ do not use it commercially and keep the same license.
 | Grey MCM Bars | нейтральные серые панели в MCM вместо коричневатых. | MCM |
 | Minimal Loading Screen | чёрный экран загрузки и боковые панели, серая полоса, без подсказок (переключатель в MCM). | G.A.M.M.A. |
 | PDA Message Background | тёмный фон под сообщениями КПК на экране. Выключен, пока вы не включите его в MCM. | ничего |
+| FPS Counter | FPS, средний, 1% low и время кадра в углу экрана. Выключен, пока вы не включите его в MCM. | ничего |
 | Transition HUD Fade | затемнение экрана при переходах между локациями. | ничего |
 
 Wearable Slots и Mag Slots работают в обычном инвентаре и в UI Rework G.A.M.M.A. Style.

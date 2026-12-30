@@ -1,4 +1,4 @@
-UI Patches by Expand 1.5.0-test1
+UI Patches by Expand 1.5.0-test2
 
 Small interface patches. Choose them in the installer:
 
@@ -17,6 +17,7 @@ Small interface patches. Choose them in the installer:
   radiation only while you have it, letters and bars change color as a warning. Settings in MCM. Needs Body Health System. Off with Dynamic Aspect Ratio Tweaks.
 - Pharmacokinetics Tolerance: drug tolerance in tooltips and the quick wheel. Needs Gameplay Pharmacokinetics.
 - Context Menu Extra Icons: icons for right-click entries without one. Needs Context Menu Overhaul.
+- FPS Counter: FPS, average, 1% low and frame time in a screen corner. Off until you turn it on in MCM. Needs nothing.
 - Transition HUD Fade: fade to black on level changes. Needs nothing.
 - Clean Main Menu: no corner logos and no disclaimer in the main menu. Needs GAMMA.
 - Grey MCM Bars: neutral grey bars in MCM. Needs MCM.

@@ -1,0 +1,128 @@
+-- UI Patches by Expand 1.5.0-test2: FPS Counter, one line in a screen corner. Settings in MCM, off by default.
+-- Frame times come from the wall clock: the engine's f_time_delta is smoothed and capped at 0.1 s, which hides stutter.
+-- They are counted per whole millisecond, so "1% low" needs no sorting.
+
+local WINDOW = 10000	-- ms, average and 1% low
+local REFRESH = 500		-- ms, text; current FPS and frame time are the mean of this
+local MAX_FRAME = 1000	-- ms, a longer gap is a loading screen or a minimized window, not a frame
+
+local WIDTH, HEIGHT, MARGIN = 420, 24, 6	-- UI units of 1024x768
+
+local get = ui_patches_mcm.get
+
+local hist, times, first, last, count, sum	-- frames of the last WINDOW ms
+local prev, shown_at, recent_count, recent_sum
+local hud, call	-- call: this build's entry in the per-frame calls, nil while the counter is off
+
+function reset()
+	hist, times, first, last, count, sum = {}, {}, 1, 0, 0, 0
+	prev, shown_at, recent_count, recent_sum = nil, nil, 0, 0
+end
+
+-- ms = length of one frame
+function add_frame(ms)
+	last = last + 1
+	times[last] = ms
+	hist[ms] = (hist[ms] or 0) + 1
+	count, sum = count + 1, sum + ms
+	while sum > WINDOW and first < last do
+		local old = times[first]
+		times[first] = nil
+		first = first + 1
+		hist[old] = hist[old] - 1
+		count, sum = count - 1, sum - old
+	end
+end
+
+function average()
+	return count > 0 and count * 1000 / sum or 0
+end
+
+-- FPS of the slowest 1% of the frames (at least one frame)
+function low()
+	local want = math.max(1, math.floor(count / 100))
+	local taken, total = 0, 0
+	for ms = MAX_FRAME, 1, -1 do
+		local n = hist[ms]
+		if n and n > 0 then
+			if n > want - taken then n = want - taken end
+			taken, total = taken + n, total + n * ms
+			if taken >= want then break end
+		end
+	end
+	return total > 0 and taken * 1000 / total or 0
+end
+
+-- fps and ms are of the last REFRESH ms
+function line(fps, ms)
+	local t = {}
+	if get("fps_current") then t[#t + 1] = string.format("FPS %.0f", fps) end
+	if get("fps_avg") then t[#t + 1] = string.format("%s %.0f", game.translate_string("st_uip_fps_avg"), average()) end
+	if get("fps_low") then t[#t + 1] = string.format("%s %.0f", game.translate_string("st_uip_fps_low"), low()) end
+	if get("fps_frametime") then t[#t + 1] = string.format("%.1f %s", ms, game.translate_string("st_uip_fps_ms")) end
+	return table.concat(t, "   ")
+end
+
+class "uip_fps_hud" (CUIScriptWnd)
+
+function uip_fps_hud:__init() super()
+	self:SetWndRect(Frect():set(0, 0, 1024, 768))
+	local xml = CScriptXmlInit()
+	xml:ParseFile("uip_fps_counter.xml")
+	local corner = get("fps_corner")	-- 0 top left, 1 top right, 2 bottom left, 3 bottom right
+	local on_right = corner % 2 == 1
+	self.text = xml:InitTextWnd(on_right and "right" or "left", self)
+	self.text:SetWndPos(vector2():set(on_right and 1024 - MARGIN - WIDTH or MARGIN, corner >= 2 and 768 - MARGIN - HEIGHT or MARGIN))
+	local size = get("fps_size")
+	self.text:SetFont(size == 3 and GetFontLetterica25() or size == 2 and GetFontLetterica18Russian() or GetFontSmall())
+	self.text:SetText("")
+end
+
+function uip_fps_hud:__finalize()
+end
+
+-- every frame while the counter is on
+function update()
+	local now = device():time_continual()
+	local ms = prev and now - prev
+	prev = now
+	if ms and ms > 0 and ms <= MAX_FRAME then
+		add_frame(ms)
+		recent_count, recent_sum = recent_count + 1, recent_sum + ms
+	end
+	hud.text:Show(main_hud_shown() and true or false)
+	if not shown_at then shown_at = now end
+	if now - shown_at >= REFRESH and recent_count > 0 then
+		hud.text:SetText(line(recent_count * 1000 / recent_sum, recent_sum / recent_count))
+		shown_at, recent_count, recent_sum = now, 0, 0
+	end
+end
+
+function close()
+	if not call then return end
+	RemoveUniqueCall(call)
+	get_hud():RemoveDialogToRender(hud)
+	hud, call = nil, nil
+end
+
+-- (re)builds the counter from the settings
+function apply()
+	close()
+	if not get("fps_counter") then return end
+	reset()
+	hud = uip_fps_hud()
+	get_hud():AddDialogToRender(hud)
+	-- a new function each time: removing and adding the same one in one frame would leave both running
+	call = function() update() end
+	AddUniqueCall(call)
+end
+
+local function on_option_change()
+	if db.actor then apply() end
+end
+
+function on_game_start()
+	RegisterScriptCallback("actor_on_first_update", apply)
+	RegisterScriptCallback("on_option_change", on_option_change)
+	RegisterScriptCallback("actor_on_net_destroy", close)
+end

@@ -3,7 +3,10 @@
 local T = require("harness")
 
 local PATCHES = { "modxml_uip_health_hud", "bhs_use_preview", "ui_wearable_slots", "ui_mag_slots", "zzz_xp_no_grenade_names",
-	"zzz_xp_camo_icon_pos", "pharma_tolerance_display", "modxml_uip_message_bg", "transition_hud_fade", "loadscreen" }
+	"zzz_xp_camo_icon_pos", "pharma_tolerance_display", "modxml_uip_message_bg", "transition_hud_fade", "loadscreen", "uip_fps_counter" }
+
+-- hidden while the counter is off (its default)
+local SUB_FPS = { fps_current = true, fps_avg = true, fps_low = true, fps_frametime = true, fps_corner = true, fps_size = true }
 
 local function open(installed, saved)
 	local on_menu
@@ -53,7 +56,7 @@ T.test("everything installed: each default has its option, four headings, no mar
 	local n = 0
 	for key, def in pairs(M.DEFAULTS) do
 		T.eq(d.option[key] and d.option[key].def, def, key)
-		T.eq(d.shown[key] or false, not (key == "message_bg_align" or key == "message_bg_strength"), key .. " is shown")
+		T.eq(d.shown[key] or false, not (key == "message_bg_align" or key == "message_bg_strength" or SUB_FPS[key]), key .. " is shown")
 	end
 	for _, o in ipairs(d.order) do if d.option[o].type == "title" then n = n + 1 end end
 	T.eq(n, 4)
@@ -92,7 +95,7 @@ T.test("Default resets hidden settings too, in one drawing", function()
 	T.eq(d.draws, 1)
 	-- the settings of a switch that is off by default stay as they are, like every hidden option in MCM
 	for key, def in pairs(M.DEFAULTS) do
-		if key ~= "message_bg_align" and key ~= "message_bg_strength" then T.eq(d.pending[key], def, key) end
+		if key ~= "message_bg_align" and key ~= "message_bg_strength" and not SUB_FPS[key] then T.eq(d.pending[key], def, key) end
 	end
 end)
 

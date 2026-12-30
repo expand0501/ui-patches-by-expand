@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<w>
+	<left x="0" y="0" width="420" height="24">
+		<text font="letterica16" r="235" g="235" b="235" a="255" align="l"/>
+	</left>
+	<right x="0" y="0" width="420" height="24">
+		<text font="letterica16" r="235" g="235" b="235" a="255" align="r"/>
+	</right>
+</w>
