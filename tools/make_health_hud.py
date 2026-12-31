@@ -196,6 +196,8 @@ def main():
         track = np.zeros((13, RIGHT - LONG + 2, 4))
         track[:] = t[:, 100:101]
         track[:, :3], track[:, -3:] = t[:, 28:31], t[:, 159:162]
+        track[2] = track[5] = track[6].copy()                          # one rim row above the white line and one below
+        track[6:] = 0
         over(frame, double(track), (LONG - 1) * UP, (y + DOWN) * UP)
     psi = np.array([[c == '#' for c in r] for r in PSI.split()])
     round_, tips = finer(psi), double(psi)

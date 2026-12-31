@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.1-test1
+
+- Aligned Health Display: the dark outline of the PSY and stamina lines is even, 1 pixel above and below. It was heavier
+  at the bottom.
+
 ## 1.5.0
 
 - New patch, Craft List Marks (ticked): a tick on what you can craft now; ammo for your equipped guns shows the gun name (+1: another

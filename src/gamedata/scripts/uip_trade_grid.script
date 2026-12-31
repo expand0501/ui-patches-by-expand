@@ -1,4 +1,4 @@
--- UI Patches by Expand 1.5.0: trade window grid
+-- UI Patches by Expand 1.5.1-test1: trade window grid
 -- UI Rework draws one grid behind each side of the trade window, so its lines run on around the row of the trade
 -- button. In trade the grid is cut in two: the rows of the deal above the button, the rows of the item list below it.
 
