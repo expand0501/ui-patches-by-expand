@@ -4,7 +4,7 @@ Usage: python make_icons.py        writes the texture and its description into s
 """
 import math, os
 import numpy as np
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 N, S = 64, 16
 LIGHT, DARK = 236, 146  # gradient: centre / edge (r = 30), measured on cmo_icons.dds
@@ -231,6 +231,32 @@ def timer():
     return m.line([(32, 25), (32, 32), (37, 35)], 3.6)
 
 
+def pour():
+    """Jerrycan tipped to pour, cap off, a drop under the spout."""
+    tilt, half = 112, 64  # degrees clockwise from upright; middle of the double-size work canvas
+    m = Mask()  # upright; spout top right
+    m.rect(17, 15, 39, 27, 3.5).rect(21.5, 18.5, 34.5, 22, 1.7, on=0)
+    m.poly([(16, 24), (19, 21), (38, 21), (48, 31), (48, 52), (45, 55), (19, 55), (16, 52)])
+    m.line([(24.5, 31), (39.5, 46.5)], 3.8, on=0).line([(39.5, 31), (24.5, 46.5)], 3.8, on=0)
+    at = lambda a, b: (43 + .7071 * (a + b), 26 + .7071 * (b - a))  # along / across the spout
+    m.poly([at(-1, -3.6), at(7, -3.6), at(7, 3.6), at(-1, 3.6)])
+    big = Image.new("L", (2 * half * S, 2 * half * S), 0)
+    big.paste(m.im, (32 * S, 32 * S))
+    big = big.rotate(-tilt, Image.BICUBIC, center=(half * S, half * S))
+    a, (x, y) = math.radians(tilt), (c - 32 for c in at(7, 0))  # the spout's mouth, turned the same way
+    px, py = half + x * math.cos(a) - y * math.sin(a) + 1.5, half + x * math.sin(a) + y * math.cos(a) + 13
+    r, d = 4.6, ImageDraw.Draw(big)
+    d.ellipse(((px - r) * S, (py - r) * S, (px + r) * S, (py + r) * S), fill=255)
+    d.polygon(Mask.p([(px, py - 9.5), (px + r * .88, py - r * .47), (px - r * .88, py - r * .47)]), fill=255)
+    c = big.crop(big.getbbox())
+    k = 58 * S / max(c.size)
+    c = c.resize((round(c.width * k), round(c.height * k)), Image.LANCZOS)
+    out = Mask()
+    out.im.paste(c, ((N * S - c.width) // 2, (N * S - c.height) // 2))
+    out.im = out.im.filter(ImageFilter.GaussianBlur(.5 * S)).point(lambda v: 255 if v > 127 else 0)  # rounds the corners
+    return out
+
+
 uncanted, unrail, unirons = struck(canted), struck(rail), struck(irons)
 unwatch, unchip, unloot, ungear = struck(watch), struck(chip), struck(loot), struck(gear)
 
@@ -239,7 +265,7 @@ NAMES = """flashlight laser attachments canted uncanted reticle rail
 unrail irons unirons watch unwatch sliders chip unchip
 unjam upgrade downgrade fuse empower transmutate sacrifice loot
 unloot gear ungear fuel recycle clock axe guitar
-mine timer""".split()
+mine timer pour""".split()
 ICONS = {n: globals()[n] for n in NAMES}
 
 

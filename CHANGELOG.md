@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1-test2
+
+- Context Menu Extra Icons: an icon for Corpse Dragging's "Pour on the body".
+
 ## 1.5.1-test1
 
 - Aligned Health Display: the dark outline of the PSY and stamina lines is even, 1 pixel above and below. It was heavier
