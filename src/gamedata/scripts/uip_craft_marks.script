@@ -5,6 +5,7 @@
 local XML = "uip_craft_marks.xml"
 local GUN_SLOTS = { 3, 2, 1 }	-- the first gun that takes the round gives its name; a pistol also fits the knife slot (1)
 local TICK = 13				-- UI units, 18 px at 1080p
+local TICK_Y = -2				-- above the cell: as high as the list goes, the top row would be cut off there
 local LETTER = 5			-- UI units a letter of the name takes, before the screen ratio
 local STASH_RANGE = 10		-- without the range setting of Craft From Stashes
 
@@ -106,7 +107,7 @@ local function mark(window, guns)
 			w.tick:Show(craft and true or false)
 			if craft then
 				w.tick:SetWndSize(vector2():set(TICK * ratio, TICK))
-				w.tick:SetWndPos(vector2():set(width - (TICK + 1) * ratio, 1))
+				w.tick:SetWndPos(vector2():set(width - (TICK + 1) * ratio, TICK_Y))
 			end
 			w.name:Show(gun and true or false)
 			w.shade:Show(gun and true or false)

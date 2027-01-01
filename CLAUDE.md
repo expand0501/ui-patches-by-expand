@@ -99,7 +99,7 @@ Fade (Expand, 2026-12-25).
 - **1.5.0 released 2026-12-31** (= test10). In it (Expand, 2026-12-31): gun name in the small pixel font; ammo several equipped guns take: "AK-74N +1" (first gun by slot 3, 2, 1;
   same name counted once). A pistol in the knife slot (1) counts.
 - **1.5.0-test9 (Expand, 2026-12-30), seen in game 2026-12-31 on `Claude Test`:** craft list marks (own code; idea: Crafting UI
-  Tweaks): olive tick (150,172,112, 18 px at 1080p) top right = craftable, toolkit included; amber gun name (214,180,108) top left
+  Tweaks): olive tick (150,172,112) on a dark disc (18 px at 1080p; as high as the list allows, `TICK_Y`) top right = craftable, toolkit included; amber gun name (214,180,108) top left
   on a soft shadow = ammo for an equipped gun (several: see test10), sorted to the top; beside a tick a long name is cut.
   Pictures: `tools/make_craft_marks.py`. MCM Remembers Last Tab and Manual Save Auto-Titling, taken over with credit (search
   fixes: simonwdev). Each an installer option with an MCM switch (**MCM** `craft_marks`, `mcm_memory`, `save_name`, all on).
