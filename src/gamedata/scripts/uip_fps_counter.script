@@ -1,4 +1,4 @@
--- UI Patches by Expand 1.6.0-test4: FPS Counter, one line in a screen corner. Settings in MCM, off by default.
+-- UI Patches by Expand 1.6.0-test5: FPS Counter, one line in a screen corner. Settings in MCM, off by default.
 -- Frame times come from the wall clock: the engine's f_time_delta is smoothed and capped at 0.1 s, which hides stutter.
 -- They are counted per whole millisecond, so "1% low" needs no sorting.
 

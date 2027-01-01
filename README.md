@@ -17,6 +17,7 @@ Twenty small interface patches for **S.T.A.L.K.E.R. Anomaly** and **G.A.M.M.A.**
 | Camo Dot Position | the camouflage dot no longer covers the gun name. | 3D Shader Scopes |
 | Health Use Preview | shows your health after using the medicine under the cursor. | Body Health System |
 | Pharmacokinetics Tolerance | drug tolerance in tooltips and the quick wheel. | Gameplay Pharmacokinetics |
+| Context Menu Overhaul | by [piscopancer](https://github.com/piscopancer/stalker-anomaly-context-menu-overhaul): icons, groups and separators in the right-click menu of items. On/off and settings in MCM. Replaces the separate mod. | nothing |
 | Context Menu Extra Icons | icons for right-click entries that have none. | Context Menu Overhaul |
 | Craft List Marks | a tick on what you can craft now; ammo for your equipped guns shows the gun name and comes first. Replaces Crafting UI Tweaks. | nothing |
 | MCM Remembers Last Tab | MCM reopens on your last page, search filters as you type. Replaces the separate mod. | MCM |
@@ -46,7 +47,7 @@ Open an [issue](https://github.com/expand0501/ui-patches-by-expand/issues) with 
 
 ## Credits and license
 
-By Expand. Slot frames and stat icons are based on the art of UI Rework G.A.M.M.A. Style by Sota and of G.A.M.M.A. The grey bars are the Mod Configuration Menu picture by RavenAscendant with the colour removed; the clean menu
+By Expand. Context Menu Overhaul is by [piscopancer](https://github.com/piscopancer/stalker-anomaly-context-menu-overhaul). It is their work, not covered by this mod's license. Slot frames and stat icons are based on the art of UI Rework G.A.M.M.A. Style by Sota and of G.A.M.M.A. The grey bars are the Mod Configuration Menu picture by RavenAscendant with the colour removed; the clean menu
 and loading screen follow LCKR's Main Menu & MCM UI Tweaks. MCM Remembers Last Tab (search fixes by simonwdev) and Save Name are based on the mods of the same purpose named above; the idea of
 Craft List Marks is from Crafting UI Tweaks.
 [CC BY-NC-SA 4.0](LICENSE): you may share and change this mod, including in modpacks, if you credit Expand,
@@ -71,6 +72,7 @@ do not use it commercially and keep the same license.
 | Camo Dot Position | точка камуфляжа больше не закрывает название оружия. | 3D Shader Scopes |
 | Health Use Preview | показывает здоровье после применения лекарства под курсором. | Body Health System |
 | Pharmacokinetics Tolerance | привыкание к препаратам в подсказках и быстром колесе. | Gameplay Pharmacokinetics |
+| Context Menu Overhaul | автор [piscopancer](https://github.com/piscopancer/stalker-anomaly-context-menu-overhaul): значки, группы и разделители в меню предметов по правой кнопке. Включение и настройки в MCM. Заменяет отдельный мод. | ничего |
 | Context Menu Extra Icons | значки для пунктов контекстного меню, у которых их нет. | Context Menu Overhaul |
 | Craft List Marks | галочка на том, что можно создать; патроны для ваших стволов подписаны названием оружия и идут первыми. Заменяет Crafting UI Tweaks. | ничего |
 | MCM Remembers Last Tab | MCM открывается на последней странице, поиск фильтрует по мере ввода. Заменяет отдельный мод. | MCM |
@@ -95,4 +97,4 @@ Wearable Slots и Mag Slots работают в обычном инвентар�
 Об ошибках пишите в [Issues](https://github.com/expand0501/ui-patches-by-expand/issues): название правки, настройки MCM и строки с ошибкой из
 `Anomaly\appdata\logs\xray_*.log`.
 
-Автор: Expand. Рамки слотов и значки характеристик сделаны на основе графики UI Rework G.A.M.M.A. Style (Sota) и G.A.M.M.A.
+Автор: Expand. Context Menu Overhaul создал [piscopancer](https://github.com/piscopancer/stalker-anomaly-context-menu-overhaul): это чужая работа, лицензия этого мода на неё не распространяется. Рамки слотов и значки характеристик сделаны на основе графики UI Rework G.A.M.M.A. Style (Sota) и G.A.M.M.A.

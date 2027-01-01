@@ -68,6 +68,9 @@ Fade (Expand, 2026-12-25).
 - FPS Counter (Expand, 2026-12-30; own code instead of Simple FPS Monitor by Private Pirate, which has no license): installer option, ticked;
   **MCM** `fps_counter` (off), `fps_current/avg/low/frametime` (on), `fps_corner` (1 = top right), `fps_size`. **Fixed:** 10 s window, 0.5 s refresh.
   Wall clock (`time_continual`), not `f_time_delta` (smoothed, capped).
+- Context Menu Overhaul 1.4.2 by piscopancer (Expand, 2027-01-02): own installer option, ticked; `context_menu_overhaul*.script` changed only
+  for the settings and the switch (marker `uip_cmo`; `_mcm` is a comment-only override). **MCM** `cmo` (on) and `cmo_*` (upstream defaults).
+  The upstream repository has no license (checked 2027-01-02; Expand was told), so LICENSE leaves these files out.
 - Menu icons: DLTX patch of CMO `menu.ltx`; pictures from `tools/make_icons.py`, new ones at the end of `NAMES`.
 
 ## Tools and tests
@@ -89,6 +92,8 @@ Fade (Expand, 2026-12-25).
 
 ## Open items
 
+- 1.6.0-test5: Context Menu Overhaul merged in; not played yet (right-click menu, field strip, MCM switch). Before a release
+  Expand may want piscopancer's OK.
 - **1.5.0 released 2026-12-31** (= test10). In it (Expand, 2026-12-31): gun name in the small pixel font; ammo several equipped guns take: "AK-74N +1" (first gun by slot 3, 2, 1;
   same name counted once). A pistol in the knife slot (1) counts.
 - **1.5.0-test9 (Expand, 2026-12-30), seen in game 2026-12-31 on `Claude Test`:** craft list marks (own code; idea: Crafting UI

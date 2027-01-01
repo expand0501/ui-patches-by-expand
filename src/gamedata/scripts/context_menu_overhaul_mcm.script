@@ -1,0 +1,2 @@
+-- Intentionally without on_mcm_load: hides the MCM menu of the separate Context Menu Overhaul mod if it is still
+-- enabled. Its settings are on the UI Patches page (ui_patches_mcm).

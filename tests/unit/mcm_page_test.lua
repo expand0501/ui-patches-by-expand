@@ -4,7 +4,7 @@ local T = require("harness")
 
 local PATCHES = { "bhs_use_preview", "ui_wearable_slots", "ui_mag_slots", "zzz_xp_no_grenade_names",
 	"zzz_xp_camo_icon_pos", "pharma_tolerance_display", "modxml_uip_message_bg", "transition_hud_fade", "loadscreen", "uip_fps_counter",
-	"uip_craft_marks", "uip_mcm_tab_mcm", "uip_save_name" }
+	"uip_craft_marks", "uip_mcm_tab_mcm", "uip_save_name", "context_menu_overhaul" }
 
 -- hidden while the counter is off (its default)
 local SUB_FPS = { fps_current = true, fps_avg = true, fps_low = true, fps_frametime = true, fps_corner = true, fps_size = true }
@@ -14,7 +14,7 @@ local function open(installed, saved)
 	local env = { ui_mcm = { get = function(path) return saved and saved[path:match("/(.+)$")] end },
 		RegisterScriptCallback = function(name, f) if name == "main_menu_on_init" then on_menu = f end end }
 	for _, name in ipairs(PATCHES) do env[name] = false end
-	for _, name in ipairs(installed) do env[name] = { uip_loadscreen = true } end
+	for _, name in ipairs(installed) do env[name] = { uip_loadscreen = true, uip_cmo = true } end
 	local M = T.load_script("ui_patches_mcm", env)
 	local tree = M.on_mcm_load()
 	local d = { last_path = "ui_patches", last_curr_tree = tree, pending = {}, draws = 0, scroll_opt = {
@@ -52,7 +52,7 @@ local function open(installed, saved)
 	return d, M
 end
 
-T.test("everything installed: each default has its option, five headings, no marker line", function()
+T.test("everything installed: each default has its option, six headings, no marker line", function()
 	local d, M = open(PATCHES)
 	local n = 0
 	for key, def in pairs(M.DEFAULTS) do
@@ -60,7 +60,7 @@ T.test("everything installed: each default has its option, five headings, no mar
 		T.eq(d.shown[key] or false, not (key == "message_bg_align" or key == "message_bg_strength" or SUB_FPS[key]), key .. " is shown")
 	end
 	for _, o in ipairs(d.order) do if d.option[o].type == "title" then n = n + 1 end end
-	T.eq(n, 5)
+	T.eq(n, 6)
 	T.ok(not d.shown.drawn)
 end)
 
@@ -72,7 +72,8 @@ end)
 T.test("a switch hides and shows its settings at once and keeps the scroll position", function()
 	local d = open(PATCHES)
 	for switch, settings in pairs({ mag_slots = { "mag_slot_size" },
-		wheel_dots = { "wheel_min_level" }, message_bg = { "message_bg_strength", "message_bg_align" } }) do
+		wheel_dots = { "wheel_min_level" }, message_bg = { "message_bg_strength", "message_bg_align" },
+		cmo = { "cmo_group", "cmo_maintenance" } }) do
 		for _, on in ipairs({ false, true }) do
 			d.draws = 0
 			d:CacheValue(switch, on)

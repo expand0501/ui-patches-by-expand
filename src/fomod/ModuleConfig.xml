@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
-  <moduleName>UI Patches by Expand 1.6.0-test4</moduleName>
+  <moduleName>UI Patches by Expand 1.6.0-test5</moduleName>
   <requiredInstallFiles>
     <file source="README_EN.txt" destination="README_EN.txt" />
     <file source="README_RU.txt" destination="README_RU.txt" />
@@ -123,7 +123,7 @@
               <typeDescriptor><type name="Optional" /></typeDescriptor>
             </plugin>
             <plugin name="Context Menu Extra Icons">
-              <description>Icons for right-click entries that lack one. Requires Context Menu Overhaul.&#10;&#10;Значки для пунктов контекстного меню без значка. Требуется Context Menu Overhaul.</description>
+              <description>Icons for right-click entries that lack one. Requires Context Menu Overhaul (below, or the separate mod).&#10;&#10;Значки для пунктов контекстного меню без значка. Требуется Context Menu Overhaul (ниже или отдельный мод).</description>
               <files>
                 <file source="gamedata\configs\plugins\context_menu_overhaul\mod_menu_cmoei_icons.ltx" destination="gamedata\configs\plugins\context_menu_overhaul\mod_menu_cmoei_icons.ltx" />
                 <file source="gamedata\configs\ui\textures_descr\ui_cmoei_icons.xml" destination="gamedata\configs\ui\textures_descr\ui_cmoei_icons.xml" />
@@ -195,6 +195,19 @@
               <files>
                 <file source="gamedata\scripts\uip_fps_counter.script" destination="gamedata\scripts\uip_fps_counter.script" />
                 <file source="gamedata\configs\ui\uip_fps_counter.xml" destination="gamedata\configs\ui\uip_fps_counter.xml" />
+              </files>
+              <typeDescriptor><type name="Recommended" /></typeDescriptor>
+            </plugin>
+            <plugin name="Context Menu Overhaul">
+              <description>By piscopancer: icons and groups in the right-click menu of items. On/off in MCM. Disable the separate mod.&#10;&#10;Автор piscopancer: значки и группы в меню предметов по правой кнопке. Включается в MCM. Отключите отдельный мод.</description>
+              <files>
+                <file source="gamedata\configs\plugins\context_menu_overhaul\menu.ltx" destination="gamedata\configs\plugins\context_menu_overhaul\menu.ltx" />
+                <file source="gamedata\configs\ui\textures_descr\ui_cmo_icons.xml" destination="gamedata\configs\ui\textures_descr\ui_cmo_icons.xml" />
+                <file source="gamedata\textures\ui\cmo_icons.dds" destination="gamedata\textures\ui\cmo_icons.dds" />
+                <file source="gamedata\scripts\context_menu_overhaul.script" destination="gamedata\scripts\context_menu_overhaul.script" />
+                <file source="gamedata\scripts\context_menu_overhaul_mcm.script" destination="gamedata\scripts\context_menu_overhaul_mcm.script" />
+                <file source="gamedata\scripts\context_menu_overhaul_utils.script" destination="gamedata\scripts\context_menu_overhaul_utils.script" />
+                <file source="gamedata\scripts\context_menu_overhaul_wpo.script" destination="gamedata\scripts\context_menu_overhaul_wpo.script" />
               </files>
               <typeDescriptor><type name="Recommended" /></typeDescriptor>
             </plugin>

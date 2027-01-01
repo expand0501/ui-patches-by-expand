@@ -7,7 +7,7 @@
 		<text>UI Patches by Expand</text>
 	</string>
 	<string id="ui_mcm_ui_patches_credits">
-		<text>Версия 1.6.0-test4, автор Expand. Небольшие правки интерфейса. Здесь показаны только правки, выбранные в установщике.</text>
+		<text>Версия 1.6.0-test5, автор Expand. Небольшие правки интерфейса. Здесь показаны только правки, выбранные в установщике.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_sec_health">
 		<text>ИНДИКАТОР ЗДОРОВЬЯ</text>
@@ -248,5 +248,62 @@
 	</string>
 	<string id="ui_mcm_ui_patches_save_name_desc">
 		<text>Окно сохранения предлагает «имя - hardsave_N». Его можно изменить. Действует при следующем открытии окна.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_sec_context">
+		<text>МЕНЮ ПО ПРАВОЙ КНОПКЕ</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo">
+		<text>Переработанное контекстное меню</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_desc">
+		<text>Значки и более удобный порядок в меню предметов по правой кнопке. Автор: piscopancer. Выключено: обычное меню игры.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_group">
+		<text>Группировать похожие действия</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_group_desc">
+		<text>Ставит похожие действия рядом.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_separators">
+		<text>Разделители</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_separators_desc">
+		<text>Черта между группами. Работает только с группировкой.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_colors">
+		<text>Использовать цвета</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_colors_desc">
+		<text>Выделяет некоторые пункты цветом, например избранное и хлам.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_item_name">
+		<text>Пункт «Подробнее» показывает название предмета</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_item_name_desc">
+		<text>Вместо «Подробнее» пишет название предмета.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_capitalize">
+		<text>Пункты с заглавной буквы</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_capitalize_desc">
+		<text>Каждый пункт начинается с заглавной буквы.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_hide_gift">
+		<text>Скрывать пункт «Подарить»</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_hide_gift_desc">
+		<text>Убирает пункт «Подарить», на который легко нажать случайно.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_field_strip">
+		<text>Детали значками: разборка оружия</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_field_strip_desc">
+		<text>Для Weapon Parts Overhaul.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_maintenance">
+		<text>Детали значками: обслуживание</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_maintenance_desc">
+		<text>Для Weapon Parts Overhaul.</text>
 	</string>
 </string_table>

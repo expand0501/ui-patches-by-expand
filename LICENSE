@@ -15,5 +15,7 @@ publish a fixed or changed version) if you:
 - release your changed version under the same license (CC BY-NC-SA 4.0).
 The summary is for convenience only; the full license text is what applies.
 
-Not covered: S.T.A.L.K.E.R. Anomaly, G.A.M.M.A. and other mods this mod works with or
+Not covered: Context Menu Overhaul by piscopancer (https://github.com/piscopancer/stalker-anomaly-context-menu-overhaul), included
+here with credit: the context_menu_overhaul*.script files, configs/plugins/context_menu_overhaul/menu.ltx,
+ui_cmo_icons.xml and cmo_icons.dds. Also not covered: S.T.A.L.K.E.R. Anomaly, G.A.M.M.A. and other mods this mod works with or
 refers to. They belong to their authors.

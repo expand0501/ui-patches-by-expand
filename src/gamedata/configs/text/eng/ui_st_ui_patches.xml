@@ -7,7 +7,7 @@
 		<text>UI Patches by Expand</text>
 	</string>
 	<string id="ui_mcm_ui_patches_credits">
-		<text>Version 1.6.0-test4, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
+		<text>Version 1.6.0-test5, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_sec_health">
 		<text>HEALTH DISPLAY</text>
@@ -248,5 +248,62 @@
 	</string>
 	<string id="ui_mcm_ui_patches_save_name_desc">
 		<text>The save window suggests &quot;name - hardsave_N&quot;. You can change it. Applies the next time you open the window.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_sec_context">
+		<text>RIGHT-CLICK MENU</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo">
+		<text>Context Menu Overhaul</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_desc">
+		<text>Icons and a cleaner layout for the right-click menu of items. By piscopancer. Off: the game&apos;s own menu.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_group">
+		<text>Group related actions</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_group_desc">
+		<text>Puts actions of one kind next to each other.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_separators">
+		<text>Separators</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_separators_desc">
+		<text>A line between the groups. Needs grouping on.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_colors">
+		<text>Use colors</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_colors_desc">
+		<text>Colors some entries, for example favorite and junk.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_item_name">
+		<text>Details entry shows the item name</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_item_name_desc">
+		<text>The details entry is labelled with the item&apos;s name.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_capitalize">
+		<text>Capitalize entries</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_capitalize_desc">
+		<text>Every entry starts with a capital letter.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_hide_gift">
+		<text>Hide the gift entry</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_hide_gift_desc">
+		<text>Removes the gift entry, which is easy to click by mistake.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_field_strip">
+		<text>Weapon parts as icons: field strip</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_field_strip_desc">
+		<text>For Weapon Parts Overhaul.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_maintenance">
+		<text>Weapon parts as icons: maintenance</text>
+	</string>
+	<string id="ui_mcm_ui_patches_cmo_maintenance_desc">
+		<text>For Weapon Parts Overhaul.</text>
 	</string>
 </string_table>

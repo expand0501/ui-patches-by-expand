@@ -17,3 +17,9 @@ From the review of 2026-12-28, kept since 0.8.1. Numbers: `reviews/2026-12-28-fu
 - Every listed cell gets its marks set again, shown or hidden: cells are reused between categories | `mark` | 1.5.0
 - With its switch off a 1.5.0 patch behaves as the game; with the separate mod it replaces enabled it patches nothing | `enabled`, `on_game_start` / `on_mcm_load` in `uip_craft_marks`, `uip_mcm_tab_mcm`, `uip_save_name` | 1.5.0
 - The save count rises only on a confirmed save and travels in the save | `SaveFile` patch, `save_state` in `uip_save_name` | 1.5.0
+
+## Right-click menu (Context Menu Overhaul)
+
+- Switch `cmo` off: every patched function only calls the game's own, also on a menu shifted while it was on (list position
+  restored, part tooltip hidden). Tested: `tests/unit/context_menu_test.lua`.
+- The separate mod's files have the same names; only a copy with `uip_cmo` shows options on the MCM page.

@@ -1,4 +1,4 @@
-UI Patches by Expand 1.6.0-test4
+UI Patches by Expand 1.6.0-test5
 
 Небольшие правки интерфейса. Выбираются в установщике:
 
@@ -14,6 +14,8 @@ UI Patches by Expand 1.6.0-test4
 - Camo Dot Position: точка камуфляжа 3DSS не закрывает название оружия. Нужен 3D Shader Scopes.
 - Health Use Preview: здоровье после применения лекарства при наведении. Нужен Body Health System.
 - Pharmacokinetics Tolerance: привыкание к препаратам в подсказках и колесе. Нужен Gameplay Pharmacokinetics.
+- Context Menu Overhaul (автор piscopancer): значки, группы и разделители в меню предметов по правой кнопке. Включение и настройки: MCM.
+  Ничего не требует. Заменяет отдельный мод: отключите его. https://github.com/piscopancer/stalker-anomaly-context-menu-overhaul
 - Context Menu Extra Icons: значки для пунктов контекстного меню без значка. Нужен Context Menu Overhaul.
 - Craft List Marks: галочка на том, что можно создать; патроны для ваших стволов подписаны названием оружия и идут первыми. Заменяет Crafting UI Tweaks.
 - MCM Remembers Last Tab: MCM открывается на последней странице, поиск фильтрует по мере ввода. По одноимённому моду; поиск — simonwdev. Требуется MCM.

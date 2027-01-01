@@ -2,6 +2,9 @@
 
 ## 1.6.0-test4
 
+- New patch, Context Menu Overhaul by piscopancer (ticked in the installer): icons, groups and separators in the right-click menu of
+  items. It now has an on/off switch, and its settings are on the UI Patches page in MCM, starting from their defaults.
+  Disable the separate Context Menu Overhaul mod.
 - Aligned Health Display is now its own mod, Expanded BHS HUD: install it to keep the display. Your background and warning settings carry over.
 - Craft List Marks: the tick is a faded moss green on a dark disc and sits a little higher, so it is easier to see on busy icons.
 - Context Menu Extra Icons: an icon for Corpse Dragging's "Pour on the body".
