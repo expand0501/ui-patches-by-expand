@@ -59,14 +59,7 @@ Fade (Expand, 2026-12-25).
   order; keep the file name early in the alphabet). PDA Expanded's place name row is measured through its `pdax_news_header.sender_place` (2.14.5+; older: it can stick out).
 - Message align (Expand, 2026-12-26; not a wider panel): `ActorMenu.get_messages_menu()` moves left, 6.9 units (13 px) on 16:9, so
   that the panel's edge meets the one of `ui_hud_bhs_bg`; only with `message_bg` on. **Fixed:** the distance.
-- Aligned health display (Expand, 2026-12-29; `modxml_uip_health_hud.script`): one layout and look (UI Rework's) for UI Rework and the default
-  interface, the current size, letters above the bars (own 6 x 7 bold glyphs, Expand 1.5.0; 6 x 8 was too big, 5 x 7 bold hard to read; in line with the white of the bars, not their frames; the long rows end there too). Total health (cross) is a bar as thick as the cross with a dark line every 10 %, PSY (psi sign) and stamina are lines at the bottom; all stay while the inventory is open; radiation is squares on top only above 1 %
-  (**fixed**), the whole bar from white to a brighter version of the lost-health red (**fixed**). **MCM:** `health_hud` (on; after loading a save),
-  `health_hud_plate` (0-80 %, default 30, 0 = none; at once), `health_hud_radiation` (on; at once). The radiation bar is SidHUD's own, so what other
-  mods write into it counts (Radiation FX: 0 without a charged Geiger counter); drawn by our own bar in whole squares. **Warnings** (Expand, 1.4.0; **MCM**
-  `health_hud_warnings`, on, at once; **fixed:** 3 points, 1 s, pulse 1.5 s): colors of body part, letter and bar, table in `tests.md` 51; never white (Expand, 2027-01-01). Pictures at 2x. Limb bars (Expand, 2026-12-30, "bars A"): closed dark red frame, no end line, darker edge rows as in the original. Off with Dynamic Aspect Ratio Tweaks.
-  **Body figure** (Expand, 2027-01-01; why: `docs/notes.md`; **fixed**, no own switch): own HUD static `uip_hh_figure`. Body white to red from 90 % total health, pulse at 30 % or less;
-  hurt limb red inside by itself, the darker the worse, edge in the body's color (a bright edge read as healthier), at 0 very dark red (70,8,8; black looked off to Expand); yellow edge and flash = temporary healing. Warnings off: colors stay, no pulse or blink.
+- The health display left for its own mod, `mods/expanded-bhs-hud` (Expand, 2027-01-01; 1.6.0-test4).
 - Minimal Loading Screen (Expand, 2026-12-30; from `gamma-minimal-loading-screen`): installer option, ticked (`Recommended`). `loadscreen.script`
   (marker `uip_loadscreen`), opaque atlas (backdrop alpha, pixel rows 0-1539 except the bar slot x 516-1535 y 1196-1207) and black side panels.
   **MCM** `loading_tips` (off). Must win over G.A.M.M.A. UI and CS Eden loading screens.
@@ -79,7 +72,7 @@ Fade (Expand, 2026-12-25).
 
 ## Tools and tests
 
-- `tools/make_background.py` (UI Rework), `make_background_game.py` (default inventory), `make_layout.py` (slot art and layout), `make_mag_slots.py` (mag strip), `make_icons.py`, `make_message_bg.py`, `make_health_hud.py` (health display), `grip_pictos.py`.
+- `tools/make_background.py` (UI Rework), `make_background_game.py` (default inventory), `make_layout.py` (slot art and layout), `make_mag_slots.py` (mag strip), `make_icons.py`, `make_message_bg.py`, `grip_pictos.py`.
 - `tests/unit/`; in-game list `tests.md`.
 
 ## Related installed mods
@@ -104,7 +97,6 @@ Fade (Expand, 2026-12-25).
   Pictures: `tools/make_craft_marks.py`. MCM Remembers Last Tab and Manual Save Auto-Titling, taken over with credit (search
   fixes: simonwdev). Each an installer option with an MCM switch (**MCM** `craft_marks`, `mcm_memory`, `save_name`, all on).
   Not seen in game: one-cell ammo (no Kos GRIP icons).
-- **1.6.0 body figure (Expand, 2027-01-01, "C"):** Expand tried it in game: looks good. Autotest (suite uiphud) not run on it; tests 53-58 not ticked one by one.
 - 1.0.0 (2026-12-28): first public release, same code as 0.8.1. 1.0.1: no empty second row in the mag strip (`arrange`: one normal row,
   one row of narrower cells, then two rows). 1.0.2: in the default inventory narrower cells use the whole panel width (10.7 cells).
 - 1.0.3: the grids drop hidden items themselves (`filter_refill`); the mod that fills them unfiltered on a player's setup is unknown (`docs/history.md`).

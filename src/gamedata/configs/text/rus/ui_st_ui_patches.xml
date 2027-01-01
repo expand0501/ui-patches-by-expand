@@ -7,7 +7,7 @@
 		<text>UI Patches by Expand</text>
 	</string>
 	<string id="ui_mcm_ui_patches_credits">
-		<text>Версия 1.6.0-test3, автор Expand. Небольшие правки интерфейса. Здесь показаны только правки, выбранные в установщике.</text>
+		<text>Версия 1.6.0-test4, автор Expand. Небольшие правки интерфейса. Здесь показаны только правки, выбранные в установщике.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_sec_health">
 		<text>ИНДИКАТОР ЗДОРОВЬЯ</text>
@@ -101,30 +101,6 @@
 	</string>
 	<string id="ui_mcm_ui_patches_health_preview_desc">
 		<text>Наведите курсор на лечебный предмет в инвентаре или колесе быстрых действий: индикатор покажет здоровье после применения. Применяется сразу.</text>
-	</string>
-	<string id="ui_mcm_ui_patches_health_hud">
-		<text>Новый индикатор здоровья</text>
-	</string>
-	<string id="ui_mcm_ui_patches_health_hud_desc">
-		<text>В установщике - Aligned Health Display: ровные полосы Body Health System, внизу широкая полоса здоровья и линия пси-здоровья, видны и при открытом инвентаре. Тело краснеет, когда падает здоровье, а раненая часть тела краснеет внутри сама по себе; очень тёмный красный: у этой части 0. Жёлтый край: временное лечение. Выкл.: индикатор вашего интерфейса. Применяется после загрузки сохранения.</text>
-	</string>
-	<string id="ui_mcm_ui_patches_health_hud_plate">
-		<text>- Затемнение фона, %</text>
-	</string>
-	<string id="ui_mcm_ui_patches_health_hud_plate_desc">
-		<text>Насколько тёмный фон у индикатора здоровья. 0 = без фона. Применяется сразу.</text>
-	</string>
-	<string id="ui_mcm_ui_patches_health_hud_radiation">
-		<text>- Полоса радиации</text>
-	</string>
-	<string id="ui_mcm_ui_patches_health_hud_radiation_desc">
-		<text>Квадраты над полосами здоровья, пока вы облучены; с ростом радиации они краснеют. Нужен G.A.M.M.A. Minimalist HUD (входит в GAMMA). Применяется сразу.</text>
-	</string>
-	<string id="ui_mcm_ui_patches_health_hud_warnings">
-		<text>- Цветные предупреждения</text>
-	</string>
-	<string id="ui_mcm_ui_patches_health_hud_warnings_desc">
-		<text>Пульсирует красным: голова или торс на грани смерти; всё тело: здоровье 30% или ниже. Пульсирует жёлтым: у головы или торса осталось только временное лечение. Короткая жёлтая вспышка: закончилась единица временного лечения. Мигает красным: попадание. Красная буква: рука или нога слишком слаба, действует штраф. Применяется сразу.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_camo_dot">
 		<text>Убрать точку камуфляжа с названия оружия</text>

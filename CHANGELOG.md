@@ -1,18 +1,10 @@
 # Changelog
 
-## 1.6.0-test3
+## 1.6.0-test4
 
-- Aligned Health Display: the body figure shows your health. The whole body goes from white to red as your health drops and pulses at 30% or
-  less; a hurt body part turns red inside by itself, the darker the worse, and very dark red at 0. A yellow edge means temporary healing, a
-  yellow flash that a point of it wore off.
-- Aligned Health Display: health is a thick bar with a cross above PSY and stamina, in the color of the body, with a line every 10%. Everything above it sits a little higher.
-- Aligned Health Display: the PSY sign is pale violet, the stamina sign pale green, the radiation sign pale orange.
-- Aligned Health Display: the PSY line no longer disappears while the inventory or another window is open.
-- Health warnings: a hit blinks bright red, dark red, bright red; critical head or torso pulses between dark and bright red. No more white in them.
+- Aligned Health Display is now its own mod, Expanded BHS HUD: install it to keep the display. Your background and warning settings carry over.
 - Craft List Marks: the tick is a faded moss green on a dark disc and sits a little higher, so it is easier to see on busy icons.
 - Context Menu Extra Icons: an icon for Corpse Dragging's "Pour on the body".
-- Aligned Health Display: the dark outline of the PSY and stamina lines is even, 1 pixel above and below. It was heavier
-  at the bottom.
 
 ## 1.5.0
 

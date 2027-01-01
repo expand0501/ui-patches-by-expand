@@ -82,26 +82,3 @@ Restart the game first (new script file).
     pistols (one cell), picture not cut off.
 48. After the cleanup, with a little tolerance to a medicine: its tooltip in the inventory has the tolerance line and the quick wheel
     its dot under the pictogram. Open and close the pause menu, look again: the same, in the inventory and in tooltips outside it.
-
-## Aligned health display (1.3.0)
-
-49. UI Rework, then the default interface: all bars and icons start and end at the same edges, white limb bars sit in the middle of their closed red
-    frames (no line at the end, edge rows a little darker), letters start and end with the white of the bars,
-    the cross, PSY and stamina signs are under each other. Radiation: squares on top, gone when clean.
-50. MCM: background 0, 30, 80 % and the radiation bar off and on, at once. Aligned display off, load a save: the installed display is back.
-
-## Health warnings (1.4.0)
-
-51. Danger (head or torso at 3 or less): body part, letter and bar pulse dark to bright red. Hit: they blink bright, dark, bright red, lost part
-    of the bar lighter, fades in 1 s; no white in either. Only temporary healing left
-    (head, torso): body part and bar pulse yellow, the letter stays white. Weak arm or leg: steady red letter. MCM switch off: none of it, at once; the figure keeps its colors.
-52. During a warning press BHS's display key three times: colors are on top of the bars again a few seconds later. Hover a medkit: preview, no colored bars.
-
-## Body figure (1.6.0)
-
-53. Total health 100 to 0 %: body, cross and health bar go from white to red together from 90 % on, dark lines every 10 % in the bar, slow dark red pulse at 30 % or less.
-54. A limb hurt at full health is clearly red inside, its edge has the color of the body; at 0 it is very dark red, not black. On a red body it is darker than the body.
-55. Medicine with temporary healing: yellow edge on the limb; each lost point (one per minute) flashes yellow and leaves the limb darker.
-56. Display key of BHS: bars only shows the figure, the health bar and the PSY line without letters and signs; off shows nothing; nothing of the old figure is ever seen.
-57. Open the inventory, a stash, trade and the PDA: figure, health, PSY, stamina, radiation row and status icons stay, unless the window itself covers them. Closing changes nothing.
-58. Wearable Devices, HUD tab, "Psy bar" off: the PSY line is gone, also in the inventory.

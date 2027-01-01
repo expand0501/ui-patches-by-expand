@@ -1,6 +1,6 @@
 {
   "name": "UI Patches by Expand",
-  "version": "1.6.0-test3",
+  "version": "1.6.0-test4",
   "zip": "UI_Patches_by_Expand_{version}",
   "versionFiles": [
     "src/README_EN.txt",
@@ -15,7 +15,6 @@
     "src/gamedata/scripts/ui_mag_slots.script",
     "src/gamedata/scripts/uip_trade_grid.script",
     "src/gamedata/scripts/bhs_use_preview.script",
-    "src/gamedata/scripts/modxml_uip_health_hud.script",
     "src/gamedata/scripts/pharma_tolerance_display.script",
     "src/gamedata/scripts/transition_hud_fade.script",
     "src/gamedata/scripts/modxml_uip_message_bg.script",

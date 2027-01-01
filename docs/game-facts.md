@@ -15,9 +15,4 @@ fact | source | mirror | date
 - `Add_Mag_Icon_Text` leaves out manual cells and places its labels from `self.H`; without a section it only hides them | `z_item_icon_info.script:745-770` | UI Rework 1.6.3, Item UI Improvements | 2026-12-28
 - Two clicks within 400 ms in one container are a double-click, also on two different cells | `utils_ui.script:2058-2064` | anomaly-1.5.3 | 2026-12-29
 - The mags mod's Alt+click toggles the mag of the cell after every `On_Mouse1`, double-clicks included | `magazines_loadout_sounds.script:60-65` | G.A.M.M.A. Magazine Pouches | 2026-12-29
-- `ui_custom_msgs.xml` is read at every level load, before `maingame.xml`; HUD statics take `auto_static` children from it | `UIGameCustom.cpp:276-290`, `UIXmlInit.cpp` (InitWindow) | xray-monolith-baseline | 2026-12-29
 - A progress bar with `min_color`, `middle_color`, `max_color` blends its color by its position | `UIProgressBar.cpp` (UpdateProgressBar) | xray-monolith-baseline | 2026-12-29
-- HUD statics are drawn in the order they were added; `std::sort` runs over them every frame and keeps equal ones in order only up to 32 | `UIGameCustom.cpp:58-88` | xray-monolith-baseline | 2026-12-29
-- BHS makes its bars one per 0.2 s after every switch, `bhs_health_leftleg_bar` last; `hud_blink_timer` = time of a limb's last hit, `timedhp` = points that wear off; head or torso at 0 kills | `zzz_player_injuries.script` (HUDUpdate, PartialDamage) | G.A.M.M.A. Medications Balance | 2026-12-29
-- BHS's body bar has the range 0-111 (4:3: 0-100) because its picture is higher than the figure | `ui_body_health.xml` | gamma-main, UI Rework 1.6.3 | 2026-12-29
-- SidHUD shows its radiation bar only in `Refresh`, sets it every 100 ms | `ui_sidhud_mcm.script` | gamma-main | 2026-12-29

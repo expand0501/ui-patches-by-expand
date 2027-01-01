@@ -2,7 +2,7 @@
 -- Reset_opt, CacheValue and GetCurrentValue do with preconditions and on_selection_functor.
 local T = require("harness")
 
-local PATCHES = { "modxml_uip_health_hud", "bhs_use_preview", "ui_wearable_slots", "ui_mag_slots", "zzz_xp_no_grenade_names",
+local PATCHES = { "bhs_use_preview", "ui_wearable_slots", "ui_mag_slots", "zzz_xp_no_grenade_names",
 	"zzz_xp_camo_icon_pos", "pharma_tolerance_display", "modxml_uip_message_bg", "transition_hud_fade", "loadscreen", "uip_fps_counter",
 	"uip_craft_marks", "uip_mcm_tab_mcm", "uip_save_name" }
 
@@ -71,7 +71,7 @@ end)
 
 T.test("a switch hides and shows its settings at once and keeps the scroll position", function()
 	local d = open(PATCHES)
-	for switch, settings in pairs({ health_hud = { "health_hud_plate", "health_hud_radiation", "health_hud_warnings" }, mag_slots = { "mag_slot_size" },
+	for switch, settings in pairs({ mag_slots = { "mag_slot_size" },
 		wheel_dots = { "wheel_min_level" }, message_bg = { "message_bg_strength", "message_bg_align" } }) do
 		for _, on in ipairs({ false, true }) do
 			d.draws = 0
@@ -86,12 +86,12 @@ T.test("a switch hides and shows its settings at once and keeps the scroll posit
 end)
 
 T.test("a saved off switch hides its settings when the page opens", function()
-	local d = open(PATCHES, { health_hud = false })
-	T.ok(d.shown.health_hud and not d.shown.health_hud_plate and d.shown.health_preview)
+	local d = open(PATCHES, { mag_slots = false })
+	T.ok(d.shown.mag_slots and not d.shown.mag_slot_size and d.shown.mag_caliber)
 end)
 
 T.test("Default resets hidden settings too, in one drawing", function()
-	local d, M = open(PATCHES, { health_hud = false, health_hud_plate = 80 })
+	local d, M = open(PATCHES, { mag_slots = false, mag_slot_size = 100 })
 	d:Reset_opt(d.last_curr_tree, nil, { def = true })
 	T.eq(d.draws, 1)
 	-- the settings of a switch that is off by default stay as they are, like every hidden option in MCM
@@ -103,7 +103,7 @@ end)
 T.test("another page is not redrawn", function()
 	local d = open(PATCHES)
 	d.last_path = "other"
-	d:CacheValue("health_hud", false)
+	d:CacheValue("mag_slots", false)
 	T.eq(d.draws, 0)
 end)
 

@@ -16,7 +16,6 @@ Twenty small interface patches for **S.T.A.L.K.E.R. Anomaly** and **G.A.M.M.A.**
 | Pistol Icon Size | normal icon size for the Colt M1911 Anarchy and the Korth. | GAMMA Overhaul for Attachable Tacticoolness |
 | Camo Dot Position | the camouflage dot no longer covers the gun name. | 3D Shader Scopes |
 | Health Use Preview | shows your health after using the medicine under the cursor. | Body Health System |
-| Aligned Health Display | one tidy layout of the health display with PSY health, radiation and color warnings; the body figure shows your health and every hurt body part. Settings in MCM. | Body Health System |
 | Pharmacokinetics Tolerance | drug tolerance in tooltips and the quick wheel. | Gameplay Pharmacokinetics |
 | Context Menu Extra Icons | icons for right-click entries that have none. | Context Menu Overhaul |
 | Craft List Marks | a tick on what you can craft now; ammo for your equipped guns shows the gun name and comes first. Replaces Crafting UI Tweaks. | nothing |
@@ -71,7 +70,6 @@ do not use it commercially and keep the same license.
 | Pistol Icon Size | обычный размер иконок Colt M1911 Anarchy и Korth. | GAMMA Overhaul for Attachable Tacticoolness |
 | Camo Dot Position | точка камуфляжа больше не закрывает название оружия. | 3D Shader Scopes |
 | Health Use Preview | показывает здоровье после применения лекарства под курсором. | Body Health System |
-| Aligned Health Display | единый ровный вид индикатора здоровья с пси-здоровьем, радиацией и цветными предупреждениями; фигура показывает здоровье и каждую раненую часть тела. Настройки в MCM. | Body Health System |
 | Pharmacokinetics Tolerance | привыкание к препаратам в подсказках и быстром колесе. | Gameplay Pharmacokinetics |
 | Context Menu Extra Icons | значки для пунктов контекстного меню, у которых их нет. | Context Menu Overhaul |
 | Craft List Marks | галочка на том, что можно создать; патроны для ваших стволов подписаны названием оружия и идут первыми. Заменяет Crafting UI Tweaks. | ничего |

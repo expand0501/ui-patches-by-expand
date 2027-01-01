@@ -1,6 +1,0 @@
-<w>
-	<!-- one letter or bar of a warning: modxml_uip_health_hud.script gives it its place and picture -->
-	<picture x="0" y="0" width="10" height="10" stretch="1">
-		<texture>uip_hh_limb_warn</texture>
-	</picture>
-</w>
