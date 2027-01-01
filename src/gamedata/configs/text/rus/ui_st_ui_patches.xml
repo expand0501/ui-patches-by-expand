@@ -7,7 +7,7 @@
 		<text>UI Patches by Expand</text>
 	</string>
 	<string id="ui_mcm_ui_patches_credits">
-		<text>Версия 1.6.0-test10, автор Expand. Небольшие правки интерфейса. Здесь показаны только правки, выбранные в установщике.</text>
+		<text>Версия 1.6.0, автор Expand. Небольшие правки интерфейса. Здесь показаны только правки, выбранные в установщике.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_sec_health">
 		<text>ИНДИКАТОР ЗДОРОВЬЯ</text>

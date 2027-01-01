@@ -101,8 +101,9 @@ Fade (Expand, 2026-12-25).
 
 - 1.6.0-test8 Clean Hide HUD, live link 2027-01-02 on `Claude Test`: messages, health figure and bars, status icons hidden
   and back (screenshots). Not seen: faction patch on an NPC, ammo popup, companion list, compass, disguise meter.
-- 1.6.0-test5: Context Menu Overhaul merged in; not played yet (right-click menu, field strip, MCM switch). Before a release
-  Expand may want piscopancer's OK.
+- **1.6.0 released 2027-01-02** (= test10).
+- 1.6.0-test5: Context Menu Overhaul merged in; not played yet (right-click menu, field strip, MCM switch). 
+  Released without asking piscopancer (Expand knows there is no license).
 - **1.5.0 released 2026-12-31** (= test10). In it (Expand, 2026-12-31): gun name in the small pixel font; ammo several equipped guns take: "AK-74N +1" (first gun by slot 3, 2, 1;
   same name counted once). A pistol in the knife slot (1) counts.
 - **1.5.0-test9 (Expand, 2026-12-30), seen in game 2026-12-31 on `Claude Test`:** craft list marks (own code; idea: Crafting UI

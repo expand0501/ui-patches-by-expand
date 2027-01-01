@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.6.0-test7
+## 1.6.0
 
 - New patch, Clean Hide HUD (ticked): the Hide HUD key also hides messages, on-screen text, the faction patch, health and disguise
   display, status icons, radiation bar, compass, magazine and companion displays. On/off in MCM.

@@ -1,6 +1,6 @@
 # UI Patches by Expand
 
-Twenty small interface patches for **S.T.A.L.K.E.R. Anomaly** and **G.A.M.M.A.** in one installer. Take only the ones you want.
+Twenty-two small interface patches for **S.T.A.L.K.E.R. Anomaly** and **G.A.M.M.A.** in one installer. Take only the ones you want.
 
 **[Download (latest release)](https://github.com/expand0501/ui-patches-by-expand/releases/latest)** · [Русский](#русский)
 
@@ -59,7 +59,7 @@ do not use it commercially and keep the same license.
 
 ## Русский
 
-Двадцать небольших правок интерфейса для **S.T.A.L.K.E.R. Anomaly** и **G.A.M.M.A.** в одном установщике. Ставьте только нужные.
+Двадцать две небольшие правки интерфейса для **S.T.A.L.K.E.R. Anomaly** и **G.A.M.M.A.** в одном установщике. Ставьте только нужные.
 
 **[Скачать (последняя версия)](https://github.com/expand0501/ui-patches-by-expand/releases/latest)**
 
