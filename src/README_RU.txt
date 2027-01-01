@@ -1,4 +1,4 @@
-UI Patches by Expand 1.6.0-test6
+UI Patches by Expand 1.6.0-test7
 
 Небольшие правки интерфейса. Выбираются в установщике:
 
@@ -11,7 +11,7 @@ UI Patches by Expand 1.6.0-test6
 - SVUI HD Stat Icons: чёткие значки характеристик в подсказках. Нужна GAMMA; работает и с UI Rework.
 - Trade Grid Fix: нет линий сетки вокруг кнопок торговли. Нужен UI Rework G.A.M.M.A. Style.
 - Pistol Icon Size: обычный размер иконок Colt M1911 Anarchy и Korth. Нужен GAMMA Overhaul for Attachable Tacticoolness.
-- Wide Pistol Icons: пистолеты в две клетки шириной, картинки из Kos' GRIP (у части пистолетов их нет, они остаются как есть). Нужны GAMMA Overhaul for Attachable Tacticoolness и Kos' GRIP.
+- Wide Pistol Icons: пистолеты в две клетки шириной; несколько крупных занимают 2x2 или 3x1. Нужны GAMMA Overhaul for Attachable Tacticoolness и Kos' GRIP.
 - Camo Dot Position: точка камуфляжа 3DSS не закрывает название оружия. Нужен 3D Shader Scopes.
 - Health Use Preview: здоровье после применения лекарства при наведении. Нужен Body Health System.
 - Pharmacokinetics Tolerance: привыкание к препаратам в подсказках и колесе. Нужен Gameplay Pharmacokinetics.

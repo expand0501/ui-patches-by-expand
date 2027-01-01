@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
-  <moduleName>UI Patches by Expand 1.6.0-test6</moduleName>
+  <moduleName>UI Patches by Expand 1.6.0-test7</moduleName>
   <requiredInstallFiles>
     <file source="README_EN.txt" destination="README_EN.txt" />
     <file source="README_RU.txt" destination="README_RU.txt" />
@@ -98,7 +98,7 @@
               <typeDescriptor><type name="Optional" /></typeDescriptor>
             </plugin>
             <plugin name="Wide Pistol Icons">
-              <description>Pistols two cells wide, with Kos' GRIP pictures. Requires GAMMA Overhaul for Attachable Tacticoolness and Kos' GRIP.&#10;&#10;Пистолеты в две клетки шириной, картинки из Kos' GRIP. Требуются GAMMA Overhaul for Attachable Tacticoolness и Kos' GRIP.</description>
+              <description>Pistols two cells wide; a few big ones take 2x2 or 3x1. Requires GAMMA Overhaul for Attachable Tacticoolness and Kos' GRIP.&#10;&#10;Пистолеты в две клетки шириной; несколько крупных занимают 2x2 или 3x1. Требуются GAMMA Overhaul for Attachable Tacticoolness и Kos' GRIP.</description>
               <files>
                 <file source="gamedata\configs\mod_system_zzzzzzzzzzzzzzzzzzzzzz_uip_wide_pistols.ltx" destination="gamedata\configs\mod_system_zzzzzzzzzzzzzzzzzzzzzz_uip_wide_pistols.ltx" />
               </files>

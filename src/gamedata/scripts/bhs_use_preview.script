@@ -1,4 +1,4 @@
--- UI Patches by Expand 1.6.0-test6: health use preview
+-- UI Patches by Expand 1.6.0-test7: health use preview
 -- While an item is hovered, the Body Health System bars show the state after using it.
 -- Overall health: inventory and quick action wheel (picture HUD).
 -- Limbs: quick action wheel only; in the inventory BHS already previews them itself.
