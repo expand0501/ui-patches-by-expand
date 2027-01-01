@@ -76,7 +76,7 @@ Fade (Expand, 2026-12-25).
   for the settings and the switch (marker `uip_cmo`; `_mcm` is a comment-only override). **MCM** `cmo` (on) and `cmo_*` (upstream defaults).
   The upstream repository has no license (checked 2027-01-02; Expand was told), so LICENSE leaves these files out.
 - Clean Hide HUD (Expand, 2027-01-02): installer option, ticked; **MCM** `clean_hud` (on). While `hud_draw` is off (100 ms poll) hides
-  Revival System's list (`revival_system_hud.script`) plus mag HUD, ammo popup (closed) and companion list. Kept (Expand): crosshair,
+  Revival System's list (`revival_system_hud.script`) plus the game's on-screen text (Expand, 2027-01-02; quest timers stay), mag HUD, ammo popup (closed) and companion list. Kept (Expand): crosshair,
   sounds, screen effects. Not hidden: AmmoCheck's text message (local to its script, shows only on a check).
 - Menu icons: DLTX patch of CMO `menu.ltx`; pictures from `tools/make_icons.py`, new ones at the end of `NAMES`.
 

@@ -1,4 +1,4 @@
--- UI Patches by Expand 1.6.0-test8: settings of all patches, and what several of them share.
+-- UI Patches by Expand 1.6.0-test10: settings of all patches, and what several of them share.
 -- Always installed. The page shows only the patches the installer put in.
 -- luacheck: globals uip_clean_hud uip_fps_counter uip_craft_marks uip_mcm_tab_mcm uip_save_name
 

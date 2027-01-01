@@ -2,7 +2,7 @@
 
 ## 1.6.0-test7
 
-- New patch, Clean Hide HUD (ticked): the Hide HUD key also hides messages, the faction patch, health and disguise
+- New patch, Clean Hide HUD (ticked): the Hide HUD key also hides messages, on-screen text, the faction patch, health and disguise
   display, status icons, radiation bar, compass, magazine and companion displays. On/off in MCM.
 - New patch, Wide Pistol Icons (unticked): pistols take two cells (a few big ones 2x2 or 3x1); this also fixes their empty icons. Needs GAMMA Overhaul for Attachable Tacticoolness and Kos' GRIP.
 - New patch, Context Menu Overhaul by piscopancer (ticked in the installer): icons, groups and separators in the right-click menu of

@@ -9,8 +9,11 @@ local AWAY = 5000		-- x offset of the news window while off screen; as in Reviva
 local WINDOWS = { "actor_status", "ui_sidhud_mcm", "factionID_hud_mcm", "zzzz_dogma_gui_compass_05_hud",
 	"mag_hud", "axr_companions" }
 
--- custom statics: Body Health System (with its aspect ratio suffixes) and the disguise meter
-local STATICS = { "bar_disguise" }
+-- custom statics: Body Health System (with its aspect ratio suffixes) and those above
+-- the game's own text: the disguise meter, then actor_menu's messages (set_msg, set_fade_msg) and the scripted centre text.
+-- A new message makes a new static, which the next check hides.
+local STATICS = { "bar_disguise", "gameplay_notification", "showcase_notification", "notify_icon",
+	"not_enough_money_mine", "text_on_screen_center" }
 do
 	local names = { "body_health_system", "bhs_garbage", "bhs_health_bar", "bhs_stamina_bar" }
 	for _, limb in ipairs({ "head", "torso", "leftarm", "rightarm", "leftleg", "rightleg" }) do

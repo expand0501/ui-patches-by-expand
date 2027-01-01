@@ -14,6 +14,7 @@ local function load()
 	local g = { draw = true, on = true, now = 0, news = window(true, -13), bar = window(true), gone = window(false),
 		patch = window(true), off = window(false), calls = {} }
 	local statics = { bhs_health_bar_43 = g.bar, bar_disguise = g.gone }
+	g.statics = statics
 	local M = T.load_script("uip_clean_hud", {
 		-- the script reads the modules from _G by name
 		ui_patches_mcm = { get = function() return g.on end },
@@ -70,6 +71,19 @@ T.test("the message window moved back by another script is moved away again", fu
 	g.news.x = -13
 	g.tick()
 	T.eq(g.news.x, 4987)
+end)
+
+T.test("the game's on-screen text: hidden, also a message that comes later", function()
+	local g = load()
+	g.draw = false
+	g.tick()
+	local late = window(true)
+	g.statics.gameplay_notification = late
+	g.tick()
+	T.eq(late.shown, false)
+	g.draw = true
+	g.tick()
+	T.eq(late.shown, true)
 end)
 
 T.test("a load restores", function()
