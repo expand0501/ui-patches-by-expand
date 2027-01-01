@@ -1,4 +1,4 @@
-UI Patches by Expand 1.6.0-test2
+UI Patches by Expand 1.6.0-test3
 
 Small interface patches. Choose them in the installer:
 

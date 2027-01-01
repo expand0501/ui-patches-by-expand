@@ -9,10 +9,10 @@ from PIL import Image, ImageDraw, ImageFilter
 MOD = Path(__file__).resolve().parents[1]
 ROOT = MOD.parents[1]
 GD = MOD / 'src/gamedata'
-OLIVE, AMBER = (150, 172, 112), (214, 180, 108)
+MOSS, AMBER = (118, 128, 84), (214, 180, 108)
 
 
-DISC, RIM = (14, 14, 14, 225), (84, 90, 72, 255)
+DISC, RIM = (14, 14, 14, 225), (62, 62, 50, 255)
 SIZE = 36               # the mark on a 4K screen; 18 at 1080p, so each of its pixels is the mean of four
 
 
@@ -22,7 +22,7 @@ def tick():
     out = Image.new('RGBA', (18 * u, 18 * u), (*RIM[:3], 0))
     d = ImageDraw.Draw(out)
     d.ellipse((4, 4, 18 * u - 5, 18 * u - 5), fill=DISC, outline=RIM, width=u)
-    d.line([((9 + x) * u, (9 + y) * u) for x, y in ((-4.7, .3), (-1.4, 3.5), (4.7, -3.5))], fill=OLIVE + (255,), width=int(2.6 * u), joint='curve')
+    d.line([((9 + x) * u, (9 + y) * u) for x, y in ((-4.7, .3), (-1.4, 3.5), (4.7, -3.5))], fill=MOSS + (255,), width=int(2.6 * u), joint='curve')
     return out.resize((SIZE, SIZE), Image.BOX)
 
 
