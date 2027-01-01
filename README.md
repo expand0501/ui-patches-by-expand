@@ -14,6 +14,7 @@ Twenty small interface patches for **S.T.A.L.K.E.R. Anomaly** and **G.A.M.M.A.**
 | SVUI HD Stat Icons | sharper stat icons in item tooltips. | G.A.M.M.A. |
 | Trade Grid Fix | no grid lines around the buy and sell buttons. | UI Rework G.A.M.M.A. Style |
 | Pistol Icon Size | normal icon size for the Colt M1911 Anarchy and the Korth. | GAMMA Overhaul for Attachable Tacticoolness |
+| Wide Pistol Icons | pistols two cells wide, with matching pictures; some pistols have none and stay as they are. | GAMMA Overhaul for Attachable Tacticoolness and Kos' GRIP |
 | Camo Dot Position | the camouflage dot no longer covers the gun name. | 3D Shader Scopes |
 | Health Use Preview | shows your health after using the medicine under the cursor. | Body Health System |
 | Pharmacokinetics Tolerance | drug tolerance in tooltips and the quick wheel. | Gameplay Pharmacokinetics |
@@ -69,6 +70,7 @@ do not use it commercially and keep the same license.
 | SVUI HD Stat Icons | чёткие значки характеристик в подсказках предметов. | G.A.M.M.A. |
 | Trade Grid Fix | убирает линии сетки вокруг кнопок покупки и продажи. | UI Rework G.A.M.M.A. Style |
 | Pistol Icon Size | обычный размер иконок Colt M1911 Anarchy и Korth. | GAMMA Overhaul for Attachable Tacticoolness |
+| Wide Pistol Icons | пистолеты в две клетки шириной, с подходящими картинками; у части пистолетов их нет, они остаются как есть. | GAMMA Overhaul for Attachable Tacticoolness и Kos' GRIP |
 | Camo Dot Position | точка камуфляжа больше не закрывает название оружия. | 3D Shader Scopes |
 | Health Use Preview | показывает здоровье после применения лекарства под курсором. | Body Health System |
 | Pharmacokinetics Tolerance | привыкание к препаратам в подсказках и быстром колесе. | Gameplay Pharmacokinetics |

@@ -1,7 +1,8 @@
 # Changelog
 
-## 1.6.0-test4
+## 1.6.0-test6
 
+- New patch, Wide Pistol Icons (unticked): pistols take two cells, with Kos' GRIP pictures; this also fixes their empty icons. Needs GAMMA Overhaul for Attachable Tacticoolness and Kos' GRIP.
 - New patch, Context Menu Overhaul by piscopancer (ticked in the installer): icons, groups and separators in the right-click menu of
   items. It now has an on/off switch, and its settings are on the UI Patches page in MCM, starting from their defaults.
   Disable the separate Context Menu Overhaul mod.
