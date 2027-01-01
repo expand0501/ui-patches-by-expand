@@ -1,4 +1,4 @@
-UI Patches by Expand 1.6.0-test7
+UI Patches by Expand 1.6.0-test8
 
 Small interface patches. Choose them in the installer:
 
@@ -22,6 +22,7 @@ Small interface patches. Choose them in the installer:
 - MCM Remembers Last Tab: MCM reopens on your last page, search filters as you type. Based on the mod of the same name; search part by simonwdev. Needs MCM.
 - Save Name: the save window suggests "name - hardsave_N". Based on Manual Save Auto-Titling.
 - FPS Counter: FPS, average, 1% low and frame time in a screen corner. Off until you turn it on in MCM. Needs nothing.
+- Clean Hide HUD: the Hide HUD key also hides messages and other HUD widgets. On/off in MCM. Needs nothing.
 - Transition HUD Fade: fade to black on level changes. Needs nothing.
 - Clean Main Menu: no corner logos and no disclaimer in the main menu. Needs GAMMA.
 - Grey MCM Bars: neutral grey bars in MCM. Needs MCM.

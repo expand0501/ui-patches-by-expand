@@ -75,6 +75,9 @@ Fade (Expand, 2026-12-25).
 - Context Menu Overhaul 1.4.2 by piscopancer (Expand, 2027-01-02): own installer option, ticked; `context_menu_overhaul*.script` changed only
   for the settings and the switch (marker `uip_cmo`; `_mcm` is a comment-only override). **MCM** `cmo` (on) and `cmo_*` (upstream defaults).
   The upstream repository has no license (checked 2027-01-02; Expand was told), so LICENSE leaves these files out.
+- Clean Hide HUD (Expand, 2027-01-02): installer option, ticked; **MCM** `clean_hud` (on). While `hud_draw` is off (100 ms poll) hides
+  Revival System's list (`revival_system_hud.script`) plus mag HUD, ammo popup (closed) and companion list. Kept (Expand): crosshair,
+  sounds, screen effects. Not hidden: AmmoCheck's text message (local to its script, shows only on a check).
 - Menu icons: DLTX patch of CMO `menu.ltx`; pictures from `tools/make_icons.py`, new ones at the end of `NAMES`.
 
 ## Tools and tests
@@ -96,6 +99,8 @@ Fade (Expand, 2026-12-25).
 
 ## Open items
 
+- 1.6.0-test8 Clean Hide HUD, live link 2027-01-02 on `Claude Test`: messages, health figure and bars, status icons hidden
+  and back (screenshots). Not seen: faction patch on an NPC, ammo popup, companion list, compass, disguise meter.
 - 1.6.0-test5: Context Menu Overhaul merged in; not played yet (right-click menu, field strip, MCM switch). Before a release
   Expand may want piscopancer's OK.
 - **1.5.0 released 2026-12-31** (= test10). In it (Expand, 2026-12-31): gun name in the small pixel font; ammo several equipped guns take: "AK-74N +1" (first gun by slot 3, 2, 1;

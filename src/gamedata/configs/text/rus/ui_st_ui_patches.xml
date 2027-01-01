@@ -7,7 +7,7 @@
 		<text>UI Patches by Expand</text>
 	</string>
 	<string id="ui_mcm_ui_patches_credits">
-		<text>Версия 1.6.0-test7, автор Expand. Небольшие правки интерфейса. Здесь показаны только правки, выбранные в установщике.</text>
+		<text>Версия 1.6.0-test8, автор Expand. Небольшие правки интерфейса. Здесь показаны только правки, выбранные в установщике.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_sec_health">
 		<text>ИНДИКАТОР ЗДОРОВЬЯ</text>
@@ -125,6 +125,12 @@
 	</string>
 	<string id="ui_mcm_ui_patches_loading_tips_desc">
 		<text>Подсказки на экране загрузки в одиночной игре. Выключено: чистый экран. Применяется со следующей загрузки.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_clean_hud">
+		<text>Скрытие всего интерфейса</text>
+	</string>
+	<string id="ui_mcm_ui_patches_clean_hud_desc">
+		<text>Клавиша скрытия интерфейса прячет и сообщения, нашивку группировки, здоровье, значки состояния и прочие элементы. Применяется сразу.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_fps_counter">
 		<text>Счётчик FPS</text>

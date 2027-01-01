@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
-  <moduleName>UI Patches by Expand 1.6.0-test7</moduleName>
+  <moduleName>UI Patches by Expand 1.6.0-test8</moduleName>
   <requiredInstallFiles>
     <file source="README_EN.txt" destination="README_EN.txt" />
     <file source="README_RU.txt" destination="README_RU.txt" />
@@ -196,6 +196,13 @@
                 <file source="gamedata\textures\ui\uip_message_bg.dds" destination="gamedata\textures\ui\uip_message_bg.dds" />
               </files>
               <typeDescriptor><type name="Optional" /></typeDescriptor>
+            </plugin>
+            <plugin name="Clean Hide HUD">
+              <description>The Hide HUD key also hides messages, the faction patch, health, status icons and other HUD widgets. On/off in MCM.&#10;&#10;Клавиша скрытия интерфейса прячет и сообщения, нашивку группировки, здоровье, значки состояния и прочие элементы. Включается в MCM.</description>
+              <files>
+                <file source="gamedata\scripts\uip_clean_hud.script" destination="gamedata\scripts\uip_clean_hud.script" />
+              </files>
+              <typeDescriptor><type name="Recommended" /></typeDescriptor>
             </plugin>
             <plugin name="FPS Counter">
               <description>FPS, average, 1% low and frame time in a screen corner. Off until you turn it on in MCM.&#10;&#10;FPS, средний, 1% low и время кадра в углу экрана. Выключен, пока вы не включите его в MCM.</description>

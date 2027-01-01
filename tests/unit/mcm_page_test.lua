@@ -4,7 +4,7 @@ local T = require("harness")
 
 local PATCHES = { "bhs_use_preview", "ui_wearable_slots", "ui_mag_slots", "zzz_xp_no_grenade_names",
 	"zzz_xp_camo_icon_pos", "pharma_tolerance_display", "modxml_uip_message_bg", "transition_hud_fade", "loadscreen", "uip_fps_counter",
-	"uip_craft_marks", "uip_mcm_tab_mcm", "uip_save_name", "context_menu_overhaul" }
+	"uip_craft_marks", "uip_mcm_tab_mcm", "uip_save_name", "context_menu_overhaul", "uip_clean_hud" }
 
 -- hidden while the counter is off (its default)
 local SUB_FPS = { fps_current = true, fps_avg = true, fps_low = true, fps_frametime = true, fps_corner = true, fps_size = true }

@@ -1,0 +1,120 @@
+-- UI Patches by Expand 1.6.0-test8: Clean Hide HUD. The Hide HUD key only sets hud_draw off, which hides the game's own
+-- indicators; messages and HUD windows of mods are drawn anyway. While hud_draw is off, these are hidden too.
+-- The list and the methods are those of Revival System (revival_system_hud.script), plus mag HUD, ammo check and companions.
+
+local TICK = 100		-- ms between checks
+local AWAY = 5000		-- x offset of the news window while off screen; as in Revival System, so that both agree
+
+-- modules whose HUD window is <module>.HUD; none of them shows its own top window again
+local WINDOWS = { "actor_status", "ui_sidhud_mcm", "factionID_hud_mcm", "zzzz_dogma_gui_compass_05_hud",
+	"mag_hud", "axr_companions" }
+
+-- custom statics: Body Health System (with its aspect ratio suffixes) and the disguise meter
+local STATICS = { "bar_disguise" }
+do
+	local names = { "body_health_system", "bhs_garbage", "bhs_health_bar", "bhs_stamina_bar" }
+	for _, limb in ipairs({ "head", "torso", "leftarm", "rightarm", "leftleg", "rightleg" }) do
+		names[#names + 1] = "bhs_health_" .. limb .. "_bar"
+		names[#names + 1] = "bhs_health_" .. limb .. "_bar_green"
+	end
+	for i = 3, #names do	-- the bars also have a background
+		names[#names + 1] = names[i] .. "_bg"
+	end
+	STATICS[#STATICS + 1] = "body_health_system_text"
+	for _, suffix in ipairs({ "", "_43", "_1610" }) do
+		for _, name in ipairs(names) do
+			STATICS[#STATICS + 1] = name .. suffix
+		end
+	end
+end
+
+-- what we hid, and only that is shown again
+local statics, windows, news = {}, {}, false
+local next_at = 0
+
+-- rawget: only a module that is already loaded. The game loads script files under lower-case names; asking _G for
+-- factionID_hud_mcm would load a second, empty copy of the script.
+local function window_of(name)
+	local m = rawget(_G, name) or rawget(_G, string.lower(name))
+	local w = type(m) == "table" and m.HUD
+	return w and w.IsShown and w or nil
+end
+
+local function static_of(hud, name)
+	local cs = hud:GetCustomStatic(name)
+	return cs and cs:wnd()
+end
+
+local function news_window()
+	return ActorMenu and ActorMenu.get_messages_menu and ActorMenu.get_messages_menu()
+end
+
+function hide()
+	local hud = get_hud()
+	if not hud then return end
+	for _, name in ipairs(STATICS) do
+		local w = static_of(hud, name)
+		if w and w:IsShown() then
+			w:Show(false)
+			statics[name] = true
+		end
+	end
+	for _, name in ipairs(WINDOWS) do
+		local w = window_of(name)
+		if w and w:IsShown() then
+			w:Show(false)
+			windows[name] = true
+		end
+	end
+	-- the ammo check popup (immersive-ammo-check) is closed instead: its own close skips a hidden window, and it would come
+	-- back with the HUD long after the check
+	if window_of("mag_check_ui") and window_of("mag_check_ui"):IsShown() then
+		rawget(_G, "mag_check_ui").close_hud()
+	end
+	-- messages: moved off screen, not hidden. A hidden window is not updated, and a message starts its fade timer at its
+	-- first update, so all of them would pop up when the HUD comes back
+	local menu = news_window()
+	local p = menu and menu:GetWndPos()
+	if p and p.x < AWAY / 2 then
+		menu:SetWndPos(vector2():set(p.x + AWAY, p.y))
+		news = true
+	end
+end
+
+function restore()
+	local hud = get_hud()
+	if not hud then return end
+	for name in pairs(statics) do
+		local w = static_of(hud, name)
+		if w then w:Show(true) end
+	end
+	for name in pairs(windows) do
+		local w = window_of(name)
+		if w then w:Show(true) end
+	end
+	if news then
+		local menu = news_window()
+		local p = menu and menu:GetWndPos()
+		if p and p.x >= AWAY / 2 then
+			menu:SetWndPos(vector2():set(p.x - AWAY, p.y))
+		end
+	end
+	statics, windows, news = {}, {}, false
+end
+
+local function on_update()
+	local now = time_global()
+	if now < next_at then return end
+	next_at = now + TICK
+	if ui_patches_mcm.get("clean_hud") and not get_console():get_bool("hud_draw") then
+		hide()
+	elseif news or next(statics) or next(windows) then
+		restore()
+	end
+end
+
+function on_game_start()
+	RegisterScriptCallback("actor_on_update", on_update)
+	-- a load of the same level keeps the HUD and its windows, but not what this script remembers
+	RegisterScriptCallback("actor_on_net_destroy", restore)
+end

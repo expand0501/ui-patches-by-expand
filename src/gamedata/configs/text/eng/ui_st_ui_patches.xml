@@ -7,7 +7,7 @@
 		<text>UI Patches by Expand</text>
 	</string>
 	<string id="ui_mcm_ui_patches_credits">
-		<text>Version 1.6.0-test7, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
+		<text>Version 1.6.0-test8, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_sec_health">
 		<text>HEALTH DISPLAY</text>
@@ -125,6 +125,12 @@
 	</string>
 	<string id="ui_mcm_ui_patches_loading_tips_desc">
 		<text>Single-player loading tips. Off: a clean loading screen. Applies to the next load.</text>
+	</string>
+	<string id="ui_mcm_ui_patches_clean_hud">
+		<text>Hide HUD hides everything</text>
+	</string>
+	<string id="ui_mcm_ui_patches_clean_hud_desc">
+		<text>The Hide HUD key also hides messages, the faction patch, health, status icons and other HUD widgets. Applies at once.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_fps_counter">
 		<text>FPS counter</text>

@@ -28,6 +28,7 @@ Twenty small interface patches for **S.T.A.L.K.E.R. Anomaly** and **G.A.M.M.A.**
 | Minimal Loading Screen | black loading screen and side panels, grey progress bar, no loading tips (switch in MCM). | G.A.M.M.A. |
 | PDA Message Background | a dark background behind PDA messages on the HUD. Off until you turn it on in MCM. | nothing |
 | FPS Counter | FPS, average, 1% low and frame time in a screen corner. Off until you turn it on in MCM. | nothing |
+| Clean Hide HUD | the Hide HUD key also hides messages and other HUD widgets. Switch in MCM. | nothing |
 | Transition HUD Fade | fade to black on level changes. | nothing |
 
 Wearable Slots and Mag Slots work in the default inventory and in UI Rework G.A.M.M.A. Style.
@@ -84,6 +85,7 @@ do not use it commercially and keep the same license.
 | Minimal Loading Screen | чёрный экран загрузки и боковые панели, серая полоса, без подсказок (переключатель в MCM). | G.A.M.M.A. |
 | PDA Message Background | тёмный фон под сообщениями КПК на экране. Выключен, пока вы не включите его в MCM. | ничего |
 | FPS Counter | FPS, средний, 1% low и время кадра в углу экрана. Выключен, пока вы не включите его в MCM. | ничего |
+| Clean Hide HUD | клавиша скрытия интерфейса прячет и сообщения и прочие элементы. Переключатель в MCM. | ничего |
 | Transition HUD Fade | затемнение экрана при переходах между локациями. | ничего |
 
 Wearable Slots и Mag Slots работают в обычном инвентаре и в UI Rework G.A.M.M.A. Style.
