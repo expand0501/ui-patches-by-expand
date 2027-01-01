@@ -7,7 +7,7 @@
 		<text>UI Patches by Expand</text>
 	</string>
 	<string id="ui_mcm_ui_patches_credits">
-		<text>Version 1.5.1-test2, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
+		<text>Version 1.6.0-test1, by Expand. Small interface patches. Only the patches chosen in the installer are listed here.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_sec_health">
 		<text>HEALTH DISPLAY</text>
@@ -106,7 +106,7 @@
 		<text>New health display</text>
 	</string>
 	<string id="ui_mcm_ui_patches_health_hud_desc">
-		<text>"Aligned Health Display" in the installer: straight Body Health System bars, with PSY health at the bottom. Off: the display of your installed interface. Applies after loading a save.</text>
+		<text>"Aligned Health Display" in the installer: straight Body Health System bars, a thick health bar and a PSY health line at the bottom, also with the inventory open. The body turns red as your health drops, and each hurt body part turns red inside by itself; very dark red: this part is at 0. Yellow edge: temporary healing. Off: the display of your installed interface. Applies after loading a save.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_health_hud_plate">
 		<text>- Background darkness, %</text>
@@ -124,7 +124,7 @@
 		<text>- Warning colors</text>
 	</string>
 	<string id="ui_mcm_ui_patches_health_hud_warnings_desc">
-		<text>Pulsing red: head or torso close to death. Pulsing yellow: head or torso has only temporary healing left. Short red: this part was hit. Red letter: arm or leg too weak, you have a penalty. Applies at once.</text>
+		<text>Pulsing red: head or torso close to death; the whole body: health at 30% or less. Pulsing yellow: head or torso has only temporary healing left. Short yellow: a point of temporary healing wore off. Red blink: this part was hit. Red letter: arm or leg too weak, you have a penalty. Applies at once.</text>
 	</string>
 	<string id="ui_mcm_ui_patches_camo_dot">
 		<text>Move camouflage dot off the weapon name</text>

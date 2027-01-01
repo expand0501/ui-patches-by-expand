@@ -1,11 +1,15 @@
 # Changelog
 
-## 1.5.1-test2
+## 1.6.0-test1
 
+- Aligned Health Display: the body figure shows your health. The whole body goes from white to red as your health drops and pulses at 30% or
+  less; a hurt body part turns red inside by itself, the darker the worse, and very dark red at 0. A yellow edge means temporary healing, a
+  yellow flash that a point of it wore off.
+- Aligned Health Display: health is a thick bar with a cross above PSY and stamina, in the color of the body, with a line every 10%. Everything above it sits a little higher.
+- Aligned Health Display: the PSY sign is pale violet, the stamina sign pale green, the radiation sign pale orange.
+- Aligned Health Display: the PSY line no longer disappears while the inventory or another window is open.
+- Health warnings: a hit blinks bright red, dark red, bright red; critical head or torso pulses between dark and bright red. No more white in them.
 - Context Menu Extra Icons: an icon for Corpse Dragging's "Pour on the body".
-
-## 1.5.1-test1
-
 - Aligned Health Display: the dark outline of the PSY and stamina lines is even, 1 pixel above and below. It was heavier
   at the bottom.
 

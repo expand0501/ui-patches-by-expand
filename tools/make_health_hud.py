@@ -3,7 +3,7 @@
 Writes src/gamedata: textures/ui/uip_health_hud.dds and configs/ui/textures_descr/uip_health_hud.xml
 All places are pixels of a 1080-line screen, counted from the panel's top left corner; the same numbers are in
 modxml_uip_health_hud.script. The pictures have twice as many pixels (UP), one for each pixel of a 4K screen: straight edges
-are doubled, the PSY sign gets finer corners, the letters, the frames of the limb bars and the stamina sign are our own, the body figure and the
+are doubled, the PSY sign gets finer corners, the letters, the frames of the limb bars and the stamina sign are our own, the body figure, its parts, the cross and the
 radiation sign are drawn from coordinates. Needs the installed UI Rework (mods folder: workspace.paths.json).
 """
 import json
@@ -23,9 +23,13 @@ LEFT, RIGHT, LONG = 29, 162, 44     # left edge, one pixel behind the white of t
 PLATE = 76                  # alpha of the source's dark plate
 UP = 2                      # picture pixels for one screen pixel at 1080 lines
 LINES = 177, 191            # PSY and stamina tracks in the source
+HEALTH = 165                # bar of the total health, as thick as the cross (10 rows)
 DOWN = 3                    # both lie this much lower here, more room for the feet
-BODY = 73, 63, 48, 109      # window of the health bar: exactly the figure
-LIMBS = {'head': (29, 68), 'torso': (123, 68), 'leftarm': (29, 106), 'rightarm': (123, 106), 'leftleg': (29, 144), 'rightleg': (123, 144)}
+VIOLET, GREEN, ORANGE = (179, 168, 216), (168, 201, 163), (219, 180, 143)      # PSY, stamina and radiation signs, pale
+BODY = 73, 49, 48, 109      # window of the figure
+LIMBS = {'head': (29, 54), 'torso': (123, 54), 'leftarm': (29, 92), 'rightarm': (123, 92), 'leftleg': (29, 130), 'rightleg': (123, 130)}
+UPPER = 14                  # rows by which everything above the lines lies higher than in the source
+BODY_PARTS = {'head': [0], 'torso': [1, 2], 'leftarm': [3], 'rightarm': [4], 'leftleg': [5], 'rightleg': [6]}     # numbers in FIGURE
 # UI Rework's figure traced as curves, in pixels of its 48 x 124 picture; (x, y, 1) is a corner. The first row is 12
 FIGURE = [
     [(23.4, 12.7), (26.3, 13.7), (28, 16.6), (28, 20), (27.2, 24.3, 1), (19, 24.3, 1), (18.7, 20), (19, 16)],
@@ -58,6 +62,7 @@ GLYPHS = {              # letters of the limbs, 6 x 7 screen pixels: strokes and
     'L': '##.... ##.... ##.... ##.... ##.... ###### ######',
 }
 NAMES = {'head': 'H', 'torso': 'T', 'leftarm': 'RA', 'rightarm': 'LA', 'leftleg': 'RL', 'rightleg': 'LL'}   # BHS mixes up left and right
+CROSS = np.array([[2 < x < 7 or 2 < y < 7 for x in range(10)] for y in range(10)])
 PSI = """##..##..##
 ##..##..##
 ##..##..##
@@ -115,11 +120,11 @@ def letters_of(limb):
     return out
 
 
-def icon(fine):
+def icon(fine, color=(215, 215, 215)):
     """sign in picture pixels -> picture with a dark edge of one screen pixel around it"""
     f = np.pad(fine.astype(float), UP)
     s = np.zeros(f.shape + (4,))
-    s[..., :3] = 215 * (f[..., None] > 0)
+    s[..., :3] = np.array(color) * (f[..., None] > 0)
     s[..., 3] = np.maximum(f * 255, grow(f) * 60)
     return s
 
@@ -131,6 +136,20 @@ def trefoil(n=12 * UP, r_out=6 * UP, r_in=2.5 * UP, r_mid=1.45 * UP, up=24):
     d = np.min([np.abs((a - 90 - 120 * k + 180) % 360 - 180) for k in range(3)], 0)
     f = (r < r_mid) | ((r < r_out) & (r > r_in) & (d < 30))
     return f.reshape(n, up, n, up).mean((1, 3))
+
+
+def body_part(limb):
+    """a body part as two white pictures, the whole one (its edge) and one a screen pixel smaller (its inside), and its window in the figure"""
+    whole = figure([FIGURE[i] for i in BODY_PARTS[limb]])
+    inside = 1 - grow(1 - whole)
+    ys, xs = np.nonzero(whole > 0)
+    x0, x1, y0, y1 = xs.min() // UP, xs.max() // UP + 1, ys.min() // UP, ys.max() // UP + 1
+    out = []
+    for f in (whole, inside):
+        p = np.full((*f.shape, 4), 255.)
+        p[..., 3] = f * 255
+        out.append(p[y0 * UP:y1 * UP, x0 * UP:x1 * UP])
+    return *out, (int(x0) - 1, int(y0) - 1, int(x1 - x0), int(y1 - y0))
 
 
 def curve(pts, n=12):
@@ -145,13 +164,13 @@ def curve(pts, n=12):
     return out
 
 
-def figure(up=8):
-    """how much of every picture pixel the figure covers, with one screen pixel of margin"""
+def figure(shapes=FIGURE, up=8):
+    """how much of every picture pixel these shapes of the figure cover, with one screen pixel of margin"""
     k = UP * up
     w, h = BODY[2] + 2, BODY[3] + 2
     im = Image.new('L', (w * k, h * k))
     draw = ImageDraw.Draw(im)
-    for part in FIGURE:
+    for part in shapes:
         draw.polygon([((x + 1) * k, (y - 12 + 1) * k) for x, y in curve(part)], fill=255)
     return np.array(im).reshape(h * UP, up, w * UP, up).mean((1, 3)) / 255
 
@@ -167,7 +186,7 @@ def main():
     a = bare[..., 3]
     bare[..., 3] = np.where(bare[..., :3].sum(2) == 0, np.clip((a - PLATE) / (255 - PLATE), 0, 1) * 255, a)
 
-    # frame: tracks of the limb bars, letters, figure of the lost health, PSY and stamina with an icon and a shorter track
+    # frame: tracks of the limb bars, letters, health, PSY and stamina with an icon and a shorter track
     frame = np.zeros((H * UP, W * UP, 4))
     letters = {}
     for limb, (x, y) in LIMBS.items():
@@ -187,10 +206,9 @@ def main():
         over(frame, shadow, x0 * UP, (y - 13) * UP)
         over(frame, white, x0 * UP, (y - 13) * UP)
     fig = figure()
-    lost = np.zeros(fig.shape + (4,))
-    lost[..., :3] = np.where(fig[..., None] > .5, (60, 37, 37), (62, 18, 18))
-    lost[..., 3] = np.maximum(fig * 230, grow(fig) * 150)
-    over(frame, lost, (BODY[0] - 1) * UP, (BODY[1] - 1) * UP)
+    shade = np.zeros(fig.shape + (4,))                                  # dark edge around and between the body parts
+    shade[..., :3] = 30, 10, 10
+    shade[..., 3] = grow(fig) * 150
     for y in LINES:                                                     # tracks, 13 rows each
         t = bare[TOP + y:TOP + y + 13, :W]
         track = np.zeros((13, RIGHT - LONG + 2, 4))
@@ -199,17 +217,19 @@ def main():
         track[2] = track[5] = track[6].copy()                          # one rim row above the white line and one below
         track[6:] = 0
         over(frame, double(track), (LONG - 1) * UP, (y + DOWN) * UP)
+    over(frame, icon(double(CROSS)), (LEFT - 1) * UP, (HEALTH - 1) * UP)
     psi = np.array([[c == '#' for c in r] for r in PSI.split()])
     round_, tips = finer(psi), double(psi)
     round_[:3 * UP], round_[-UP:] = tips[:3 * UP], tips[-UP:]           # only the bowl is round
-    psi = icon(round_)
+    psi = icon(round_, VIOLET)
     over(frame, psi, (LEFT - 1) * UP, (175 + DOWN) * UP)
     bolt = np.array([[c == '#' for c in r] for r in BOLT.split()])
-    over(frame, icon(double(bolt)), LEFT * UP, (189 + DOWN) * UP)       # its middle under the middle of the PSY sign
+    over(frame, icon(double(bolt), GREEN), LEFT * UP, (189 + DOWN) * UP)       # its middle under the middle of the PSY sign
 
     # dark plate at full strength; the short one starts lower, for the time without the radiation row
     fx = np.minimum(src[130, :W, 3], PLATE) / PLATE
     fy = np.minimum(src[TOP:TOP + H, 170, 3] / src[130, 170, 3], 1)
+    fy[:150] = fy[UPPER:150 + UPPER]
     low = fy.copy()
     low[:100] = np.concatenate([np.zeros(14), fy[:86]])
     plate = {}
@@ -230,9 +250,6 @@ def main():
     squares[:UP, :, 3] *= .78
     squares[-UP:, :, 3] *= .17
 
-    body = np.zeros(fig.shape + (4,))
-    body[..., :3] = 215                                               # the same white as the bars
-    body[..., 3] = fig * 255
     limb = np.zeros((5, 39, 4))                                         # its first and last column are the frame's
     limb[1:4, 1:38] = 215, 215, 215, 255
     limb[[1, 3], 1:38, :3] = 181, 177, 177                              # soft edge rows as in the original, where some of the red shows through; solid
@@ -245,20 +262,41 @@ def main():
     mask[1:4, 1:38] = 255
     mask[[1, 3], 1:38, :3] = 210
     mask = double(mask)
-    parts = {'frame': frame, 'plate_short': plate['short'], 'plate_tall': plate['tall'], 'body': body[UP:-UP, UP:-UP],
+    line = double(scaled(src[235:249, :134], RIGHT - LONG + 2, 14))
+    track = np.zeros((10 * UP, (RIGHT - LONG + 2) * UP, 4))             # total health, built like the lines below it: rim, dark gap, flat bar
+    track[:] = 74, 72, 67, 235
+    ground = track[UP:-UP, UP:-UP]
+    ground[..., :3] = np.array([20, 19, 17]) + np.linspace(1, 21, len(ground))[:, None, None]
+    ground[..., 3] = 200
+    track[[0, 0, -1, -1], [0, -1, 0, -1], 3] = 80                       # corners a little round
+    health = np.zeros_like(track)                                       # colored by the script
+    health[2 * UP:-2 * UP, 2 * UP:-2 * UP] = 255
+    for x in range(12 * UP, 120 * UP, 12 * UP):                         # a line every 10 %: dark in the bar, faint where it is empty
+        track[2 * UP:-2 * UP, x:x + UP, :3] = 62, 60, 56
+        health[2 * UP:-2 * UP, x:x + UP, :3] = 26                       # not see-through: the track's faint line lies below
+    cross = np.full((10 * UP, 10 * UP, 4), 255.)
+    cross[..., 3] = double(CROSS) * 255
+    body = {}
+    for name in LIMBS:
+        body['edge_' + name], body['fill_' + name], window = body_part(name)
+        print(name, window)                                             # FIGURE in the script
+    parts = {'frame': frame, 'plate_short': plate['short'], 'plate_tall': plate['tall'], 'shade': shade,
              'limb': limb, 'limb_green': double(green), 'limb_warn': mask,
-             'line': double(scaled(src[235:249, :134], RIGHT - LONG + 2, 14)), 'squares': squares, 'rad': icon(trefoil()),
-             **{'letter_' + limb: sign for limb, sign in letters.items()}, 'none': np.zeros((4, 4, 4))}
+             'line': line, 'health': health, 'health_track': track, 'cross': cross, 'squares': squares, 'rad': icon(trefoil(), ORANGE),
+             **{'letter_' + limb: sign for limb, sign in letters.items()}, **body, 'none': np.zeros((4, 4, 4))}
     sheet = np.zeros((512, 2048, 4))
-    ids, x, y = [], 0, 0
+    ids, x, y, wide = [], 0, 0, 0
     for name, p in parts.items():
         h, w = p.shape[:2]
         if h < 200 and y == 0:
-            y = 1                                                       # small parts: one column
+            y = 1                                                       # small parts: columns
+        if y + h > 512 and h < 200:
+            x, y, wide = x + wide + 4, 1, 0
         sheet[y:y + h, x:x + w] = p
         ids.append(f'\t\t<texture id="uip_hh_{name}" x="{x}" y="{y}" width="{w}" height="{h}"/>')
         if h < 200:
             y += h + 4
+            wide = max(wide, w)
         else:
             x += w + 4
     descr = GD / 'configs/ui/textures_descr/uip_health_hud.xml'

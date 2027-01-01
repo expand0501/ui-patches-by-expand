@@ -1,4 +1,4 @@
-UI Patches by Expand 1.5.1-test2
+UI Patches by Expand 1.6.0-test1
 
 Небольшие правки интерфейса. Выбираются в установщике:
 
@@ -13,8 +13,8 @@ UI Patches by Expand 1.5.1-test2
 - Pistol Icon Size: обычный размер иконок Colt M1911 Anarchy и Korth. Нужен GAMMA Overhaul for Attachable Tacticoolness.
 - Camo Dot Position: точка камуфляжа 3DSS не закрывает название оружия. Нужен 3D Shader Scopes.
 - Health Use Preview: здоровье после применения лекарства при наведении. Нужен Body Health System.
-- Aligned Health Display: единый ровный вид индикатора здоровья для UI Rework и обычного интерфейса: пси-здоровье и выносливость
-  полосами, радиация только при облучении, буквы и полосы предупреждают цветом. Настройки в MCM. Нужен Body Health System. Не работает вместе с Dynamic Aspect Ratio Tweaks.
+- Aligned Health Display: единый ровный вид индикатора здоровья для UI Rework и обычного интерфейса: здоровье, пси-здоровье и
+  выносливость линиями, фигура краснеет вместе со здоровьем и показывает каждую раненую часть тела, радиация только при облучении, цветные предупреждения. Настройки в MCM. Нужен Body Health System. Не работает вместе с Dynamic Aspect Ratio Tweaks.
 - Pharmacokinetics Tolerance: привыкание к препаратам в подсказках и колесе. Нужен Gameplay Pharmacokinetics.
 - Context Menu Extra Icons: значки для пунктов контекстного меню без значка. Нужен Context Menu Overhaul.
 - Craft List Marks: галочка на том, что можно создать; патроны для ваших стволов подписаны названием оружия и идут первыми. Заменяет Crafting UI Tweaks.

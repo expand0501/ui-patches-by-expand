@@ -1,5 +1,10 @@
 # History
 
+## 2027-01-01: 1.6.0-test1 (body figure, health bar, sign colors)
+
+Expand tried the new HUD in the game through the live link: "looks good". Which cases came up is not recorded. Offline tests pass.
+Not played by autotest: suite uiphud (`figure`, `warnings`, `radiation`, `inventory`; the last one has never run).
+
 ## 2026-12-28: 1.2.0 (caliber, slot size, light of fitting magazines)
 
 Run 20261228-151156, profile `Claude Test` (UI Rework), save `claude_test`, Quark, live link: `mag_rows` PASS (53). `mag_options`: every slot size

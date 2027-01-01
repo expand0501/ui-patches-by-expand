@@ -1,25 +1,33 @@
--- UI Patches by Expand 1.5.1-test2: aligned health display
--- One layout of the Body Health System's picture HUD for UI Rework and the default interface: PSY and stamina lines at the
--- bottom, radiation squares on top while there is radiation. The game's and the mods' own windows draw everything; this file
--- moves them while the game reads their layout files, and later switches the plate and the radiation row and colors the letters
--- and bars of limbs in trouble.
+-- UI Patches by Expand 1.6.0-test1: aligned health display
+-- One layout of the Body Health System's picture HUD for UI Rework and the default interface: health, PSY and stamina lines at
+-- the bottom, radiation squares on top while there is radiation. This file moves the game's and the mods' own windows while the
+-- game reads their layout files, and later switches the plate and the radiation row. The body figure is our own: it is as red as
+-- the total health is low, and a hurt limb is red by itself. So are the health bar, the colors on letters and bars, and the PSY line:
+-- the engine stops drawing its own one while the inventory or another window is open.
 -- luacheck: globals modxml_z_dart_bhs ui_sidhud_mcm
 
 -- Places in pixels of a 1080-line screen from the panel's top left corner, as in tools/make_health_hud.py: x, y, width, height
 local PANEL_TOP = 859
 local PANEL  = { 0, 0, 200, 217 }
-local BODY   = { 73, 63, 48, 109 }
+local BODY   = { 73, 49, 48, 109 }
+local HEALTH = { 43, 165, 120, 10 }		-- as thick as the cross
+local CROSS  = { 29, 165, 10, 10 }
 local PSY    = { 43, 177, 120, 14 }
 local STAMINA = { 43, 191, 120, 14 }
 local LIMB_W, LIMB_H = 39, 5
 local LIMBS  = {		-- BHS mixes up left and right in its names; the letters on the picture are right
-	head     = { 29, 68 },  torso    = { 123, 68 },
-	leftarm  = { 29, 106 }, rightarm = { 123, 106 },
-	leftleg  = { 29, 144 }, rightleg = { 123, 144 },
+	head     = { 29, 54 },  torso    = { 123, 54 },
+	leftarm  = { 29, 92 },  rightarm = { 123, 92 },
+	leftleg  = { 29, 130 }, rightleg = { 123, 130 },
+}
+local FIGURE = {		-- windows of the body parts inside BODY, printed by the tool
+	head     = { 18, 0, 11, 13 },  torso    = { 12, 16, 21, 36 },
+	leftarm  = { 0, 21, 12, 38 },  rightarm = { 33, 19, 13, 40 },
+	leftleg  = { 6, 50, 14, 57 },  rightleg = { 23, 50, 14, 60 },
 }
 local LETTER_W, LETTER_H = 27, 10
-local RADIATION = { 44, 42, 118, 7 }
-local RADIATION_ICON = { 27, 38, 14, 14 }
+local RADIATION = { 44, 28, 118, 7 }
+local RADIATION_ICON = { 27, 24, 14, 14 }
 local SQUARES, SQUARE_STEP, SQUARE_GAP = 16, 7.57, 2		-- pixels from one square to the next, cut inside the gap
 
 local SHOW_FROM = 1		-- %, radiation row
@@ -28,10 +36,21 @@ local PULSE_UPDATE_MS = 33	-- while a color changes
 local PULSE_MS = 1500
 local HIT_MS = 1000
 local DANGER = 3		-- points of 11: head and torso kill at 0
+local HEAL_MS = 800		-- yellow flash of a temporary point that wore off
+local LOW = 0.3			-- total health: from here on body and line pulse
+local BAR_SPEED = 1 / 1000	-- total health and PSY shown, per ms: as fast as the game's own bars
+-- letters and bars
 local RED, YELLOW, LOST = { 235, 60, 50 }, { 245, 190, 50 }, { 255, 135, 115 }
+local DARK_RED, DARK_YELLOW = { 110, 18, 16 }, { 120, 88, 22 }
+-- figure and health bar
+local WHITE, BODY_RED, BODY_LOW = { 215, 215, 215 }, { 235, 45, 38 }, { 130, 25, 20 }
+local HURT, HURT_DEEP, GONE = { 200, 28, 24 }, { 105, 10, 10 }, { 70, 8, 8 }
+local EDGE_YELLOW = { 222, 174, 62 }
+local BRIGHT, DANGER_DARK, HIT_DARK = { 255, 80, 62 }, { 70, 8, 8 }, { 75, 8, 8 }
+local AS_IS = { 255, 255, 255 }
 local NUDGE = 0.01		-- pixels: the engine rounds down to whole pixels, 42.9999 would become 42
 local STATIC = "body_health_system"
-local WARN = "uip_hh_warn"		-- our own HUD static, there only while something is colored
+local OURS = "uip_hh_figure"		-- our own HUD static: figure, health bar, PSY line, colors on letters and bars
 local SEEN = "uip_seen"
 
 local time_global = time_global
@@ -42,8 +61,9 @@ local weak_leg, weak_arms	-- fewer points than this: limping, shaking hands
 local plate_name		-- picture the plate has
 local next_update = 0
 local squares, squares_hud	-- our radiation bar and the SidHUD it belongs to
-local warn			-- limbs = limb -> its pictures in our static
-local last, seen_hit, before_hit = {}, {}, {}	-- limb -> points, time of the last hit, points before it
+local ours			-- the pictures in our static: shade, track, cross, health, psy, limbs = limb -> its pictures
+local shown_health, shown_psy, last_update	-- as shown, 0..1
+local body = {}			-- color of the figure and the health bar
 
 -- pixels -> UI units (the interface is 1024 x 768 units on every screen)
 local function place(rect, left, top)
@@ -103,13 +123,17 @@ local function patch_statics(xml)
 				end
 			end
 		end
-		move("bhs_health_bar", BODY)
+		move("bhs_health_bar", HEALTH)
+		local track = nodes["bhs_health_bar_bg" .. suffix]		-- only without the panel; the bar brings its own
+		if track then
+			xml:setText(xml:query("texture", track)[1], "uip_hh_none")
+		end
 		move("bhs_stamina_bar", STAMINA)
 		for limb, at in pairs(LIMBS) do
 			move("bhs_health_" .. limb .. "_bar", { at[1], at[2], LIMB_W, LIMB_H })
 		end
 	end
-	xml:insertFromXMLString(string.format("<%s %s></%s>", WARN, attrs(PANEL), WARN), xml:getRoot())
+	xml:insertFromXMLString(string.format("<%s %s></%s>", OURS, attrs(PANEL), OURS), xml:getRoot())
 end
 
 local function patch_bars(xml)
@@ -119,13 +143,12 @@ local function patch_bars(xml)
 			local node = nodes[name .. suffix]
 			if node then
 				local size = place({ 0, 0, w, h })
-				-- the picture is exactly as high as the figure, BHS's own ones are not (their range makes up for it)
 				xml:setElementAttr(node, { width = size.width, height = size.height, min = 0, max = 100 })
 				xml:setText(xml:query("texture", node)[1], picture)
 			end
 		end
 	end
-	bar("bhs_health", BODY[3], BODY[4], "uip_hh_body")
+	bar("bhs_health", HEALTH[3], HEALTH[4], "uip_hh_none")		-- drawn by our own line, which has a color
 	bar("bhs_stamina", STAMINA[3], STAMINA[4], "uip_hh_line")
 	bar("bhs_health_bodypart", LIMB_W, LIMB_H, "uip_hh_limb")
 	bar("bhs_health_bodypart_green", LIMB_W, LIMB_H, "uip_hh_limb_green")
@@ -244,7 +267,9 @@ local function update_radiation()
 end
 
 --------------------------------------------------------------------------------
--- Warnings: hit = red for a second, danger = red pulse, only healing that wears off = yellow pulse (bar), penalty = red letter
+-- Colors. Figure: total health = white to red, low = dark red pulse; hurt limb = its own red inside, the edge keeps the body's color,
+-- at 0 very dark red; temporary healing = yellow edge. Warnings: hit = double red blink, danger = red pulse, only healing that wears off =
+-- yellow pulse, penalty = red letter
 
 local function find_static(name)
 	local hud = get_hud()
@@ -268,34 +293,138 @@ local function is_weak(limb, health)
 	return false
 end
 
--- color of the letter and of the bar with their strengths 0..1; nil = as usual. The last one: points the hit took
-local function get_warning(limb, bhs, now)
-	local points = bhs.health[limb]
-	local hit = bhs.hud_blink_timer[limb]
-	if hit ~= seen_hit[limb] then
-		if now - (seen_hit[limb] or hit) >= HIT_MS then		-- a second hit while the first one still shows adds up
-			before_hit[limb] = last[limb]
-		end
-		seen_hit[limb] = hit
+-- out = the color between a and b; out may be a
+local function mix(out, a, b, share)
+	for i = 1, 3 do
+		out[i] = a[i] + (b[i] - a[i]) * share
 	end
-	last[limb] = points
-
-	local age = now - hit
-	if hit > 0 and age < HIT_MS then
-		local k = math.min(1, 1.3 * (1 - age / HIT_MS))
-		return RED, k, RED, k, math.max(0, (before_hit[limb] or points) - points)
-	end
-	if limb == "head" or limb == "torso" then
-		local k = (1 - math.cos(2 * math.pi * (now % PULSE_MS) / PULSE_MS)) / 2
-		if points <= DANGER then
-			return RED, k, RED, k, 0
-		elseif bhs.timedhp[limb] >= points then
-			return nil, 0, YELLOW, k, 0
-		end
-	elseif is_weak(limb, bhs.health) then
-		return RED, 1
-	end
+	return out
 end
+
+-- 0 to 1 and back
+local function get_pulse(now)
+	return (1 - math.cos(2 * math.pi * (now % PULSE_MS) / PULSE_MS)) / 2
+end
+
+-- the color of a hit: bright, dark, bright; the limb's own color comes back over the second half
+local hit_color = {}
+local function get_hit_color(age)
+	local dark = math.max(0, 1 - math.abs(age - 220) / (age < 220 and 120 or 140))
+	return mix(hit_color, BRIGHT, HIT_DARK, dark)
+end
+
+-- limb -> what was seen of it (points, timed, hit, before = points before the hit, worn = time a temporary point wore off) and its colors
+local states = {}
+for limb in pairs(LIMBS) do
+	states[limb] = { fill = {}, edge = {}, bar = {}, letter = {} }
+end
+
+local function watch(limb, bhs, now)
+	local s = states[limb]
+	local points, timed, hit = bhs.health[limb], bhs.timedhp[limb], bhs.hud_blink_timer[limb]
+	if hit ~= s.hit then
+		if now - (s.hit or hit) >= HIT_MS then		-- a second hit while the first one still shows adds up
+			s.before = s.points
+		end
+		s.hit = hit
+	elseif s.points and points < s.points and timed < s.timed then
+		s.worn = now
+	end
+	s.points, s.timed = points, timed
+end
+
+-- colors of a limb; true while they change
+local function color_limb(limb, bhs, now)
+	local s = states[limb]
+	local points, timed = s.points, s.timed
+	local lost = 1 - math.max(0, math.min(1, points / bhs.maxhp[limb]))
+	local fill, edge = mix(s.fill, body, body, 0), mix(s.edge, body, body, 0)
+	if lost > 0 then
+		if lost == 1 then
+			mix(fill, GONE, GONE, 0)
+		else
+			-- darker on a red body, or the limb would not differ from it
+			local red_body = math.max(0, math.min(1, (0.9 - shown_health) / 0.65))
+			local deep = math.max(red_body * 0.9, (lost - 0.5) * 1.2)
+			mix(fill, HURT, HURT_DEEP, deep)
+			mix(fill, body, fill, math.min(1, 0.35 + 0.9 * lost))
+		end
+	end
+	if timed > 0 then
+		mix(edge, EDGE_YELLOW, EDGE_YELLOW, 0)
+	end
+
+	s.bar_k, s.letter_k, s.hit_k = 0, 0, 0
+	if not warnings_on then return false end
+
+	local moving = false
+	local vital = limb == "head" or limb == "torso"
+	local danger = vital and points <= DANGER
+	if vital and not danger and timed >= points then
+		local k = get_pulse(now)
+		mix(fill, fill, EDGE_YELLOW, k)
+		mix(s.bar, DARK_YELLOW, YELLOW, k)
+		s.bar_k = 1
+		moving = true
+	end
+	if s.worn and now - s.worn < HEAL_MS then
+		mix(fill, fill, EDGE_YELLOW, 1 - (now - s.worn) / HEAL_MS)
+		mix(edge, EDGE_YELLOW, EDGE_YELLOW, 0)
+		moving = true
+	end
+	if danger then
+		local k = get_pulse(now)
+		mix(fill, DANGER_DARK, BRIGHT, k)
+		if timed > 0 then
+			mix(edge, edge, BRIGHT, k)
+		else
+			mix(edge, fill, fill, 0)		-- pulses as one: no white around it
+		end
+		mix(s.bar, DARK_RED, RED, k)
+		mix(s.letter, DARK_RED, RED, k)
+		s.bar_k, s.letter_k = 1, 1
+		moving = true
+	elseif is_weak(limb, bhs.health) then
+		mix(s.letter, RED, RED, 0)
+		s.letter_k = 1
+	end
+	local age = now - s.hit
+	if s.hit > 0 and age < HIT_MS then
+		local color, k = get_hit_color(age), math.min(1, 2 * (1 - age / HIT_MS))
+		mix(fill, fill, color, k)
+		mix(edge, edge, color, k)
+		mix(s.bar, s.bar_k > 0 and s.bar or color, color, k)
+		mix(s.letter, s.letter_k > 0 and s.letter or color, color, k)
+		s.bar_k, s.letter_k, s.hit_k = math.max(s.bar_k, k), math.max(s.letter_k, k), k
+		moving = true
+	end
+	return moving
+end
+
+-- a share on its way to the real one, and whether it is still moving
+local function glide(shown, real, step)
+	real = math.max(0, math.min(1, real))
+	shown = shown and math.max(shown - step, math.min(shown + step, real)) or real
+	return shown, shown ~= real
+end
+
+-- total health and PSY as shown, and the color health gives the body; true while they change
+local function color_body(now)
+	local health_moves, psy_moves
+	local step = (now - (last_update or now)) * BAR_SPEED
+	last_update = now
+	shown_health, health_moves = glide(shown_health, db.actor.health, step)
+	shown_psy, psy_moves = glide(shown_psy, db.actor:cast_Actor():conditions():GetPsyBar(), step)
+	mix(body, WHITE, BODY_RED, math.max(0, math.min(1, (0.9 - shown_health) / 0.65)))
+	local low = warnings_on and shown_health <= LOW
+	if low then
+		mix(body, body, BODY_LOW, 0.8 * get_pulse(now))
+	end
+	return low or health_moves or psy_moves
+end
+
+--------------------------------------------------------------------------------
+-- Pictures: wnd, rect = place in the panel, tex = its rectangle in the texture
 
 local function new_picture(xml, parent, texture, rect)
 	local wnd = xml:InitStatic("picture", parent)
@@ -304,95 +433,109 @@ local function new_picture(xml, parent, texture, rect)
 	wnd:SetWndPos(vector2():set(p.x, p.y))
 	wnd:SetWndSize(vector2():set(p.width, p.height))
 	wnd:Show(false)
-	return wnd
+	local r = wnd:GetTextureRect()
+	return { wnd = wnd, rect = rect, tex = { r.x1, r.y1, r.x2, r.y2 }, color = 0, from = 0, to = 1 }
 end
 
-local function add_warnings()
+local function add_ours()
 	local hud = get_hud()
-	hud:AddCustomStatic(WARN, true)
-	local parent = hud:GetCustomStatic(WARN):wnd()
+	hud:AddCustomStatic(OURS, true)
+	local parent = hud:GetCustomStatic(OURS):wnd()
 	local xml = CScriptXmlInit()
 	xml:ParseFile("uip_health_hud.xml")
-	warn = { limbs = {} }
+	ours = { limbs = {} }
+	ours.shade = new_picture(xml, parent, "uip_hh_shade", { BODY[1] - 1, BODY[2] - 1, BODY[3] + 2, BODY[4] + 2 })
+	ours.track = new_picture(xml, parent, "uip_hh_health_track", HEALTH)
+	ours.health = new_picture(xml, parent, "uip_hh_health", HEALTH)
+	ours.cross = new_picture(xml, parent, "uip_hh_cross", CROSS)
+	ours.psy = new_picture(xml, parent, "uip_hh_line", PSY)
 	for limb, at in pairs(LIMBS) do
 		local bar = { at[1], at[2], LIMB_W, LIMB_H }
 		local letter_x = at[1] < PANEL[3] / 2 and 27 or 140
-		warn.limbs[limb] = {
+		local part = FIGURE[limb]
+		part = { BODY[1] + part[1], BODY[2] + part[2], part[3], part[4] }
+		ours.limbs[limb] = {
+			edge = new_picture(xml, parent, "uip_hh_edge_" .. limb, part),
+			fill = new_picture(xml, parent, "uip_hh_fill_" .. limb, part),
 			letter = new_picture(xml, parent, "uip_hh_letter_" .. limb, { letter_x, at[2] - 13, LETTER_W, LETTER_H }),
 			bar = new_picture(xml, parent, "uip_hh_limb_warn", bar),
 			lost = new_picture(xml, parent, "uip_hh_limb_warn", bar),
 		}
 	end
-	local r = warn.limbs.head.bar:GetTextureRect()
-	warn.rect = { r.x1, r.y1, r.x2 - r.x1, r.y2 }		-- of the whole bar in the texture
 end
 
-local function remove_warnings()
-	if warn then
-		get_hud():RemoveCustomStatic(WARN)
-		warn = nil
+local function remove_ours()
+	if ours then
+		get_hud():RemoveCustomStatic(OURS)
+		ours = nil
 	end
 end
 
-local function paint(wnd, color, strength)
-	wnd:Show(color ~= nil)
-	if color then
-		wnd:SetTextureColor(GetARGB(math.floor(strength * 255 + 0.5), color[1], color[2], color[3]))
+local function paint(pic, color, strength)
+	local argb = 0
+	if strength > 0 then
+		argb = GetARGB(math.floor(strength * 255 + 0.5), math.floor(color[1] + 0.5), math.floor(color[2] + 0.5), math.floor(color[3] + 0.5))
 	end
+	if argb == pic.color then return end
+	pic.color = argb
+	pic.wnd:Show(strength > 0)
+	pic.wnd:SetTextureColor(argb)
 end
 
--- the part of a bar between two shares of its length, cut out of the bar's own picture
-local function cut(wnd, limb, from, to)
-	local at = LIMBS[limb]
-	local p = place({ at[1] + LIMB_W * from, at[2], LIMB_W * (to - from), LIMB_H }, 0, 0)
-	wnd:SetWndPos(vector2():set(p.x, p.y))
-	wnd:SetWndSize(vector2():set(p.width, p.height))
-	local r = warn.rect
-	wnd:SetTextureRect(Frect():set(r[1] + r[3] * from, r[2], r[1] + r[3] * to, r[4]))
+-- shows the part of a picture between two shares of its width
+local function cut(pic, from, to)
+	if from == pic.from and to == pic.to then return end
+	pic.from, pic.to = from, to
+	local at, r = pic.rect, pic.tex
+	local p = place({ at[1] + at[3] * from, at[2], at[3] * (to - from), at[4] }, 0, 0)
+	pic.wnd:SetWndPos(vector2():set(p.x, p.y))
+	pic.wnd:SetWndSize(vector2():set(p.width, p.height))
+	local width = r[3] - r[1]
+	pic.wnd:SetTextureRect(Frect():set(r[1] + width * from, r[2], r[1] + width * to, r[4]))
 end
 
 -- true while colors change
-local function update_warnings(panel, now)
+local function update_ours(panel, now)
 	local bhs = zzz_player_injuries
-	local states, moving = nil, false
 	for limb in pairs(LIMBS) do
-		local letter, letter_k, bar, bar_k, lost = get_warning(limb, bhs, now)
-		if letter or bar then
-			states = states or {}
-			states[limb] = { letter, letter_k, bar, bar_k, lost }
-			moving = moving or bar ~= nil
-		end
+		watch(limb, bhs, now)
 	end
-
-	-- BHS makes this bar last. Ours must be younger, or BHS's bars cover it: made again after every switch of BHS's HUD
-	local newest = find_static("bhs_health_leftleg_bar")
-	if not (states and warnings_on and newest) then
-		remove_warnings()
+	if not (panel or find_static("bhs_health_bar")) then		-- BHS's display is off
+		remove_ours()
 		return false
 	end
-	if newest:WindowName() ~= SEEN then
+	-- BHS makes this bar last. Ours must be younger, or BHS's bars cover it: made again after every switch of BHS's HUD
+	local newest = find_static("bhs_health_leftleg_bar")
+	if newest and newest:WindowName() ~= SEEN then
 		newest:SetWindowName(SEEN)
-		remove_warnings()
+		remove_ours()
 	end
-	if not (warn and get_hud():GetCustomStatic(WARN)) then
-		add_warnings()
+	if not (ours and get_hud():GetCustomStatic(OURS)) then
+		add_ours()
 	end
 
-	local preview = next(bhs.preview.health) ~= nil		-- the bars show what a medicine would do
-	for limb, wnd in pairs(warn.limbs) do
-		local state = states[limb] or {}
-		paint(wnd.letter, panel and state[1], state[2])		-- without the panel there are no letters
-		local color = not preview and state[3] or nil
-		paint(wnd.bar, color, state[4])
-		paint(wnd.lost, color and state[5] > 0 and LOST or nil, state[4])
-		if color then
-			local share = math.max(0, bhs.health[limb]) / bhs.maxhp[limb]
-			if wnd.share ~= share or wnd.taken ~= state[5] then
-				wnd.share, wnd.taken = share, state[5]
-				cut(wnd.bar, limb, 0, share)
-				cut(wnd.lost, limb, share, share + state[5] / bhs.maxhp[limb])
-			end
-		end
+	local moving = color_body(now)
+	paint(ours.shade, AS_IS, 1)
+	paint(ours.track, AS_IS, 1)
+	paint(ours.health, body, 1)
+	cut(ours.health, 0, shown_health)
+	paint(ours.cross, body, panel and 1 or 0)		-- the panel's signs are gone without it
+	-- the engine's switch, which other mods turn off to hide the line; its own line lies on ours, equally long
+	paint(ours.psy, AS_IS, ActorMenu.get_maingame().m_ui_hud_states.m_ui_psy_bar_show and 1 or 0)
+	cut(ours.psy, 0, shown_psy)
+	local bars = newest and next(bhs.preview.health) == nil		-- in a preview they show what a medicine would do
+	for limb, pics in pairs(ours.limbs) do
+		moving = color_limb(limb, bhs, now) or moving
+		local s = states[limb]
+		paint(pics.edge, s.edge, 1)
+		paint(pics.fill, s.fill, 1)
+		paint(pics.letter, s.letter, panel and s.letter_k or 0)		-- without the panel there are no letters
+		local taken = s.hit_k > 0 and math.max(0, (s.before or s.points) - s.points) or 0
+		paint(pics.bar, s.bar, bars and s.bar_k or 0)
+		paint(pics.lost, LOST, bars and taken > 0 and s.hit_k or 0)
+		local share = math.max(0, s.points) / bhs.maxhp[limb]
+		cut(pics.bar, 0, share)
+		cut(pics.lost, share, share + taken / bhs.maxhp[limb])
 	end
 	return moving
 end
@@ -405,7 +548,7 @@ local function actor_on_update()
 
 	local name = update_radiation() and "uip_hh_plate_tall" or "uip_hh_plate_short"
 	local wnd = find_static(STATIC)
-	next_update = now + (update_warnings(wnd, now) and PULSE_UPDATE_MS or UPDATE_MS)
+	next_update = now + (update_ours(wnd, now) and PULSE_UPDATE_MS or UPDATE_MS)
 	if wnd and (name ~= plate_name or wnd:GetTextureColor() ~= plate_color) then
 		wnd:InitTexture(name)
 		wnd:SetTextureColor(plate_color)
